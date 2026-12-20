@@ -1233,14 +1233,14 @@ async function vPatient(id) {
     if (it.k === 'c') return `<div class="t"><b>Eye checkup</b> <span class="muted">${fmtDate(x.created_at)} · ${esc(x.created_by)}</span>
       <div>${esc(rxSummary(x.rx))}</div>${x.diagnosis ? `<div class="muted">${esc(x.diagnosis)}</div>` : ''}
       <div class="muted">Fee ${money(x.fee)} (${esc(x.payment)})${x.follow_up ? ' · Follow-up ' + fmtDate(x.follow_up) : ''}</div>
-      <div class="row" style="margin-top:8px"><button class="btn wa" data-wa="c:${x.id}">WhatsApp</button><a class="btn" href="#/order/${id}/${x.id}">Make glasses</a>${x.card_path ? `<button class="btn" data-open="${esc(x.card_path)}">View card</button>` : ''}<button class="btn danger" data-del="c:${x.id}">Delete</button></div></div>`;
+      <div class="row" style="margin-top:8px"><button class="btn wa" data-wa="c:${x.id}">WhatsApp</button><a class="btn" href="#/order/${id}/${x.id}">Make glasses</a>${x.card_path ? `<button class="btn" data-open="${esc(x.card_path)}">View card</button>` : ''}<button class="btn" data-erx="checkups:${x.id}" type="button">Edit glasses number</button><button class="btn danger" data-del="c:${x.id}">Delete</button></div><div class="rxedit" id="rxe_${x.id}"></div></div>`;
     if (it.k === 's') return `<div class="t"><b>Medicine</b> <span class="muted">${fmtDate(x.created_at)} · ${esc(x.created_by)}</span>
       <div>${(x.items || []).map(i => esc(i.name) + ' × ' + i.qty).join(', ')}</div><div class="muted">${money(x.total)} (${esc(x.payment)})</div><div class="row" style="margin-top:8px"><button class="btn wa" data-wa="s:${x.id}">WhatsApp</button><button class="btn danger" data-del="s:${x.id}">Delete</button></div></div>`;
     return `<div class="t"><b>${esc(x.item_type || 'Glasses')}</b> <span class="muted">${fmtDate(x.created_at)}</span> <span class="badge ${x.status === 'ready' ? 'ready' : ''}">${STATUS[x.status]}</span>
       ${num(x.balance) > 0 ? `<span class="badge due">Balance ${money(x.balance)}</span>` : ''}
       <div class="muted">${esc(orderSummary(x))} · ${money(x.total)}</div>
       ${hasRx(x.rx) ? `<div style="font-weight:600">Glasses: ${esc(rxSummary(x.rx))}</div>` : `<div class="muted" style="color:var(--danger)">No glasses number yet${x.card_path ? ' · card photo saved' : ''}</div>`}
-      <div class="row" style="margin-top:8px"><a class="btn" href="#/order-detail/${x.id}">Open order</a><button class="btn wa" data-wa="o:${x.id}">WhatsApp</button><button class="btn danger" data-del="o:${x.id}">Delete</button></div></div>`;
+      <div class="row" style="margin-top:8px"><a class="btn" href="#/order-detail/${x.id}">Open order</a><button class="btn" data-erx="optical_orders:${x.id}" type="button">Edit glasses number</button><button class="btn wa" data-wa="o:${x.id}">WhatsApp</button><button class="btn danger" data-del="o:${x.id}">Delete</button></div><div class="rxedit" id="rxe_${x.id}"></div></div>`;
   };
   V(`<div class="card"><div class="row">${avatar(p, true)}<div class="grow">
       <h1 style="margin:0;font-size:22px">${esc(p.name)}</h1>
@@ -1260,6 +1260,26 @@ async function vPatient(id) {
     <div class="card"><h2>Delete patient</h2><p class="muted">Removes ${esc(p.name)} and all ${items.length} visit, medicine and order record${items.length === 1 ? '' : 's'}, plus their photos. This can't be undone.</p><button class="btn danger" id="delPatient">Delete this patient</button></div>`);
   fillImages();
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => { const u = await DB.imageUrl(b.dataset.open); if (u) showImage(u); });
+  // Edit the glasses number of an old visit or order, right here in the history
+  document.querySelectorAll('[data-erx]').forEach(b => b.onclick = () => {
+    const [t, xid] = b.dataset.erx.split(':');
+    const rec = (t === 'checkups' ? myChk : myOrders).find(r => r.id === xid);
+    if (!rec) return;
+    document.querySelectorAll('.rxedit').forEach(e => { e.innerHTML = ''; });   // only one editor open at a time
+    const box = $('#rxe_' + xid);
+    box.innerHTML = `<div class="demo" style="margin-top:10px">${rxTable(rec.rx || {})}
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="rxSave" type="button">Save glasses number</button><button class="btn" id="rxCancel" type="button">Cancel</button></div>
+      <p class="muted" id="rxMsg" style="margin:6px 0 0"></p></div>`;
+    box.scrollIntoView({ block: 'nearest' });
+    $('#rxCancel').onclick = () => { box.innerHTML = ''; };
+    $('#rxSave').onclick = async () => {
+      $('#rxSave').disabled = true;
+      try {
+        await DB.update(t, xid, { rx: Object.assign({}, rec.rx || {}, readKeys(RXKEYS)), card_read: 'typed' });
+        DB.drop(t); toast('Glasses number saved'); vPatient(id);
+      } catch (e) { $('#rxMsg').innerHTML = `<span class="err">${esc(e.message)}</span>`; $('#rxSave').disabled = false; }
+    };
+  });
   const opts = [];
   if (myChk[0] || myOrders[0]) opts.push({ key: 'card', label: 'Customer card (QR)', text: cardText(p, myChk[0], myOrders[0]), slip: () => cardSpec(p, myChk[0], myChk[0] ? null : myOrders[0]) });
   if (myChk[0]) opts.push({ key: 'c:' + myChk[0].id, label: 'Latest prescription', text: msgCheckup(p, myChk[0]), slip: () => slipCheckup(p, myChk[0]) });
