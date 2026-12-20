@@ -1232,7 +1232,7 @@ async function vPatient(id) {
     const x = it.x;
     if (it.k === 'c') return `<div class="t"><b>Eye checkup</b> <span class="muted">${fmtDate(x.created_at)} · ${esc(x.created_by)}</span>
       <div>${esc(rxSummary(x.rx))}</div>${x.diagnosis ? `<div class="muted">${esc(x.diagnosis)}</div>` : ''}
-      <div class="muted">Fee ${money(x.fee)} (${esc(x.payment)})${x.follow_up ? ' · Follow-up ' + fmtDate(x.follow_up) : ''}</div>
+      <div class="muted">${/old card/.test(x.created_by || '') ? 'Old card (no fee)' : num(x.unpaid_fee) ? 'Fee not paid (' + money(x.unpaid_fee) + ')' : x.payment ? 'Fee ' + money(x.fee) + ' (' + esc(x.payment) + ')' : 'No fee'}${x.follow_up ? ' · Follow-up ' + fmtDate(x.follow_up) : ''}</div>
       <div class="row" style="margin-top:8px"><button class="btn wa" data-wa="c:${x.id}">WhatsApp</button><a class="btn" href="#/order/${id}/${x.id}">Make glasses</a>${x.card_path ? `<button class="btn" data-open="${esc(x.card_path)}">View card</button>` : ''}<button class="btn" data-erx="checkups:${x.id}" type="button">Edit glasses number</button><button class="btn danger" data-del="c:${x.id}">Delete</button></div><div class="rxedit" id="rxe_${x.id}"></div></div>`;
     if (it.k === 's') return `<div class="t"><b>Medicine</b> <span class="muted">${fmtDate(x.created_at)} · ${esc(x.created_by)}</span>
       <div>${(x.items || []).map(i => esc(i.name) + ' × ' + i.qty).join(', ')}</div><div class="muted">${money(x.total)} (${esc(x.payment)})</div><div class="row" style="margin-top:8px"><button class="btn wa" data-wa="s:${x.id}">WhatsApp</button><button class="btn danger" data-del="s:${x.id}">Delete</button></div></div>`;
@@ -1334,8 +1334,12 @@ async function vCheckup(pid) {
       <label>Advice</label><textarea id="advice"></textarea>
       <label>Medicines prescribed</label><textarea id="medicines"></textarea>
       <label>Follow-up date</label><input id="follow_up" type="date"></div>
-    <div class="card"><h2>Fee</h2><div class="grid2"><div><label>Consultancy fee (Rs)</label><input id="fee" inputmode="numeric" value="${FEE}"></div></div>
-      <label>Payment</label>${chips('payment', PAY, 'Cash')}</div>
+    <div class="card"><h2>Fee</h2>
+      <label>What is this?</label>${chips('ctype', ['New checkup today', 'Old card (no fee)'], 'New checkup today')}
+      <div id="feeBox"><div class="grid2"><div><label>Consultancy fee (Rs)</label><input id="fee" inputmode="numeric" value="${FEE}"></div></div>
+        <label>Payment</label>${chips('payment', [...PAY, 'Not paid'], 'Cash')}</div>
+      <div id="oldBox" style="display:none"><label>Date on the card</label><input id="old_date" type="date">
+        <p class="muted" style="margin:6px 0 0">Saved with no fee and no payment, so it does not change today's money or reports.</p></div></div>
     <div class="err" id="err"></div>
     <div class="row"><button class="btn primary" id="save">Save checkup</button><a class="btn" href="#/patient/${pid}">Cancel</a></div>`);
   bindCard();
@@ -1345,16 +1349,25 @@ async function vCheckup(pid) {
     if (lastScan) { const { name, guardian, phone, age, gender, address, ...visit } = lastScan; const n = fillFromScan(visit); if (n) $('#aiNote').textContent = `Carried ${n} fields from the patient slip (yellow). Check them before saving.`; }
   }
   pendingSlip = null;
+  const isOld = () => chipVal('ctype') === 'Old card (no fee)';
+  document.querySelector('[data-group="ctype"]').addEventListener('click', () => setTimeout(() => {
+    $('#feeBox').style.display = isOld() ? 'none' : ''; $('#oldBox').style.display = isOld() ? '' : 'none';
+  }));
   $('#save').onclick = async () => {
     $('#save').disabled = true;
     try {
+      const old = isOld();
+      // An old card keeps its own date (at midday, so it never slips into the day before)
+      const when = old && val('old_date') ? new Date(val('old_date') + 'T12:00:00').toISOString() : nowIso();
+      const notPaid = !old && chipVal('payment') === 'Not paid';
       const card_path = cardBlob ? await DB.putImage(cardBlob) : null;
       const cid = uid(); afterSave = { kind: 'c', id: cid };
-      await DB.insert('checkups', { id: cid, patient_id: pid, created_at: nowIso(), created_by: staff, complaint: val('complaint'),
+      await DB.insert('checkups', { id: cid, patient_id: pid, created_at: when, created_by: staff + (old ? ' (old card)' : ''), complaint: val('complaint'),
         rx: readKeys([...RXKEYS, 'va_re_u', 'va_le_u', 'va_re_a', 'va_le_a', 'nv_re', 'nv_le', 'iop_re', 'iop_le']),
         diagnosis: val('diagnosis'), advice: val('advice'), medicines: val('medicines'), follow_up: val('follow_up') || null,
-        fee: num(val('fee')), payment: chipVal('payment'), card_path });
-      toast('Checkup saved'); go('#/patient/' + pid);
+        fee: old || notPaid ? 0 : num(val('fee')), payment: old || notPaid ? '' : chipVal('payment'), unpaid_fee: notPaid ? num(val('fee')) : 0, card_path });
+      if (old) afterSave = null;   // no WhatsApp pop-up for an old card
+      toast(old ? 'Old card saved' : 'Checkup saved'); go('#/patient/' + pid);
     } catch (e) { $('#err').textContent = e.message; $('#save').disabled = false; }
   };
 }
