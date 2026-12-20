@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>City Eyecare Center</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="City Eyecare">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root,[data-scheme=teal]{--accent:#0f766e;--accent2:#14b8a6;--deep:#0a4a45;--accent-soft:#e2f3f0;--bg:#edf3f2}
+[data-scheme=blue]{--accent:#1d4ed8;--accent2:#3b82f6;--deep:#172f7a;--accent-soft:#e5ecfd;--bg:#edf1f9}
+[data-scheme=plum]{--accent:#7e22ce;--accent2:#a855f7;--deep:#4a1477;--accent-soft:#f1e6fb;--bg:#f3eff8}
+:root{--card:#fff;--ink:#17201f;--muted:#5f6b6a;--line:#dde5e4;--danger:#b42318;--danger-soft:#fdecea;--warn-soft:#fff6d6;
+  --lift:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(16,24,40,.06),0 10px 24px -8px rgba(16,24,40,.18)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,var(--accent-soft),var(--bg) 320px) fixed;color:var(--ink);font-size:15px;line-height:1.4}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--accent2),var(--accent) 45%,var(--deep));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;box-shadow:0 6px 18px -6px rgba(0,0,0,.35)}
+header a{color:inherit;text-decoration:none}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15.5px;letter-spacing:.2px;min-width:0}
+.brand small{display:block;font-weight:400;opacity:.85;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.18);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 4px 10px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;flex:none}
+.back-btn{width:36px;height:36px;flex:none;border-radius:11px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.35) inset;padding:0}
+.back-btn:active{transform:translateY(1px)}
+.staff-btn{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.35) inset;white-space:nowrap}
+main{max-width:960px;margin:0 auto;padding:14px 12px 96px}
+nav.bottom{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:10px;right:10px;max-width:600px;margin:0 auto;z-index:5;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:18px;display:flex;padding:4px;box-shadow:0 12px 30px -8px rgba(16,24,40,.35)}
+nav.bottom a{flex:1;text-align:center;color:var(--muted);text-decoration:none;font-size:10.5px;padding:5px 0 3px;border-radius:13px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.bottom a svg{width:19px;height:19px}
+nav.bottom a.on{color:#fff;font-weight:700;background:linear-gradient(160deg,var(--accent2),var(--accent));box-shadow:0 4px 10px -2px var(--accent)}
+.card{background:linear-gradient(180deg,#fff,#fbfdfd);border:1px solid rgba(255,255,255,.8);border-radius:16px;padding:13px;margin-bottom:11px;box-shadow:var(--lift)}
+h1{font-size:20px;margin:2px 0 11px;color:var(--deep)}h2{font-size:15.5px;margin:0 0 8px;color:var(--deep)}
+.search{width:100%;font-size:16px;padding:11px 14px;border:2px solid var(--accent);border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 8px 20px -10px var(--accent)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:600px){.grid3{grid-template-columns:1fr}}
+.big{display:block;text-align:center;padding:12px 10px;border-radius:14px;background:linear-gradient(180deg,var(--accent2),var(--accent));color:#fff;font-weight:800;font-size:15px;text-decoration:none;border:0;cursor:pointer;
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 4px 0 var(--deep),0 8px 14px -4px rgba(0,0,0,.25);transform:translateY(0);transition:transform .08s,box-shadow .08s;margin-bottom:5px}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 1px 0 var(--deep),0 4px 8px -4px rgba(0,0,0,.25)}
+.big.alt{background:linear-gradient(180deg,#fff,#f1f6f5);color:var(--accent);box-shadow:0 1px 0 #fff inset,0 5px 0 #cfdcda,0 10px 18px -6px rgba(0,0,0,.18)}
+.big.alt:active{box-shadow:0 1px 0 #fff inset,0 1px 0 #cfdcda}
+.stat{font-size:21px;font-weight:800;color:var(--deep)}.stat-l{color:var(--muted);font-size:12px}
+.stat-card{display:flex;align-items:center;gap:11px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.acts4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.acts .big{font-size:13px;padding:11px 4px;line-height:1.2;display:flex;align-items:center;justify-content:center;min-height:52px}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:11px}
+.stats3 .stat-card{flex-direction:column;align-items:flex-start;gap:7px;padding:11px;margin:0}
+.stats3 .stat{font-size:17px}.stats3 .stat-l{font-size:11.5px;line-height:1.25}.stats3 .chev{display:none}
+.stats3 .ico{width:32px;height:32px;border-radius:10px}.stats3 .ico svg{width:17px;height:17px}
+.tap{text-decoration:none;color:inherit;cursor:pointer;transition:transform .08s}.tap:active{transform:translateY(2px) scale(.99)}
+.chev{font-size:28px;color:var(--accent);opacity:.6;line-height:1}
+.ico{width:38px;height:38px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(150deg,var(--accent2),var(--deep));box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 12px -4px var(--accent)}
+.ico svg{width:20px;height:20px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px;font-weight:600}
+input,select,textarea{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fbfdfd;color:var(--ink);font-family:inherit;box-shadow:0 2px 4px rgba(16,24,40,.06) inset}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;background:#fff}
+textarea{min-height:64px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-block;margin:0;padding:7px 13px;border-radius:10px;border:1px solid var(--line);background:linear-gradient(180deg,#fff,#f2f6f6);font-size:13.5px;cursor:pointer;color:var(--ink);text-decoration:none;box-shadow:0 1px 0 #fff inset,0 2px 0 #d3dddc,0 4px 8px -4px rgba(0,0,0,.15);font-weight:600}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #fff inset}
+.btn.primary{background:linear-gradient(180deg,var(--accent2),var(--accent));border-color:var(--accent);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 3px 0 var(--deep),0 6px 12px -4px rgba(0,0,0,.25)}
+.btn.wa{background:linear-gradient(180deg,#2fcf6e,#1f9e52);border-color:#1f9e52;color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 3px 0 #13703a,0 6px 12px -4px rgba(0,0,0,.25)}
+.btn.danger{color:var(--danger);border-color:#f0c0ba}
+.btn:disabled{opacity:.5;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:linear-gradient(180deg,#fff,#f3f7f6);cursor:pointer;font-size:13px;color:var(--ink);box-shadow:0 2px 0 #d8e2e1;text-decoration:none}
+.chip.on{background:linear-gradient(180deg,var(--accent2),var(--accent));border-color:var(--accent);color:#fff;font-weight:700;box-shadow:0 2px 0 var(--deep)}
+table.rx{width:100%;border-collapse:separate;border-spacing:4px}
+table.rx th{font-size:13px;color:var(--deep);padding:4px}
+table.rx td{padding:0}
+table.rx input{text-align:center;padding:9px 4px}
+.ai-filled{background:var(--warn-soft)!important;border-color:#e0b400!important}
+.chips.ai-filled{padding:6px;border:1px solid;border-radius:12px}
+.list-item{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer;text-decoration:none;color:inherit}
+.list-item:last-child{border-bottom:0}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(150deg,var(--accent-soft),#fff);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;object-fit:cover;box-shadow:0 0 0 2px #fff,0 4px 10px -3px rgba(0,0,0,.3)}
+.avatar.lg{width:72px;height:72px;font-size:24px}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted);font-size:13px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;background:#f2f5f5;border:1px solid var(--line);white-space:nowrap;font-weight:600}
+.badge.due{background:var(--danger-soft);color:var(--danger);border-color:#f3c3bd}
+.badge.ready{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.t{border-left:3px solid var(--accent-soft);padding:6px 0 11px 12px;margin-left:4px;position:relative}
+.t::before{content:"";position:absolute;left:-7px;top:12px;width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px #fff}
+.t b{font-size:15px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:11px 18px;border-radius:12px;z-index:70;max-width:90vw;box-shadow:0 10px 24px -6px rgba(0,0,0,.4)}
+.photo{max-width:180px;border-radius:14px;display:block;box-shadow:0 6px 14px -6px rgba(0,0,0,.35)}
+.total{font-size:18px;font-weight:800}
+.demo{background:var(--warn-soft);border:1px solid #f0dc8a;border-radius:12px;padding:9px 12px;font-size:13px;margin-bottom:12px}
+.err{color:var(--danger);font-size:14px;margin-top:6px}
+.cart-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:34px;height:34px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,#fff,#eef3f3);font-size:18px;cursor:pointer;box-shadow:0 2px 0 #d3dddc}
+table.rep{width:100%;border-collapse:collapse}table.rep td{padding:9px 4px;border-bottom:1px solid var(--line)}table.rep td:last-child{text-align:right;font-weight:700}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,20,20,.55);z-index:55;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;margin:0;border-radius:22px 22px 0 0!important}
+.swatch{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:700}
+.swatch.on{border-color:var(--ink)}
+.swatch i{width:28px;height:28px;border-radius:9px;display:block;box-shadow:0 3px 6px -2px rgba(0,0,0,.4)}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:10px;overflow:hidden;position:relative;background:linear-gradient(135deg,#fff,var(--accent-soft))}
+.hero h2{margin:0 0 2px;font-size:16.5px}
+.hero .shelf{display:flex;align-items:flex-end;gap:2px;margin-right:-8px}
+.g3d{filter:drop-shadow(0 10px 10px rgba(0,0,0,.18));flex:none}
+.shelf .g3d:nth-child(2){transform:translateY(-6px) rotate(-6deg)}
+.shelf .g3d:nth-child(3){transform:rotate(5deg)}
+@media (prefers-reduced-motion:no-preference){.float{animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px) rotate(-2deg)}}}
+@media(max-width:420px){.hero .shelf .g3d:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header>
+  <button class="back-btn" id="backBtn" type="button" aria-label="Back" onclick="goBack()" style="display:none"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <a href="#/home" class="brand" style="flex:1"><span class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg></span><span style="min-width:0">City Eyecare Center<small id="addrLine"></small></span></a>
+  <button class="staff-btn" id="staffBtn" onclick="go('#/staff')">Sign in</button>
+</header>
+<main id="view"><p class="muted">Loading…</p></main>
+<nav class="bottom" id="nav">
+  <a href="#/home" data-r="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#/orders" data-r="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14h4M3 14l1-6h3M21 14l-1-6h-3"/></svg>Orders</a>
+  <a href="#/medicines" data-r="medicines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-45 12 12.5)"/><path d="M9.5 10l4.5 4.5"/></svg>Medicines</a>
+  <a href="#/reports" data-r="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</a>
+  <a href="#/settings" data-r="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+</nav>
+<script>/* qrcode-generator 1.4.4, MIT licence, (c) Kazuhiko Arase */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script>
+/* ---------- Basics ---------- */
+const STAFF = ['Samra Khan', 'Aamir Abbas', 'Ahmer Irshad'];
+const PAY = ['Cash', 'Easypaisa', 'Bank'];
+const FEE = 700;
+const TABLES = ['patients', 'checkups', 'medicines', 'medicine_sales', 'optical_orders'];
+const ICON = {
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  cash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>',
+  glasses: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14h4M3 14l1-6h3M21 14l-1-6h-3"/></svg>'
+};
+const STATUS = { ordered: 'Ordered', in_lab: 'In lab', ready: 'Ready', delivered: 'Delivered' };
+const NEXT = { ordered: 'in_lab', in_lab: 'ready', ready: 'delivered' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+const money = n => 'Rs ' + Math.round(num(n)).toLocaleString('en-US');
+const ymd = d => { d = new Date(d); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const isToday = d => !!d && ymd(d) === ymd(new Date());
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const val = id => ($('#' + id)?.value || '').trim();
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+const nowIso = () => new Date().toISOString();
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const cfg = () => JSON.parse(store.get('cec_cfg') || '{}');
+const setCfg = o => store.set('cec_cfg', JSON.stringify({ ...cfg(), ...o }));
+const go = h => { location.hash = h; };
+const V = html => { $('#view').innerHTML = html; window.scrollTo(0, 0); };
+document.documentElement.dataset.scheme = store.get('cec_scheme') || 'teal';
+let session = null; try { session = JSON.parse(store.get('cec_session') || 'null'); } catch (e) {}
+let staff = session?.name || '';
+
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2600); }
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.append(s); }); }
+function waNumber(p) { let d = (p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '92' + d.slice(1); return d; }
+function initials(n) { return (n || '?').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(); }
+
+/* ---------- Storage: Google Sheet + Google Drive (through Code.gs) ---------- */
+function gs(fn, ...args) {
+  if (fn === 'staffNames') return API.call(fn, ...args).catch(() => STAFF);
+  return API.call(fn, ...args);
+}
+function gs_online_only(fn, ...args) {
+  return new Promise((res, rej) => {
+    if (!window.google?.script?.run) return rej(new Error('Open the app from its Google Apps Script web app link.'));
+    google.script.run.withSuccessHandler(res).withFailureHandler(e => {
+      const m = String((e && e.message) || e).replace(/^(Exception|Error):\s*/, '');
+      if (/^AUTH/.test(m)) { signOut(); return rej(new Error('Please sign in again.')); }
+      rej(new Error(m));
+    })[fn](...args);
+  });
+}
+const FRESH = 20000; // re-read a tab from the sheet when the copy is older than 20 seconds
+const Sheets = {
+  name: 'sheets', cache: {}, imgs: {},
+  call(fn, ...a) { return gs(fn, session?.token, ...a); },
+  drop(t) { delete this.cache[t]; },
+  list(t) {
+    const c = this.cache[t];
+    if (c?.rows && Date.now() - c.at < FRESH) return Promise.resolve(c.rows);
+    if (c?.pending) return c.pending;
+    const pending = this.call('list', t).then(rows => { this.cache[t] = { at: Date.now(), rows }; return rows; }, e => { delete this.cache[t]; throw e; });
+    this.cache[t] = { pending };
+    return pending;
+  },
+  async get(t, id) {
+    const c = this.cache[t];
+    if (c?.rows && Date.now() - c.at < FRESH) { const r = c.rows.find(x => x.id === id); if (r) return r; }
+    return this.call('get', t, id);
+  },
+  async insert(t, o) { this.drop(t); return this.call('insert', t, o); },
+  async upsert(t, o) { this.drop(t); return this.call('upsert', t, o); },
+  async update(t, id, p) { this.drop(t); return this.call('update', t, id, p); },
+  async remove(t, id) { this.drop(t); return this.call('remove', t, id); },
+  async putImage(blob) { const id = await this.call('putImage', await blobToB64(blob)); this.imgs[id] = URL.createObjectURL(blob); return id; },
+  async imageUrls(ids) { const need = [...new Set(ids)].filter(p => p && !(p in this.imgs)); if (need.length) Object.assign(this.imgs, await this.call('imageUrls', need)); },
+  async imageUrl(p) { await this.imageUrls([p]); return this.imgs[p] || ''; },
+  async removeImage(p) { delete this.imgs[p]; return this.call('removeImage', p); }
+};
+/* ===== Offline version: keeps a copy of the records on this phone and sends changes when internet is back =====
+   Records still live in the Google Sheet. This file replaces the "Sheets" storage of the online app. */
+const OFFLINE_MSG = 'No internet right now. This needs internet; everything else keeps working offline.';
+const Kv = {
+  db: null,
+  open() {
+    if (this.db) return this.db;
+    this.db = new Promise((res, rej) => {
+      const r = indexedDB.open('cec_offline', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    return this.db;
+  },
+  async get(k) { const db = await this.open(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async set(k, v) { const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+  async del(k) { const db = await this.open(); return new Promise(res => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = () => res(); tx.onerror = () => res(); }); }
+};
+
+const API = {
+  url() { return store.get('cec_api') || ''; },
+  async call(fn, ...args) {
+    const u = this.url();
+    if (!u) throw new Error('The app link is not set yet. Tap the sync button at the top and paste your app link.');
+    if (navigator.onLine === false) { Net.set(false); throw new Error(OFFLINE_MSG); }
+    let r;
+    try { r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }), redirect: 'follow' }); }
+    catch (e) { Net.set(false); throw new Error(OFFLINE_MSG); }
+    let j;
+    try { j = await r.json(); } catch (e) { throw new Error('The app link did not answer properly. Check that the newest Code.gs is deployed as a New version, with access for Anyone.'); }
+    Net.set(true);
+    if (!j || !j.ok) {
+      const m = String((j && j.error) || 'Unknown error').replace(/^(Exception|Error):\s*/, '');
+      if (/^AUTH/.test(m)) { signOut(); throw new Error('Please sign in again.'); }
+      throw new Error(m);
+    }
+    return j.value;
+  }
+};
+const Net = {
+  on: navigator.onLine !== false,
+  set(v) { if (this.on !== v) { this.on = v; SyncUI.paint(); } }
+};
+
+// Changes the phone can make by itself; they are saved here first and sent later.
+// Server actions that change records: after them the phone fetches fresh records.
+const SERVER_CHANGES = { readCard: 1, importRows: 1, cleanupCustomers: 1, cardQueue: 1 };
+const LOCAL = { insert: 1, upsert: 1, update: 1, remove: 1, adjustStock: 1, deleteRecords: 1, putImage: 1, removeImage: 1 };
+const OfflineDB = {
+  name: 'sheets', imgs: {}, mem: {}, stale: false, outbox: [], problems: [], lastPull: '', dirty: new Set(), ready: null,
+  init() {
+    if (this.ready) return this.ready;
+    this.ready = (async () => {
+      try {
+        const meta = (await Kv.get('meta')) || {};
+        this.lastPull = meta.lastPull || '';
+        for (const t of meta.tables || []) this.mem[t] = (await Kv.get('tbl:' + t)) || [];
+        this.outbox = (await Kv.get('outbox')) || [];
+        this.problems = (await Kv.get('problems')) || [];
+      } catch (e) { console.warn('local store', e); }
+    })();
+    return this.ready;
+  },
+  async save() {
+    const ts = [...this.dirty]; this.dirty.clear();
+    for (const t of ts) await Kv.set('tbl:' + t, this.mem[t] || []);
+    await Kv.set('outbox', this.outbox);
+    await Kv.set('problems', this.problems);
+    await Kv.set('meta', { lastPull: this.lastPull, tables: Object.keys(this.mem) });
+  },
+  rows(t) { return this.mem[t] || (this.mem[t] = []); },
+  // Apply one change to the copy on this phone
+  apply(op) {
+    const a = op.args, mark = t => this.dirty.add(t);
+    switch (op.fn) {
+      case 'insert': case 'upsert': {
+        const [t, o] = a, rows = this.rows(t), i = rows.findIndex(r => r.id === o.id);
+        if (o.patient_id && !o.patient_name) { const p = this.rows('patients').find(r => r.id === o.patient_id); if (p) o.patient_name = p.name; }
+        if (i >= 0) rows[i] = { ...rows[i], ...o }; else rows.unshift({ ...o });
+        mark(t); return o;
+      }
+      case 'update': {
+        const [t, id, p] = a, rows = this.rows(t), i = rows.findIndex(r => r.id === id);
+        if (i < 0) return { id, ...p };
+        rows[i] = { ...rows[i], ...p }; mark(t); return rows[i];
+      }
+      case 'remove': { const [t, id] = a; this.mem[t] = this.rows(t).filter(r => r.id !== id); mark(t); return null; }
+      case 'adjustStock': {
+        const [id, d] = a, m = this.rows('medicines').find(r => r.id === id);
+        if (!m) return null;
+        m.stock = String(num(m.stock) + num(d)); mark('medicines'); return num(m.stock);
+      }
+      case 'deleteRecords': {
+        const [items, , restock] = a;
+        for (const it of items || []) { this.mem[it.t] = this.rows(it.t).filter(r => r.id !== it.id); mark(it.t); }
+        for (const r of restock || []) { const m = this.rows('medicines').find(x => x.id === r.id); if (m) { m.stock = String(num(m.stock) + num(r.qty)); mark('medicines'); } }
+        return true;
+      }
+      default: return null;
+    }
+  },
+  async change(fn, args, extra) {
+    await this.init();
+    const op = { id: uid(), fn, args: JSON.parse(JSON.stringify(args)), at: nowIso(), by: staff, ...(extra || {}) };
+    const out = this.apply(op);
+    this.outbox.push(op);
+    await this.save();
+    SyncUI.paint(); Sync.soon();
+    return out;
+  },
+  /* --- same functions as the online storage --- */
+  drop() {},
+  async list(t) {
+    await this.init();
+    if ((!this.lastPull || this.stale) && API.url() && session?.token && Net.on) { this.stale = false; try { await Sync.run(); } catch (e) {} }
+    else Sync.maybe();
+    return this.rows(t).slice().sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  },
+  async get(t, id) {
+    await this.init();
+    const r = this.rows(t).find(x => x.id === id);
+    if (r || !Net.on) return r || null;
+    try { return await API.call('get', session?.token, t, id); } catch (e) { return null; }
+  },
+  insert(t, o) { return this.change('insert', [t, o]); },
+  upsert(t, o) { return this.change('upsert', [t, o]); },
+  update(t, id, p) { return this.change('update', [t, id, p]); },
+  remove(t, id) { return this.change('remove', [t, id]); },
+  call(fn, ...a) {
+    if (fn === 'removeImage') return this.removeImage(a[0]);
+    if (LOCAL[fn]) return this.change(fn, a);
+    if (SERVER_CHANGES[fn]) this.stale = true;
+    return API.call(fn, session?.token, ...a);
+  },
+  async putImage(blob) {
+    await this.init();
+    const tmp = 'local-' + uid(), b64 = await blobToB64(blob);
+    await Kv.set('img:' + tmp, b64);
+    this.imgs[tmp] = URL.createObjectURL(blob);
+    await this.change('putImage', ['@' + tmp], { temp: tmp });
+    return tmp;
+  },
+  async removeImage(p) {
+    delete this.imgs[p];
+    if (String(p).startsWith('local-')) {   // never sent: just forget it
+      this.outbox = this.outbox.filter(o => o.temp !== p); await Kv.del('img:' + p); await this.save(); SyncUI.paint(); return;
+    }
+    return this.change('removeImage', [p]);
+  },
+  async imageUrls(ids) {
+    await this.init();
+    const need = [];
+    for (const p of new Set(ids)) {
+      if (!p || p in this.imgs) continue;
+      if (String(p).startsWith('local-')) { const b = await Kv.get('img:' + p); if (b) this.imgs[p] = 'data:image/jpeg;base64,' + b; continue; }
+      const c = await Kv.get('imgc:' + p);
+      if (c) { this.imgs[p] = c; continue; }
+      need.push(p);
+    }
+    if (need.length && Net.on) {
+      try {
+        const got = await API.call('imageUrls', session?.token, need);
+        for (const k in got) { this.imgs[k] = got[k]; if (got[k] && got[k].length < 600000) Kv.set('imgc:' + k, got[k]); }
+      } catch (e) {}
+    }
+  },
+  async imageUrl(p) { await this.imageUrls([p]); return this.imgs[p] || ''; }
+};
+
+/* ----- Sending saved changes and getting the latest records ----- */
+const Sync = {
+  busy: null, timer: null, lastTry: 0,
+  soon() { clearTimeout(this.timer); this.timer = setTimeout(() => this.run().catch(() => {}), 1200); },
+  maybe() { if (Date.now() - this.lastTry > 60000) this.run().catch(() => {}); },
+  run() {
+    if (this.busy) return this.busy;
+    this.busy = this._run().finally(() => { this.busy = null; SyncUI.paint(); });
+    return this.busy;
+  },
+  async _run() {
+    const D = OfflineDB; await D.init();
+    if (!API.url() || !session?.token || navigator.onLine === false) return;
+    this.lastTry = Date.now(); SyncUI.paint('Syncing…');
+    let sent = 0;
+    // 1. send changes in order (photos one at a time)
+    while (D.outbox.length) {
+      const batch = [];
+      for (const op of D.outbox) {
+        if (op.fn === 'putImage') { if (!batch.length) batch.push(op); break; }
+        batch.push(op); if (batch.length >= 20) break;
+      }
+      const wire = [];
+      for (const op of batch) {
+        if (op.fn === 'putImage') { const b = await Kv.get('img:' + op.temp); wire.push({ id: op.id, fn: 'putImage', args: [b || ''] }); }
+        else wire.push({ id: op.id, fn: op.fn, args: op.args });
+      }
+      const res = await API.call('syncOps', session.token, wire);   // throws when offline: try again later
+      for (const r of res.results || []) {
+        const op = D.outbox.find(o => o.id === r.id);
+        D.outbox = D.outbox.filter(o => o.id !== r.id);
+        if (!op) continue;
+        sent++;
+        if (!r.ok) { D.problems.unshift({ at: nowIso(), what: describeOp(op), error: r.error }); D.problems = D.problems.slice(0, 30); continue; }
+        if (op.fn === 'putImage' && r.value) await swapImageId(op.temp, r.value);
+        if ((op.fn === 'insert' || op.fn === 'upsert') && op.args[0] === 'patients' && r.value && r.value.code && r.value.code !== op.args[1].code) {
+          const p = D.rows('patients').find(x => x.id === op.args[1].id); if (p) { p.code = r.value.code; D.dirty.add('patients'); }
+        }
+      }
+      await D.save();
+      SyncUI.paint('Syncing…');
+    }
+    // 2. get everything fresh from the sheet (includes the other phone's work)
+    const all = await API.call('pullAll', session.token);
+    for (const t in all.tables) { D.mem[t] = all.tables[t]; D.dirty.add(t); }
+    for (const op of D.outbox) D.apply(op);   // anything added while syncing stays visible
+    D.lastPull = all.at || nowIso();
+    await D.save();
+    if (sent) toast(sent === 1 ? '1 change sent to the sheet' : sent + ' changes sent to the sheet');
+    refreshIfIdle();
+  }
+};
+async function swapImageId(tmp, real) {
+  const D = OfflineDB, tag = JSON.stringify(tmp).slice(1, -1);
+  D.outbox = D.outbox.map(o => JSON.parse(JSON.stringify(o).split('@' + tag).join(real).split(tag).join(real)));
+  for (const t in D.mem) D.mem[t].forEach(r => { for (const k in r) if (r[k] === tmp) { r[k] = real; D.dirty.add(t); } });
+  if (D.imgs[tmp]) D.imgs[real] = D.imgs[tmp];
+  const b = await Kv.get('img:' + tmp);
+  if (b) await Kv.set('imgc:' + real, 'data:image/jpeg;base64,' + b);
+  await Kv.del('img:' + tmp);
+}
+function describeOp(op) {
+  const a = op.args || [], names = { patients: 'customer', checkups: 'checkup', medicines: 'medicine', medicine_sales: 'medicine sale', item_sales: 'item sale', optical_orders: 'glasses order' };
+  const who = a[1] && (a[1].name || a[1].patient_name) ? ' (' + (a[1].name || a[1].patient_name) + ')' : '';
+  if (op.fn === 'insert' || op.fn === 'upsert') return 'New ' + (names[a[0]] || a[0]) + who;
+  if (op.fn === 'update') return 'Change to ' + (names[a[0]] || a[0]);
+  if (op.fn === 'remove' || op.fn === 'deleteRecords') return 'Delete';
+  if (op.fn === 'adjustStock') return 'Stock change';
+  if (op.fn === 'putImage') return 'Photo';
+  return op.fn;
+}
+// Show the newest records without disturbing someone who is typing
+function refreshIfIdle() {
+  const a = document.activeElement;
+  if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  if (document.querySelector('.sheet-bg')) return;
+  if (!/^#\/(home|orders|medicines|reports|customers|patient\/|today|order-detail\/|items)/.test(location.hash || '#/home')) return;
+  render();
+}
+
+/* ----- The small sync button in the header ----- */
+const SyncUI = {
+  el: null,
+  mount() {
+    const b = document.getElementById('staffBtn'); if (!b || this.el) return;
+    const s = document.createElement('button');
+    s.id = 'syncPill'; s.type = 'button';
+    s.style.cssText = 'border:0;border-radius:999px;padding:6px 10px;font:600 12px/1 inherit;margin-right:6px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.2)';
+    s.onclick = openSyncSheet;
+    b.parentNode.insertBefore(s, b); this.el = s; this.paint();
+  },
+  paint(busyText) {
+    if (!this.el) return;
+    const n = OfflineDB.outbox.length, off = !Net.on || navigator.onLine === false;
+    let t, bg, fg = '#fff';
+    if (busyText || Sync.busy) { t = busyText || 'Syncing…'; bg = '#2563eb'; }
+    else if (off) { t = n ? 'Offline · ' + n + ' unsent' : 'Offline'; bg = '#b45309'; }
+    else if (n) { t = n + ' unsent'; bg = '#b45309'; }
+    else { t = '✓ Synced'; bg = 'rgba(255,255,255,.92)'; fg = '#0f766e'; }
+    this.el.textContent = t; this.el.style.background = bg; this.el.style.color = fg;
+  }
+};
+function ago(iso) {
+  if (!iso) return 'never';
+  const s = Math.round((Date.now() - new Date(iso)) / 1000);
+  return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : fmtDate(iso);
+}
+function openSyncSheet() {
+  const D = OfflineDB, off = !Net.on || navigator.onLine === false;
+  const d = document.createElement('div'); d.className = 'sheet-bg'; d.style.alignItems = 'center';
+  d.innerHTML = `<div class="card sheet" style="border-radius:22px!important;margin:16px;max-width:460px;width:100%">
+    <h2>Sync</h2>
+    <p><b>${off ? 'Offline' : 'Online'}</b> · last update from the sheet: ${esc(ago(D.lastPull))}</p>
+    <p>${D.outbox.length ? `<b>${D.outbox.length}</b> change${D.outbox.length > 1 ? 's' : ''} saved on this phone, waiting to be sent:` : 'Everything on this phone is saved in the sheet.'}</p>
+    ${D.outbox.length ? `<div class="muted" style="max-height:140px;overflow:auto;font-size:13px">${D.outbox.slice(0, 40).map(o => esc(describeOp(o)) + ' · ' + esc(fmtDate(o.at))).join('<br>')}</div>` : ''}
+    ${D.problems.length ? `<p style="margin-top:12px"><b class="err">Could not be saved</b> (the record may have been deleted on the other phone):</p><div class="muted" style="max-height:120px;overflow:auto;font-size:13px">${D.problems.map(p => esc(p.what) + ': ' + esc(p.error)).join('<br>')}</div><button class="btn" id="syClear" type="button" style="margin-top:6px">Clear this list</button>` : ''}
+    <label style="display:block;margin-top:14px;font-weight:600">App link (Apps Script /exec link)</label>
+    <input id="syApi" value="${esc(API.url())}" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%">
+    <p class="muted" id="syMsg" style="margin:8px 0 0"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="syClose" type="button">Close</button><button class="btn primary" id="syNow" type="button">Sync now</button></div></div>`;
+  document.body.append(d);
+  const close = () => d.remove();
+  d.querySelector('#syClose').onclick = close;
+  d.onclick = e => { if (e.target === d) close(); };
+  if (d.querySelector('#syClear')) d.querySelector('#syClear').onclick = async () => { D.problems = []; await D.save(); close(); openSyncSheet(); };
+  d.querySelector('#syNow').onclick = async () => {
+    const u = d.querySelector('#syApi').value.trim();
+    if (u && u !== API.url()) { if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u)) { d.querySelector('#syMsg').innerHTML = '<span class="err">That does not look like an app link. It starts with https://script.google.com/macros/s/ and ends with /exec</span>'; return; } store.set('cec_api', u); }
+    if (!session?.token) { close(); go('#/login'); render(); return; }
+    d.querySelector('#syMsg').textContent = 'Syncing…';
+    try { await Sync.run(); close(); toast('Up to date'); render(); }
+    catch (e) { d.querySelector('#syMsg').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  };
+}
+
+/* ----- First time on this phone: paste the app link ----- */
+function vSetupLink() {
+  V(`<div class="card"><h2>Connect to your records</h2>
+    <p>Paste your app link once. It is the link you use now, from Apps Script → <b>Deploy → Manage deployments</b>. It starts with <b>https://script.google.com/macros/s/</b> and ends with <b>/exec</b>.</p>
+    <input id="setApi" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%">
+    <p class="muted" id="setMsg"></p>
+    <button class="btn primary" id="setGo" type="button">Connect</button></div>`);
+  $('#setGo').onclick = async () => {
+    const u = val('setApi');
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u)) { $('#setMsg').innerHTML = '<span class="err">That does not look like the app link. It starts with https://script.google.com/macros/s/ and ends with /exec</span>'; return; }
+    $('#setMsg').textContent = 'Checking…';
+    store.set('cec_api', u);
+    try { await API.call('ping'); go('#/login'); render(); }
+    catch (e) { store.del('cec_api'); $('#setMsg').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  };
+}
+(function takeLinkFromAddress() {
+  try {
+    const q = new URLSearchParams(location.search).get('api');
+    if (q && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(q)) store.set('cec_api', q);
+  } catch (e) {}
+})();
+
+addEventListener('online', () => { Net.set(true); Sync.run().catch(() => {}); });
+addEventListener('offline', () => Net.set(false));
+setInterval(() => { if (session?.token && document.visibilityState === 'visible') Sync.maybe(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && session?.token) Sync.maybe(); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+const DB = OfflineDB;
+OfflineDB.init();
+function signOut() { store.del('cec_session'); session = null; staff = ''; Sheets.cache = {}; Sheets.imgs = {}; updateHeader(); render(); }
+function showImage(u) {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:60;display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out';
+  d.innerHTML = `<img src="${esc(u)}" alt="" style="max-width:100%;max-height:100%;border-radius:8px">`;
+  d.onclick = () => d.remove(); document.body.append(d);
+}
+
+
+/* ---------- Images ---------- */
+function compress(file, max = 1000, q = 0.72) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => { URL.revokeObjectURL(img.src); res(b); }, 'image/jpeg', q);
+    };
+    img.onerror = () => rej(new Error('Could not read that image'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+const blobToB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b); });
+async function fillImages() { const els = [...document.querySelectorAll('img[data-img]')]; if (!els.length) return; try { await DB.imageUrls(els.map(e => e.dataset.img)); } catch (e) {} for (const el of els) { const u = DB.imgs[el.dataset.img]; if (u) el.src = u; } }
+function avatar(p, lg) { return p.photo_path ? `<img class="avatar${lg ? ' lg' : ''}" data-img="${esc(p.photo_path)}" alt="">` : `<div class="avatar${lg ? ' lg' : ''}">${esc(initials(p.name))}</div>`; }
+
+/* ---------- AI prescription reading (Google Gemini) ---------- */
+const ORDER_PROMPT_EXTRA = ' Also return prescribed_by: the doctor, optometrist or clinic name printed or written on the prescription (empty if none).';
+const SLIP_PROMPT = 'This is a patient slip, eye prescription card or auto-refractometer slip from an eye clinic in Pakistan. It may be printed or handwritten, in English or Urdu. Return JSON with these keys as strings, empty string if not present: '
+    + 'name (patient name), guardian (father or husband name, after S/O, D/O or W/O), phone (mobile number, digits only, e.g. 03001234567), age (number only), gender (exactly Male, Female or Other), address, '
+    + 'complaint, diagnosis (disease or condition), medicines (medicines with dose, one per line), advice, '
+    + 're_sph, re_cyl, re_axis, re_add, le_sph, le_cyl, le_axis, le_add, re_near, le_near, pd, va_re, va_le, nv_re, nv_le. '
+    + 'The *_sph, *_cyl and *_axis keys are the DISTANCE (DV) prescription. If the card shows an ADD / Addition value, put it in re_add and le_add. '
+    + 'If instead it shows a separate near row (NV, N.V., Near, Reading or Readers) with a power such as +2.00, put that power in re_near and le_near and leave re_add and le_add empty. '
+    + 'If one near or ADD value is written for both eyes, use it for both. nv_re and nv_le are near visual acuity such as N6 or N8. '
+    + 'Many cards are quick handwritten notes, often photographed sideways, upside down or with other things in the photo: read the paper wherever it is and ignore the background. '
+    + 'R, RE, OD or Right means right eye; L, LE, OS or Left means left eye. "Plain", "PL", "Pl" or "0" means 0.00. A sign written above the number (+ over 1.0) is that number\'s sign. '
+    + 'A line like "R -1.25 cyl 75" means re_sph 0.00 (plain), re_cyl -1.25, re_axis 75. A line like "R -2.00 / -0.75 x 180" means sph -2.00, cyl -0.75, axis 180. A dash or line in a box means empty. '
+    + 'If the NV row says "Add +1.75" (or ADD), that is re_add and le_add (+1.75), not a near power. A number like 6/6 or 6/9 is visual acuity (va_re, va_le), not a power. '
+    + 'Ignore prices (e.g. 3200), frame or lens names (e.g. PB, BC, KT) and signatures. Write powers with a sign and two decimals, e.g. +1.00, -0.75. '
+    + 'RE/OD/R is the right eye, LE/OS/L is the left eye. Keep + and - signs. Write Urdu text in English letters. Never guess a value you cannot read clearly.';
+const ORDER_PROMPT_LATE = () => SLIP_PROMPT + ORDER_PROMPT_EXTRA;
+async function aiReadCard(blob, customPrompt) {
+  if (!blob) throw new Error('Take a photo first.');
+  return DB.call('aiRead', await blobToB64(blob), customPrompt || SLIP_PROMPT);
+}
+
+/* ---------- Shared UI pieces ---------- */
+function chips(g, opts, sel, multi) {
+  sel = [].concat(sel ?? []);
+  return `<div class="chips" data-group="${g}" data-multi="${multi ? 1 : ''}">${opts.map(o => `<button type="button" class="chip${sel.includes(o) ? ' on' : ''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+}
+function chipVal(g) { const el = document.querySelector(`[data-group="${g}"]`); if (!el) return ''; const on = [...el.querySelectorAll('.chip.on')].map(x => x.dataset.v); return el.dataset.multi ? on : (on[0] || ''); }
+document.addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const g = c.parentElement;
+  g.classList.remove('ai-filled');
+  if (g.dataset.multi) c.classList.toggle('on'); else g.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c));
+  g.dispatchEvent(new Event('change', { bubbles: true }));
+});
+document.addEventListener('input', e => e.target.classList.remove('ai-filled'));
+
+const hasRx = rx => !!rx && ['re_sph', 're_cyl', 're_axis', 're_add', 'le_sph', 'le_cyl', 'le_axis', 'le_add'].some(k => rx[k]);
+const RXKEYS = ['re_sph', 're_cyl', 're_axis', 're_add', 'le_sph', 'le_cyl', 'le_axis', 'le_add', 'pd'];
+function rxTable(rx = {}) {
+  const cell = k => `<input id="${k}" value="${esc(rx[k] || '')}" autocomplete="off">`;
+  return `<table class="rx"><tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th></tr>
+    ${['re', 'le'].map(e => `<tr><th>${e === 're' ? 'Right' : 'Left'}</th>${['sph', 'cyl', 'axis', 'add'].map(f => `<td>${cell(e + '_' + f)}</td>`).join('')}</tr>`).join('')}
+  </table><div class="grid2"><div><label>PD (mm)</label>${cell('pd')}</div></div>`;
+}
+const readKeys = keys => Object.fromEntries(keys.map(k => [k, val(k)]));
+function rxSummary(rx = {}) {
+  const eye = e => { const s = [rx[e + '_sph'], rx[e + '_cyl'] && '/' + rx[e + '_cyl'], rx[e + '_axis'] && '×' + rx[e + '_axis'], rx[e + '_add'] && ' add ' + rx[e + '_add']].filter(Boolean).join(''); return s || '–'; };
+  return `R ${eye('re')} · L ${eye('le')}${rx.pd ? ' · PD ' + rx.pd : ''}`;
+}
+
+/* ---------- Near vision (NV) → ADD ---------- */
+// Many cards write the reading power as a separate "NV / Near" row instead of "ADD".
+// ADD = near power − distance power, rounded to 0.25.
+function deriveAdd(r) {
+  r = r || {};
+  for (const e of ['re', 'le']) {
+    const near = parseFloat(String(r[e + '_near'] || '').replace(/[^\d.+-]/g, ''));
+    if (r[e + '_add'] || isNaN(near)) continue;
+    const dist = parseFloat(String(r[e + '_sph'] || '').replace(/[^\d.+-]/g, '')) || 0;
+    const add = Math.round((near - dist) * 4) / 4;
+    if (add > 0 && add <= 4) r[e + '_add'] = '+' + add.toFixed(2);
+  }
+  return r;
+}
+
+/* ---------- WhatsApp messages ---------- */
+const CLINIC_NAME = 'City Eyecare Center', CLINIC_ADDR = 'New Khanpur District, Haripur KP', EASYPAISA = '0334 8694469';
+const CLINIC = CLINIC_NAME + ', ' + CLINIC_ADDR;
+const pad = (v, n) => String(v || '-').padEnd(n);
+function rxBlock(rx = {}) {
+  if (!RXKEYS.some(k => rx[k])) return '';
+  const row = e => pad(rx[e + '_sph'], 7) + pad(rx[e + '_cyl'], 7) + pad(rx[e + '_axis'], 6) + pad(rx[e + '_add'], 6);
+  return '```\n       SPH    CYL    AXIS  ADD\nRight  ' + row('re') + '\nLeft   ' + row('le') + '\n```' + (rx.pd ? '\nPD: ' + rx.pd + ' mm' : '');
+}
+const waHead = p => `*${CLINIC_NAME}*\n_${CLINIC_ADDR}_\n\n*${p.name || ''}*${p.code ? ' (' + p.code + ')' : ''}`;
+const bullets = t => String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => '• ' + x).join('\n');
+function msgCheckup(p, c) {
+  const r = c.rx || {};
+  const va = (r.va_re_a || r.va_re_u || r.va_le_a || r.va_le_u) ? `Vision: Right ${r.va_re_a || r.va_re_u || '-'}, Left ${r.va_le_a || r.va_le_u || '-'}` : '';
+  const nv = (r.nv_re || r.nv_le) ? `Near vision (NV): Right ${r.nv_re || '-'}, Left ${r.nv_le || '-'}` : '';
+  return [waHead(p), `*Eye prescription* · ${fmtDate(c.created_at)}${c.created_by ? '\nChecked by: ' + c.created_by : ''}`,
+    [rxBlock(r), va, nv].filter(Boolean).join('\n'),
+    c.diagnosis && '*Diagnosis:* ' + c.diagnosis, c.medicines && '*Medicines:*\n' + bullets(c.medicines),
+    c.advice && '*Advice:* ' + c.advice, c.follow_up && '*Next visit:* ' + fmtDate(c.follow_up)].filter(Boolean).join('\n\n');
+}
+function msgSale(p, s) {
+  return [waHead(p), `*Medicines* · ${fmtDate(s.created_at)}`,
+    (s.items || []).map(i => `• ${i.name} × ${i.qty} = ${money(i.qty * i.price)}`).join('\n'),
+    (num(s.discount) ? 'Discount: ' + money(s.discount) + '\n' : '') + `*Total: ${money(s.total)}*${s.payment ? ' (paid by ' + s.payment + ')' : ''}`].join('\n\n');
+}
+function msgOrder(p, o) {
+  return [waHead(p), `*${o.item_type || 'Glasses'} order* · ${fmtDate(o.created_at)}\nStatus: ${STATUS[o.status] || ''}${o.delivery_date ? '\nDelivery: ' + fmtDate(o.delivery_date) : ''}`,
+    orderSummary(o) + (o.lens_material ? ' · ' + o.lens_material : ''), rxBlock(o.rx) + (o.prescribed_by ? '\nPrescribed by: ' + o.prescribed_by : ''),
+    `Total: ${money(o.total)}\nPaid: ${money(num(o.advance) + num(o.balance_collected))}\n*Balance: ${money(o.balance)}*`].filter(Boolean).join('\n\n');
+}
+function msgPending(p, orders) {
+  const due = orders.filter(o => num(o.balance) > 0);
+  const total = due.reduce((a, o) => a + num(o.balance), 0);
+  return [waHead(p), '*Pending payment slip* · ' + fmtDate(new Date()),
+    due.map(o => `• ${o.item_type || 'Glasses'} (${fmtDate(o.created_at)}): total ${money(o.total)}, paid ${money(num(o.advance) + num(o.balance_collected))}, *due ${money(o.balance)}*`).join('\n'),
+    `*Total due: ${money(total)}*`, `Please pay at the shop or by *Easypaisa: ${EASYPAISA}* (${CLINIC_NAME}), and send us the payment screenshot. Thank you!`].join('\n\n');
+}
+function msgReady(p, o) {
+  return `Assalam o Alaikum ${p.name || ''},\n\nYour ${o.item_type === 'Contact lenses' ? 'contact lenses are' : 'glasses are'} ready at *${CLINIC}*.${num(o.balance) > 0 ? '\nBalance to pay: *' + money(o.balance) + '*' : ''}\n\nThank you!`;
+}
+function msgDetails(p) {
+  return [waHead(p), '*Patient details*', [p.guardian && 'S/O, D/O, W/O: ' + p.guardian, 'Mobile: ' + p.phone, p.age && 'Age: ' + p.age, p.gender && 'Gender: ' + p.gender, p.address && 'Address: ' + p.address].filter(Boolean).join('\n')].join('\n\n');
+}
+
+/* ---------- 3D glasses illustration (follows the colour scheme) ---------- */
+let gUid = 0;
+function glasses3D(kind = 'round', w = 220) {
+  const i = ++gUid, h = Math.round(w * 0.5);
+  const lens = kind === 'square'
+    ? (x) => `<rect x="${x}" y="22" width="78" height="56" rx="16"/>`
+    : kind === 'cat'
+      ? (x, flip) => `<path d="M${x} 40 Q${x} 22 ${x + (flip ? 14 : 22)} 20 L${x + 78} ${flip ? 26 : 16} Q${x + 80} 76 ${x + 40} 78 Q${x} 78 ${x} 40Z" transform="${flip ? `translate(${2 * x + 78} 0) scale(-1 1)` : ''}"/>`
+      : (x) => `<ellipse cx="${x + 39}" cy="50" rx="39" ry="31"/>`;
+  const L = lens(14, false), R = lens(128, true);
+  return `<svg class="g3d" viewBox="0 0 220 110" width="${w}" height="${h}" aria-hidden="true">
+  <defs>
+    <linearGradient id="gm${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" style="stop-color:var(--accent2)"/><stop offset="1" style="stop-color:var(--deep)"/></linearGradient>
+    <radialGradient id="gl${i}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" style="stop-color:var(--accent-soft)" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--accent2)" stop-opacity=".35"/></radialGradient>
+    <linearGradient id="gt${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--deep)"/><stop offset="1" style="stop-color:var(--accent2)"/></linearGradient>
+  </defs>
+  <ellipse cx="110" cy="100" rx="88" ry="7" fill="#000" opacity=".12"/>
+  <path d="M14 42 L2 34 L4 60" fill="none" stroke="url(#gt${i})" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+  <path d="M206 42 L218 34 L216 60" fill="none" stroke="url(#gt${i})" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+  <g fill="url(#gl${i})" stroke="url(#gm${i})" stroke-width="7">${L}${R}</g>
+  <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M30 38 Q38 30 50 30"/><path d="M144 38 Q152 30 164 30"/></g>
+  <path d="M92 44 Q110 30 128 44" fill="none" stroke="url(#gm${i})" stroke-width="7" stroke-linecap="round"/>
+</svg>`;
+}
+
+/* ---------- Patient card with QR code ---------- */
+// The QR holds the whole slip as plain text, so any phone camera shows it, with no internet needed.
+function cardText(p, c, o) {
+  // Only the customer's own checkup details: no clinic address or contact details.
+  const rx = (c && c.rx) || (o && o.rx) || {};
+  const line = '--------------------';
+  const eye = (e, n) => RXKEYS.slice(0, 8).some(k => k.startsWith(e) && rx[k]) ? `${n} ${rx[e + '_sph'] || '-'} / ${rx[e + '_cyl'] || '-'} x ${rx[e + '_axis'] || '-'}  ADD ${rx[e + '_add'] || '-'}` : '';
+  const t = ['MY CHECKUP DETAILS', (p.name || '') + (p.code ? ' (' + p.code + ')' : ''),
+    'Date: ' + fmtDate((c || o || {}).created_at || new Date()), line,
+    (eye('re', 'R') || eye('le', 'L')) && 'GLASSES (SPH / CYL x AXIS)', eye('re', 'R'), eye('le', 'L'), rx.pd && 'PD: ' + rx.pd + ' mm',
+    (rx.va_re_a || rx.va_le_a) && 'Vision: R ' + (rx.va_re_a || '-') + ', L ' + (rx.va_le_a || '-'),
+    (rx.nv_re || rx.nv_le) && 'Near vision: R ' + (rx.nv_re || '-') + ', L ' + (rx.nv_le || '-'),
+    c && c.complaint && 'Complaint: ' + c.complaint, c && c.diagnosis && 'Diagnosis: ' + c.diagnosis,
+    c && c.medicines && 'Medicines:\n' + String(c.medicines).split(/\n+/).filter(Boolean).map(m => '- ' + m.trim()).join('\n'),
+    c && c.advice && 'Advice: ' + c.advice, c && c.follow_up && 'Next visit: ' + fmtDate(c.follow_up),
+    !c && o && 'Glasses order: ' + fmtDate(o.created_at)].filter(Boolean).join('\n');
+  return t.length > 700 ? t.slice(0, 695) + '…' : t;
+}
+function drawQR(g, text, x, y, size) {
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+  const q = qrcode(0, 'L'); q.addData(text, 'Byte'); q.make();
+  const n = q.getModuleCount(), quiet = 4, cell = Math.max(1, Math.floor(size / (n + quiet * 2))), used = cell * (n + quiet * 2), off = Math.floor((size - used) / 2);
+  g.fillStyle = '#fff'; g.fillRect(x, y, size, size);
+  g.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(x + off + (k + quiet) * cell, y + off + (r + quiet) * cell, cell, cell);
+}
+function cardSpec(p, c, o) { return { kind: 'card', p, c, o }; }
+function drawCard(spec) {
+  // Card face: clinic details + customer's name, phone and their own QR code
+  const { p, c, o } = spec;
+  const W = 1080, P = 60, F = '"Segoe UI",Roboto,Helvetica,Arial,sans-serif', C = schemeColors();
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = 1500;
+  const g = cv.getContext('2d');
+  const font = (sz, w) => { g.font = `${w || 400} ${sz}px ${F}`; };
+  const box = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const text = (t, x, y, sz, w, col, al) => { font(sz, w); g.fillStyle = col || '#17201f'; g.textAlign = al || 'left'; g.fillText(t, x, y); g.textAlign = 'left'; };
+  const clip = (t, maxW, sz, w) => { font(sz, w); let s = String(t || ''); if (g.measureText(s).width <= maxW) return s; while (s.length > 1 && g.measureText(s + '…').width > maxW) s = s.slice(0, -1); return s + '…'; };
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, cv.height);
+  // clinic band
+  const grad = g.createLinearGradient(0, 0, W, 300); grad.addColorStop(0, C.a2); grad.addColorStop(.55, C.a); grad.addColorStop(1, C.deep);
+  g.fillStyle = grad; g.fillRect(0, 0, W, 270);
+  g.fillStyle = 'rgba(255,255,255,.18)'; box(P, 60, 120, 120, 30); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = 8; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(P + 17, 120); g.quadraticCurveTo(P + 60, 68, P + 103, 120); g.quadraticCurveTo(P + 60, 172, P + 17, 120); g.stroke();
+  g.beginPath(); g.arc(P + 60, 120, 17, 0, Math.PI * 2); g.stroke();
+  text(CLINIC_NAME, P + 150, 112, 54, 800, '#fff');
+  text(CLINIC_ADDR, P + 152, 160, 29, 400, 'rgba(255,255,255,.93)');
+  text('Eye checkups · Medicines · Optical shop', P + 152, 206, 24, 400, 'rgba(255,255,255,.8)');
+  // customer
+  let y = 340;
+  text('CUSTOMER CARD', P, y, 25, 800, C.a);
+  y += 62; text(clip(p.name || '', W - 2 * P, 54, 800), P, y, 54, 800, C.deep);
+  y += 56; text(p.phone || 'No mobile number', P, y, 36, 700, p.phone ? '#24302f' : '#b42318');
+  y += 44; text([p.code && 'ID ' + p.code, p.created_at && 'Customer since ' + fmtDate(p.created_at)].filter(Boolean).join('   ·   '), P, y, 25, 500, '#5f6b6a');
+  // QR
+  y += 46;
+  const qs = 560, qx = (W - qs) / 2;
+  g.fillStyle = C.soft; box(P, y, W - 2 * P, qs + 150, 28); g.fill();
+  drawQR(g, spec.link || cardText(p, c, o), qx, y + 30, qs);
+  text('Scan with your phone camera', W / 2, y + qs + 82, 32, 800, C.deep, 'center');
+  text(spec.link ? 'Opens your glasses number, medicines and advice.' : 'Shows your glasses number, medicines and advice.', W / 2, y + qs + 124, 23, 400, '#3b4746', 'center');
+  y += qs + 150 + 40;
+  g.fillStyle = C.deep; g.fillRect(0, y, W, 74);
+  text('Thank you for choosing ' + CLINIC_NAME, W / 2, y + 47, 25, 600, '#fff', 'center');
+  y += 74;
+  const out = document.createElement('canvas'); out.width = W; out.height = y;
+  out.getContext('2d').drawImage(cv, 0, 0);
+  return out;
+}
+
+/* ---------- Picture slips (prescription, receipts, payment slip, report) ---------- */
+const ROLE = { 'Samra Khan': 'Optometrist', 'Samara Khan': 'Optometrist', 'Aamir Abbas': 'Senior Optician', 'Ahmer Irshad': 'Optician' };
+function schemeColors() {
+  const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
+  return { a: v('--accent') || '#0f766e', a2: v('--accent2') || '#14b8a6', deep: v('--deep') || '#0a4a45', soft: v('--accent-soft') || '#e2f3f0' };
+}
+function drawSlip(spec) {
+  const W = 1080, P = 64, F = '"Segoe UI",Roboto,Helvetica,Arial,sans-serif', C = schemeColors();
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = 4200;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, cv.height);
+  const font = (sz, w) => { g.font = `${w || 400} ${sz}px ${F}`; };
+  const box = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const wrap = (t, maxW) => {
+    const out = [];
+    String(t ?? '').split('\n').forEach(par => {
+      let line = '';
+      par.split(/\s+/).forEach(w => { const test = line ? line + ' ' + w : w; if (g.measureText(test).width > maxW && line) { out.push(line); line = w; } else line = test; });
+      out.push(line);
+    });
+    return out;
+  };
+  const text = (t, x, y, sz, w, color, align) => { font(sz, w); g.fillStyle = color || '#17201f'; g.textAlign = align || 'left'; g.fillText(t, x, y); g.textAlign = 'left'; };
+
+  // Letterhead
+  const grad = g.createLinearGradient(0, 0, W, 240);
+  grad.addColorStop(0, C.a2); grad.addColorStop(.5, C.a); grad.addColorStop(1, C.deep);
+  g.fillStyle = grad; g.fillRect(0, 0, W, 232);
+  g.fillStyle = 'rgba(255,255,255,.18)'; box(P, 54, 124, 124, 30); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = 7; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(P + 18, 116); g.quadraticCurveTo(P + 62, 62, P + 106, 116); g.quadraticCurveTo(P + 62, 170, P + 18, 116); g.stroke();
+  g.beginPath(); g.arc(P + 62, 116, 17, 0, Math.PI * 2); g.stroke();
+  text(CLINIC_NAME, P + 156, 112, 56, 800, '#fff');
+  text(CLINIC_ADDR, P + 158, 158, 29, 400, 'rgba(255,255,255,.92)');
+  text('Eye checkups · Medicines · Optical shop', P + 158, 198, 23, 400, 'rgba(255,255,255,.78)');
+  g.fillStyle = C.a2; g.fillRect(0, 232, W, 8);
+
+  let y = 310;
+  text(String(spec.title).toUpperCase(), P, y, 38, 800, C.deep);
+  if (spec.date) text(spec.date, W - P, y, 27, 400, '#5f6b6a', 'right');
+  y += 30;
+
+  // Patient / details box
+  if (spec.fields?.length) {
+    const colW = (W - 2 * P - 40) / 2, rows = [];
+    font(30, 600);
+    for (let i = 0; i < spec.fields.length; i += 2) {
+      const pair = spec.fields.slice(i, i + 2).map(([l, v]) => ({ l, lines: wrap(v || '-', colW - 10) }));
+      rows.push({ pair, h: 34 + Math.max(...pair.map(c => c.lines.length)) * 38 + 14 });
+    }
+    const h = rows.reduce((a, r) => a + r.h, 0) + 24;
+    g.fillStyle = C.soft; box(P, y, W - 2 * P, h, 22); g.fill();
+    let yy = y + 20;
+    rows.forEach(r => {
+      r.pair.forEach((c, k) => {
+        const x = P + 24 + k * (colW + 16);
+        text(c.l, x, yy + 24, 22, 600, '#5f6b6a');
+        c.lines.forEach((ln, j) => text(ln, x, yy + 62 + j * 38, 30, 600, '#17201f'));
+      });
+      yy += r.h;
+    });
+    y += h + 34;
+  }
+
+  // Prescription table
+  const rx = spec.rx || {};
+  if (RXKEYS.some(k => rx[k])) {
+    const cols = ['', 'SPH', 'CYL', 'AXIS', 'ADD', 'VISION'], cw = [170, 160, 160, 150, 150, W - 2 * P - 790];
+    const rowH = 66;
+    g.fillStyle = C.a; box(P, y, W - 2 * P, rowH, 16); g.fill();
+    let x = P;
+    cols.forEach((h, i) => { text(h, x + cw[i] / 2, y + 43, 26, 700, '#fff', 'center'); x += cw[i]; });
+    [['re', 'Right eye'], ['le', 'Left eye']].forEach(([e, name], r) => {
+      const ry = y + rowH * (r + 1);
+      g.fillStyle = r ? '#f6f9f9' : '#fff'; g.fillRect(P, ry, W - 2 * P, rowH);
+      const vals = [name, rx[e + '_sph'], rx[e + '_cyl'], rx[e + '_axis'], rx[e + '_add'], rx['va_' + e + '_a'] || rx['va_' + e + '_u']];
+      let x2 = P;
+      vals.forEach((v, i) => { text(v || '–', x2 + cw[i] / 2, ry + 44, i ? 32 : 26, i ? 700 : 600, i ? '#17201f' : C.deep, 'center'); x2 += cw[i]; });
+    });
+    g.strokeStyle = '#d9e3e2'; g.lineWidth = 2; box(P, y, W - 2 * P, rowH * 3, 16); g.stroke();
+    y += rowH * 3 + 46;
+    const extra = [rx.pd && 'PD: ' + rx.pd + ' mm', (rx.nv_re || rx.nv_le) && 'Near vision: R ' + (rx.nv_re || '–') + ' · L ' + (rx.nv_le || '–'), (rx.iop_re || rx.iop_le) && 'IOP: R ' + (rx.iop_re || '–') + ' · L ' + (rx.iop_le || '–')].filter(Boolean);
+    if (extra.length) { text(extra.join('     '), P, y, 27, 600, '#3b4746'); y += 40; }
+    if (spec.rxNote) { text(spec.rxNote, P, y, 24, 400, '#5f6b6a'); y += 36; }
+    y += 10;
+  }
+
+  // Item table (medicines, orders)
+  if (spec.table?.rows?.length) {
+    const t = spec.table, tw = W - 2 * P, rowH = 60;
+    g.fillStyle = C.soft; box(P, y, tw, rowH, 14); g.fill();
+    let x = P + 20;
+    t.cols.forEach(c => { text(c.h, c.align === 'right' ? x + c.w - 20 : x, y + 39, 24, 700, C.deep, c.align); x += c.w; });
+    y += rowH;
+    t.rows.forEach((r, i) => {
+      font(28, 400);
+      const lines = wrap(r[0], t.cols[0].w - 30), h = Math.max(rowH, lines.length * 36 + 24);
+      let x3 = P + 20;
+      t.cols.forEach((c, k) => {
+        if (k === 0) lines.forEach((ln, j) => text(ln, x3, y + 40 + j * 36, 28, 400));
+        else text(String(r[k]), c.align === 'right' ? x3 + c.w - 20 : x3, y + 40, 28, 600, '#17201f', c.align);
+        x3 += c.w;
+      });
+      y += h;
+      g.fillStyle = '#e4ecea'; g.fillRect(P, y - 1, tw, 2);
+    });
+    y += 30;
+  }
+
+  // Text sections
+  (spec.sections || []).filter(s => s && s.body).forEach(s => {
+    g.fillStyle = C.a; box(P, y - 26, 8, 32, 4); g.fill();
+    text(s.h, P + 22, y, 29, 700, C.deep);
+    y += 44;
+    font(28, 400);
+    const lines = s.list ? String(s.body).split(/\n+/).filter(Boolean).flatMap(l => wrap('•  ' + l.trim(), W - 2 * P - 20)) : wrap(s.body, W - 2 * P - 20);
+    lines.forEach(ln => { text(ln, P + 22, y, 28, 400, '#24302f'); y += 40; });
+    y += 22;
+  });
+
+  // Totals
+  if (spec.totals?.length) {
+    const bx = W / 2 - 20, bw = W - P - bx, h = spec.totals.reduce((a, t) => a + (t[2] ? 62 : 48), 0) + 30;
+    g.fillStyle = '#f6f9f9'; box(bx, y, bw, h, 20); g.fill();
+    g.strokeStyle = '#dfe8e6'; g.lineWidth = 2; box(bx, y, bw, h, 20); g.stroke();
+    let ty = y + 20;
+    spec.totals.forEach(([l, v, st]) => {
+      const big = !!st, col = st === 'due' ? '#b42318' : st ? C.deep : '#3b4746';
+      ty += big ? 50 : 38;
+      text(l, bx + 26, ty, big ? 30 : 26, big ? 800 : 500, col);
+      text(v, bx + bw - 26, ty, big ? 36 : 27, big ? 800 : 600, col, 'right');
+      if (big) ty += 12;
+    });
+    y += h + 30;
+  }
+
+  // Highlighted note (payment details)
+  if (spec.note) {
+    font(28, 600);
+    const lines = wrap(spec.note, W - 2 * P - 60), h = lines.length * 40 + 40;
+    g.fillStyle = '#fff6d6'; box(P, y, W - 2 * P, h, 18); g.fill();
+    g.strokeStyle = '#efd77e'; g.lineWidth = 2; box(P, y, W - 2 * P, h, 18); g.stroke();
+    lines.forEach((ln, i) => text(ln, P + 30, y + 48 + i * 40, 28, 600, '#5c4600'));
+    y += h + 30;
+  }
+
+  // Signature
+  if (spec.sign) {
+    y += 70;
+    g.fillStyle = '#9aa7a5'; g.fillRect(W - P - 380, y, 380, 2);
+    text(spec.sign, W - P - 190, y + 40, 28, 700, '#17201f', 'center');
+    text(ROLE[spec.sign] || 'City Eyecare Center', W - P - 190, y + 76, 24, 400, '#5f6b6a', 'center');
+    y += 100;
+  }
+
+  // Footer
+  y += 30;
+  g.fillStyle = C.soft; g.fillRect(0, y, W, 110);
+  g.fillStyle = C.a; g.fillRect(0, y, W, 6);
+  text('Thank you for choosing ' + CLINIC_NAME, W / 2, y + 52, 26, 700, C.deep, 'center');
+  text('Slip made ' + fmtDate(new Date()) + (staff ? ' by ' + staff : ''), W / 2, y + 88, 21, 400, '#5f6b6a', 'center');
+  y += 110;
+
+  const out = document.createElement('canvas'); out.width = W; out.height = y;
+  out.getContext('2d').drawImage(cv, 0, 0);
+  return out;
+}
+
+const pFields = (p, extra = []) => [['Patient', p.name], ['Patient ID', p.code], ['Age / Gender', [p.age && p.age + ' yrs', p.gender].filter(Boolean).join(' · ')], ['Mobile', p.phone], ...extra];
+function slipCheckup(p, c) {
+  return { title: 'Eye prescription', date: fmtDate(c.created_at), fields: pFields(p, [['Address', p.address], ['Checked by', c.created_by]]), rx: c.rx,
+    sections: [{ h: 'Complaint', body: c.complaint }, { h: 'Diagnosis', body: c.diagnosis }, { h: 'Medicines', body: c.medicines, list: true }, { h: 'Advice', body: c.advice }, { h: 'Next visit', body: c.follow_up && fmtDate(c.follow_up) }],
+    sign: c.created_by };
+}
+function slipSale(p, s) {
+  return { title: 'Medicine receipt', date: fmtDate(s.created_at), fields: pFields(p),
+    table: { cols: [{ h: 'Medicine', w: 560 }, { h: 'Qty', w: 140, align: 'right' }, { h: 'Amount', w: 252, align: 'right' }], rows: (s.items || []).map(i => [i.name, i.qty, money(i.qty * i.price)]) },
+    totals: [...(num(s.discount) ? [['Discount', money(s.discount)]] : []), ['Total', money(s.total), 'big'], ['Paid by', s.payment || 'Cash']] };
+}
+function slipOrder(p, o) {
+  const paid = num(o.advance) + num(o.balance_collected), c = o.item_type === 'Contact lenses';
+  return { title: c ? 'Contact lens order' : 'Glasses order receipt', date: fmtDate(o.created_at),
+    fields: pFields(p, [['Status', STATUS[o.status]], ['Delivery date', o.delivery_date ? fmtDate(o.delivery_date) : '-']]),
+    rx: o.rx, rxNote: o.prescribed_by && o.prescribed_by !== CLINIC_NAME ? 'Prescription by ' + o.prescribed_by : '',
+    totals: [...(num(o.discount) ? [['Discount', money(o.discount)]] : []), ['Total', money(o.total), 'big'], ['Paid', money(paid)], ['Balance due', money(o.balance), num(o.balance) > 0 ? 'due' : 'big']],
+    note: num(o.balance) > 0 ? `Balance can be paid at the shop or by Easypaisa: ${EASYPAISA} (${CLINIC_NAME}).` : '' };
+}
+function slipPending(p, orders) {
+  const due = orders.filter(o => num(o.balance) > 0), total = due.reduce((a, o) => a + num(o.balance), 0);
+  return { title: 'Payment due slip', date: fmtDate(new Date()), fields: pFields(p),
+    table: { cols: [{ h: 'Order', w: 520 }, { h: 'Total', w: 216, align: 'right' }, { h: 'Due', w: 216, align: 'right' }], rows: due.map(o => [`${o.item_type || 'Glasses'} · ${fmtDate(o.created_at)}`, money(o.total), money(o.balance)]) },
+    totals: [['Total due', money(total), 'due']],
+    note: `Please pay at the shop or send by Easypaisa to ${EASYPAISA} (${CLINIC_NAME}), then share the payment screenshot with us.` };
+}
+function slipDetails(p, lastChk, visits) {
+  return { title: 'Patient record', date: fmtDate(new Date()), fields: pFields(p, [["Father's / husband's name", p.guardian], ['Address', p.address], ['First visit', fmtDate(p.created_at)], ['Visits', String(visits || 0)]]),
+    rx: lastChk?.rx, rxNote: lastChk ? 'Latest prescription: ' + fmtDate(lastChk.created_at) : '',
+    sections: [{ h: 'Medical notes', body: p.notes }, { h: 'Latest diagnosis', body: lastChk?.diagnosis }] };
+}
+
+async function shareSlip(spec, name) {
+  if (spec.kind === 'card' && !spec.link && DB.name === 'sheets') {
+    try { spec.link = await DB.call('cardLink', spec.p.id); } catch (e) { /* older Code.gs: QR keeps the text */ }
+  }
+  const canvas = spec.kind === 'card' ? drawCard(spec) : drawSlip(spec), fname = (name || 'slip').replace(/[^\w-]+/g, '-') + '.png';
+  const dataUrl = canvas.toDataURL('image/png');
+  if (window.AndroidShare?.shareImage) { try { AndroidShare.shareImage(dataUrl.split(',')[1], fname); return; } catch (e) {} }
+  try {
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    const file = new File([blob], fname, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const d = document.createElement('div'); d.className = 'sheet-bg'; d.style.alignItems = 'center';
+  d.innerHTML = `<div class="card sheet" style="border-radius:22px!important;margin:12px">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Slip picture</h2><button class="btn" type="button" id="slipClose">Close</button></div>
+    <p class="muted"><b>Press and hold the picture</b>, then tap <b>Share</b> (or <b>Save image</b>) and choose WhatsApp.</p>
+    <img src="${dataUrl}" alt="Slip" style="width:100%;border-radius:12px;box-shadow:0 6px 16px -6px rgba(0,0,0,.35)">
+    <a class="btn" href="${dataUrl}" download="${fname}" style="margin-top:12px">Download picture</a></div>`;
+  document.body.append(d);
+  d.querySelector('#slipClose').onclick = () => d.remove();
+  d.onclick = e => { if (e.target === d) d.remove(); };
+}
+
+// Deletes records in one call; if Code.gs is an older copy without deleteRecords, deletes them one by one instead.
+async function deleteMany(recs, imgs, restock) {
+  try { await DB.call('deleteRecords', recs, imgs, restock); return; }
+  catch (e) { if (!/deleteRecords|not found|Script function/i.test(e.message)) throw e; }
+  for (const r of recs) await DB.call('remove', r.t, r.id);
+  for (const i of imgs || []) { try { await DB.call('removeImage', i); } catch (e) {} }
+  for (const r of restock || []) { try { await DB.call('adjustStock', r.id, r.qty); } catch (e) {} }
+}
+function errorBox(msg) { confirmBox('Could not delete', esc(msg) + '<br><br>If this keeps happening, make sure the newest <b>Code.gs</b> is pasted in Apps Script and deployed as a <b>New version</b>.', 'OK'); }
+function confirmBox(title, message, okLabel) {
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'sheet-bg'; d.style.alignItems = 'center';
+    d.innerHTML = `<div class="card sheet" style="border-radius:22px!important;margin:16px;max-width:440px"><h2>${esc(title)}</h2><p>${message}</p>
+      <div class="row" style="justify-content:flex-end"><button class="btn" id="cbNo" type="button">Cancel</button><button class="btn primary" id="cbYes" type="button" style="background:linear-gradient(180deg,#e0533f,#b42318);border-color:#b42318;box-shadow:0 3px 0 #7a1810">${esc(okLabel || 'Delete')}</button></div></div>`;
+    document.body.append(d);
+    const done = v => { d.remove(); res(v); };
+    d.querySelector('#cbNo').onclick = () => done(false);
+    d.querySelector('#cbYes').onclick = () => done(true);
+  });
+}
+
+// Opens a sheet: choose what to send, check the number, edit the text, then open WhatsApp.
+function waSheet(phone, options, start = 0) {
+  if (!options.length) return;
+  const d = document.createElement('div');
+  d.className = 'sheet-bg';
+  d.innerHTML = `<div class="card sheet">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Send on WhatsApp</h2><button class="btn" id="waClose" type="button">Close</button></div>
+    ${options.length > 1 ? `<label>What to send</label><div class="chips" id="waOpts">${options.map((o, i) => `<button type="button" class="chip${i === start ? ' on' : ''}" data-i="${i}">${esc(o.label)}</button>`).join('')}</div>` : `<p class="muted">${esc(options[0].label)}</p>`}
+    <label>WhatsApp number</label><input id="waNum" type="tel" value="${esc(phone || '')}" placeholder="03XX XXXXXXX">
+    <label>Message (you can edit it)</label><textarea id="waText" style="min-height:240px;font-family:inherit"></textarea>
+    <div class="err" id="waErr"></div>
+    <a class="big" id="waGo" target="_blank" rel="noopener" style="margin-top:12px;background:linear-gradient(180deg,#2fcf6e,#1f9e52);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 5px 0 #13703a,0 10px 18px -4px rgba(0,0,0,.25)">Send as text message</a>
+    <button class="big alt" id="waPic" type="button" style="width:100%;margin-top:10px">Send as picture slip</button>
+    <p class="muted" style="margin:8px 0 0">For a picture, WhatsApp asks you to pick the contact.</p></div>`;
+  document.body.append(d);
+  const text = d.querySelector('#waText'), num_ = d.querySelector('#waNum'), goBtn = d.querySelector('#waGo');
+  const sync = () => {
+    const n = waNumber(num_.value), ok = n.length >= 11;
+    d.querySelector('#waErr').textContent = ok ? '' : 'Enter a full mobile number, e.g. 03001234567.';
+    goBtn.style.opacity = ok ? 1 : .5; goBtn.style.pointerEvents = ok ? '' : 'none';
+    goBtn.href = ok ? `https://wa.me/${n}?text=${encodeURIComponent(text.value)}` : '#';
+  };
+  let cur = start;
+  const choose = i => { cur = i; text.value = options[i].text; d.querySelector('#waPic').style.display = options[i].slip ? '' : 'none'; sync(); };
+  d.querySelector('#waPic').onclick = () => { const o = options[cur]; if (o.slip) shareSlip(o.slip(), o.label); };
+  d.querySelectorAll('#waOpts .chip').forEach(c => c.addEventListener('click', () => choose(+c.dataset.i)));
+  num_.oninput = sync; text.oninput = sync;
+  d.querySelector('#waClose').onclick = () => d.remove();
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  goBtn.addEventListener('click', () => setTimeout(() => d.remove(), 300));
+  choose(start);
+}
+let afterSave = null; // open the WhatsApp sheet right after saving a checkup or sale
+
+let cardBlob = null, lastScan = null, pendingSlip = null;
+function fillFromScan(r, extra) {
+  const map = { va_re: 'va_re_a', va_le: 'va_le_a' }; let n = 0;
+  for (const [k, v] of Object.entries(r || {})) {
+    if (!v) continue;
+    const el = $('#' + (map[k] || k));
+    if (el) { el.value = v; el.classList.add('ai-filled'); n++; continue; }
+    const g = document.querySelector(`[data-group="${k}"]`);
+    if (g) { const c = [...g.querySelectorAll('.chip')].find(x => x.dataset.v.toLowerCase() === String(v).toLowerCase()); if (c) { g.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); g.classList.add('ai-filled'); n++; } }
+  }
+  return n + (extra ? extra(r) : 0);
+}
+function cardBlock(title) {
+  return `<div class="card"><h2>${title}</h2>
+    <div class="row"><label class="btn">Take or choose photo<input type="file" id="cardFile" accept="image/*" hidden></label>
+    <button type="button" class="btn primary" id="aiBtn" disabled>Read with AI</button></div>
+    <img id="cardPrev" class="photo" style="margin-top:10px;display:none" alt="Prescription card">
+    <p class="muted" id="aiNote"></p></div>`;
+}
+function bindCard(extra, prompt) {
+  cardBlob = null; lastScan = null;
+  $('#cardFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    cardBlob = await compress(f, 1100, 0.72);
+    $('#cardPrev').src = URL.createObjectURL(cardBlob); $('#cardPrev').style.display = 'block';
+    $('#aiBtn').disabled = false;
+  };
+  $('#aiBtn').onclick = async () => {
+    const b = $('#aiBtn'); b.disabled = true; b.textContent = 'Reading…';
+    try {
+      const r = deriveAdd(await aiReadCard(cardBlob, prompt)); lastScan = r;
+      const n = fillFromScan(r, extra);
+      $('#aiNote').textContent = n ? `AI filled ${n} fields (yellow). Check each one against the photo before saving.` : 'AI could not read any values. Please type them in.';
+      if (r.phone && extra) {
+        const d = r.phone.replace(/\D/g, ''), hit = (await DB.list('patients')).find(p => (p.phone || '').replace(/\D/g, '') === d);
+        if (hit) $('#aiNote').innerHTML += ` <b>This number already belongs to <a href="#/patient/${hit.id}">${esc(hit.name)}</a>. Open their record instead?</b>`;
+      }
+    } catch (e) { $('#aiNote').innerHTML = `<span class="err">${esc(e.message === 'Failed to fetch' ? 'Could not connect to Google. If your internet is working, the app is probably opened as a file or inside a preview, which blocks AI. Open it from its web link instead (see SETUP guide, step 3).' : e.message)}</span>`; }
+    b.disabled = false; b.textContent = 'Read with AI';
+  };
+}
+const demoBanner = () => '';
+const patientMap = async () => Object.fromEntries((await DB.list('patients')).map(p => [p.id, p]));
+
+/* ---------- Staff ---------- */
+function updateHeader() { try { SyncUI.mount(); SyncUI.paint(); } catch (e) {} $('#addrLine').textContent = CLINIC_ADDR; $('#staffBtn').textContent = staff || 'Sign in'; $('#staffBtn').style.display = staff ? '' : 'none'; }
+
+/* ---------- Home ---------- */
+async function vHome() {
+  const [pts, chk, sales, ords, isales] = await Promise.all(['patients', 'checkups', 'medicine_sales', 'optical_orders', 'item_sales'].map(t => DB.list(t)));
+  const tc = chk.filter(c => isToday(c.created_at));
+  const collected = tc.reduce((a, c) => a + num(c.fee), 0)
+    + sales.filter(s => isToday(s.created_at)).reduce((a, s) => a + num(s.total), 0)
+    + ords.filter(o => isToday(o.created_at)).reduce((a, o) => a + num(o.advance), 0)
+    + ords.filter(o => isToday(o.delivered_at)).reduce((a, o) => a + num(o.balance_collected), 0)
+    + isales.filter(x => isToday(x.created_at)).reduce((a, x) => a + num(x.total), 0);
+  const ready = ords.filter(o => o.status === 'ready').length;
+  const hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  V(`${demoBanner()}
+    <div class="card hero"><div><h2>${greet}, ${esc((staff || '').split(' ')[0])}</h2><div class="muted">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>
+      <div class="shelf"><span class="float">${glasses3D('round', 88)}</span>${glasses3D('square', 74)}${glasses3D('cat', 68)}</div></div>
+    <div style="display:flex;gap:8px"><input class="search" id="q" placeholder="Search mobile number or name" autocomplete="off" style="flex:1;min-width:0"><a class="btn" href="#/customers" style="display:flex;align-items:center;white-space:nowrap">Customers</a></div>
+    <div id="results"></div>
+    <div class="acts acts4" style="margin:11px 0">
+      <a class="big" href="#/patient-form">+ New patient</a>
+      <a class="big alt" href="#/sale">Sell medicine</a>
+      <a class="big alt" href="#/order/new">+ Glasses order</a>
+      <a class="big alt" href="#/items">Other items sale</a>
+    </div>
+    <div class="stats3">
+      <a class="card stat-card tap" href="#/today/checkups"><span class="ico">${ICON.eye}</span><div class="grow"><div class="stat">${tc.length}</div><div class="stat-l">Checkups today</div></div><span class="chev">›</span></a>
+      <a class="card stat-card tap" href="#/today/money"><span class="ico">${ICON.cash}</span><div class="grow"><div class="stat">${money(collected)}</div><div class="stat-l">Collected today</div></div><span class="chev">›</span></a>
+      <a class="card stat-card tap" href="#/orders/ready"><span class="ico">${ICON.glasses}</span><div class="grow"><div class="stat">${ready}</div><div class="stat-l">Glasses ready for pickup</div></div><span class="chev">›</span></a>
+    </div>`);
+  const q = $('#q'); q.focus();
+  q.oninput = () => {
+    const s = q.value.trim().toLowerCase(), digits = s.replace(/\D/g, '');
+    if (!s) { $('#results').innerHTML = ''; return; }
+    const isNum = /^[\d\s+-]+$/.test(s);
+    const hits = pts.filter(p => isNum ? (p.phone || '').replace(/\D/g, '').includes(digits) : (p.name || '').toLowerCase().includes(s) || (p.code || '').toLowerCase().includes(s)).slice(0, 20);
+    $('#results').innerHTML = `<div class="card" style="margin-top:10px;padding:4px 12px">${hits.map(p => `
+      <a class="list-item" href="#/patient/${p.id}">${avatar(p)}<div class="grow"><b>${esc(p.name)}</b><div class="muted">${esc(p.phone)} · ${esc(p.code || '')}${p.age ? ' · ' + esc(p.age) + ' yrs' : ''}</div></div></a>`).join('')
+      || `<p class="muted">No patient found.</p><a class="btn primary" href="#/patient-form/new/${encodeURIComponent(isNum ? s : '')}" style="margin-bottom:10px">Register new patient</a>`}</div>`;
+    fillImages();
+  };
+}
+
+/* ---------- Patient form ---------- */
+async function vPatientForm(id, phone) {
+  const p = id && id !== 'new' ? await DB.get('patients', id) : { phone: phone ? decodeURIComponent(phone) : '' };
+  let photoBlob = null, removePhoto = false;
+  V(`<h1>${p.id ? 'Edit patient' : 'New patient'}</h1>
+    ${cardBlock('Scan patient slip (optional)')}
+    <div class="card">
+      <label>Full name *</label><input id="name" value="${esc(p.name)}">
+      <label>Father's or husband's name</label><input id="guardian" value="${esc(p.guardian)}">
+      <label>Mobile number *</label><input id="phone" type="tel" value="${esc(p.phone)}" placeholder="03XX XXXXXXX">
+      <div class="grid2"><div><label>Age</label><input id="age" inputmode="numeric" value="${esc(p.age)}"></div>
+      <div><label>Gender</label>${chips('gender', ['Male', 'Female', 'Other'], p.gender)}</div></div>
+      <label>Address or area</label><input id="address" value="${esc(p.address)}">
+      <label>Medical notes (diabetes, BP, allergies, eye surgery)</label><textarea id="notes">${esc(p.notes)}</textarea>
+    </div>
+    <div class="card"><h2>Patient photo</h2>
+      <p class="muted">Only take a photo if the patient agrees.</p>
+      ${chips('consent', ['Patient agreed', 'No photo'], p.photo_consent ? 'Patient agreed' : 'No photo')}
+      <div id="photoArea" style="margin-top:12px"></div>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn primary" id="save">Save patient</button>
+      ${p.id ? '' : '<button class="btn" id="saveChk">Save and start checkup</button>'}
+      <a class="btn" href="${p.id ? '#/patient/' + p.id : '#/home'}">Cancel</a></div>
+    <p class="muted" id="slipHint" style="display:none">The slip's disease, medicines and prescription will be carried into the checkup.</p>`);
+  bindCard(r => {
+    const bits = [r.diagnosis && 'Disease: ' + r.diagnosis, r.medicines && 'Medicines: ' + r.medicines.replace(/\n+/g, ', ')].filter(Boolean);
+    if (!bits.length) return 0;
+    const n = $('#notes'); n.value = [n.value.trim(), ...bits].filter(Boolean).join('\n'); n.classList.add('ai-filled');
+    if ($('#slipHint')) $('#slipHint').style.display = '';
+    return 1;
+  });
+  const drawPhoto = () => {
+    const ok = chipVal('consent') === 'Patient agreed';
+    $('#photoArea').innerHTML = !ok ? '' : `<div class="row">
+      ${p.photo_path && !removePhoto && !photoBlob ? `<img class="photo" data-img="${esc(p.photo_path)}" alt="Patient photo">` : ''}
+      <img id="newPhoto" class="photo" style="display:${photoBlob ? 'block' : 'none'}" alt="">
+      <label class="btn">Take or choose photo<input type="file" id="photoFile" accept="image/*" hidden></label>
+      ${p.photo_path && !removePhoto ? '<button class="btn danger" id="delPhoto" type="button">Delete photo</button>' : ''}</div>`;
+    if (photoBlob) $('#newPhoto').src = URL.createObjectURL(photoBlob);
+    fillImages();
+    $('#photoFile') && ($('#photoFile').onchange = async e => { const f = e.target.files[0]; if (f) { photoBlob = await compress(f, 600, 0.75); drawPhoto(); } });
+    $('#delPhoto') && ($('#delPhoto').onclick = () => { removePhoto = true; photoBlob = null; drawPhoto(); });
+  };
+  document.querySelector('[data-group="consent"]').addEventListener('change', drawPhoto);
+  drawPhoto();
+  const save = async toChk => {
+    const name = val('name'), ph = val('phone');
+    if (!name || !ph) { $('#err').textContent = 'Name and mobile number are required.'; return; }
+    const all = await DB.list('patients');
+    const clean = x => (x || '').replace(/\D/g, '');
+    const dupe = all.find(x => x.id !== p.id && clean(x.phone) === clean(ph));
+    if (dupe) { $('#err').innerHTML = `This number already belongs to <a href="#/patient/${dupe.id}">${esc(dupe.name)}</a>. For a revisit, open their record and tap <b>+ New visit</b>: today's checkup is added and old visits stay saved.`; return; }
+    $('#save').disabled = true;
+    try {
+      const consent = chipVal('consent') === 'Patient agreed';
+      let photo_path = p.photo_path || null;
+      if ((!consent || removePhoto || photoBlob) && photo_path) { await DB.removeImage(photo_path); photo_path = null; }
+      if (consent && photoBlob) photo_path = await DB.putImage(photoBlob);
+      const data = { name, guardian: val('guardian'), phone: ph, age: val('age'), gender: chipVal('gender'), address: val('address'), notes: val('notes'),
+        photo_consent: consent, consent_date: consent ? (p.consent_date || ymd(new Date())) : null, photo_path };
+      let saved;
+      if (p.id) saved = await DB.update('patients', p.id, data);
+      else {
+        const max = all.reduce((m, x) => Math.max(m, parseInt((x.code || '').replace(/\D/g, '')) || 0), 0);
+        saved = await DB.insert('patients', { id: uid(), code: 'CEC-' + String(max + 1).padStart(5, '0'), created_at: nowIso(), created_by: staff, ...data });
+      }
+      toast('Patient saved');
+      if (toChk) { pendingSlip = cardBlob ? { pid: saved.id, blob: cardBlob, scan: lastScan } : null; go('#/checkup/' + saved.id); }
+      else go('#/patient/' + saved.id);
+    } catch (e) { $('#err').textContent = e.message; $('#save').disabled = false; }
+  };
+  $('#save').onclick = () => save(false);
+  if ($('#saveChk')) $('#saveChk').onclick = () => save(true);
+}
+
+/* ---------- Patient profile ---------- */
+async function vPatient(id) {
+  const p = await DB.get('patients', id);
+  if (!p) { V('<p>Patient not found.</p>'); return; }
+  const [chk, sales, ords] = await Promise.all(['checkups', 'medicine_sales', 'optical_orders'].map(t => DB.list(t)));
+  const items = [
+    ...chk.filter(c => c.patient_id === id).map(c => ({ k: 'c', d: c.created_at, x: c })),
+    ...sales.filter(s => s.patient_id === id).map(s => ({ k: 's', d: s.created_at, x: s })),
+    ...ords.filter(o => o.patient_id === id).map(o => ({ k: 'o', d: o.created_at, x: o }))
+  ].sort((a, b) => (b.d || '').localeCompare(a.d || ''));
+  const myChk = chk.filter(c => c.patient_id === id), mySales = sales.filter(s => s.patient_id === id), myOrders = ords.filter(o => o.patient_id === id);
+  const line = it => {
+    const x = it.x;
+    if (it.k === 'c') return `<div class="t"><b>Eye checkup</b> <span class="muted">${fmtDate(x.created_at)} · ${esc(x.created_by)}</span>
+      <div>${esc(rxSummary(x.rx))}</div>${x.diagnosis ? `<div class="muted">${esc(x.diagnosis)}</div>` : ''}
+      <div class="muted">Fee ${money(x.fee)} (${esc(x.payment)})${x.follow_up ? ' · Follow-up ' + fmtDate(x.follow_up) : ''}</div>
+      <div class="row" style="margin-top:8px"><button class="btn wa" data-wa="c:${x.id}">WhatsApp</button><a class="btn" href="#/order/${id}/${x.id}">Make glasses</a>${x.card_path ? `<button class="btn" data-open="${esc(x.card_path)}">View card</button>` : ''}<button class="btn danger" data-del="c:${x.id}">Delete</button></div></div>`;
+    if (it.k === 's') return `<div class="t"><b>Medicine</b> <span class="muted">${fmtDate(x.created_at)} · ${esc(x.created_by)}</span>
+      <div>${(x.items || []).map(i => esc(i.name) + ' × ' + i.qty).join(', ')}</div><div class="muted">${money(x.total)} (${esc(x.payment)})</div><div class="row" style="margin-top:8px"><button class="btn wa" data-wa="s:${x.id}">WhatsApp</button><button class="btn danger" data-del="s:${x.id}">Delete</button></div></div>`;
+    return `<div class="t"><b>${esc(x.item_type || 'Glasses')}</b> <span class="muted">${fmtDate(x.created_at)}</span> <span class="badge ${x.status === 'ready' ? 'ready' : ''}">${STATUS[x.status]}</span>
+      ${num(x.balance) > 0 ? `<span class="badge due">Balance ${money(x.balance)}</span>` : ''}
+      <div class="muted">${esc(orderSummary(x))} · ${money(x.total)}</div>
+      ${hasRx(x.rx) ? `<div style="font-weight:600">Glasses: ${esc(rxSummary(x.rx))}</div>` : `<div class="muted" style="color:var(--danger)">No glasses number yet${x.card_path ? ' · card photo saved' : ''}</div>`}
+      <div class="row" style="margin-top:8px"><a class="btn" href="#/order-detail/${x.id}">Open order</a><button class="btn wa" data-wa="o:${x.id}">WhatsApp</button><button class="btn danger" data-del="o:${x.id}">Delete</button></div></div>`;
+  };
+  V(`<div class="card"><div class="row">${avatar(p, true)}<div class="grow">
+      <h1 style="margin:0;font-size:22px">${esc(p.name)}</h1>
+      <div class="muted">${esc(p.code)}${p.guardian ? ' · ' + esc(p.guardian) : ''}</div>
+      <div><span class="badge ready">${myChk.length} visit${myChk.length === 1 ? '' : 's'}</span>${myChk[0] ? ' <span class="muted">Last visit ' + fmtDate(myChk[0].created_at) + '</span>' : ''}</div>
+      <div><a href="tel:${esc(p.phone)}" target="_top">${esc(p.phone)}</a>${p.age ? ' · ' + esc(p.age) + ' yrs' : ''}${p.gender ? ' · ' + esc(p.gender) : ''}</div>
+      ${p.address ? `<div class="muted">${esc(p.address)}</div>` : ''}</div>
+      </div><div class="row" style="margin-top:12px"><button class="btn wa" id="waAll">WhatsApp</button><a class="btn" href="#/patient-form/${p.id}">Edit details or photo</a></div>
+      ${myOrders.some(o => num(o.balance) > 0) ? `<div class="demo" style="margin:12px 0 0;background:var(--danger-soft);border-color:#f3c3bd;color:var(--danger)">Pending payment: <b>${money(myOrders.reduce((a, o) => a + num(o.balance), 0))}</b> <button class="btn" id="waDue" style="margin-left:8px">Send payment slip</button></div>` : ''}
+      ${p.notes ? `<div class="demo" style="margin:12px 0 0;white-space:pre-line">${esc(p.notes)}</div>` : ''}</div>
+    <div class="acts" style="margin-bottom:6px">
+      <a class="big" href="#/checkup/${p.id}">+ New visit (checkup)</a>
+      <a class="big alt" href="#/sale/${p.id}">Sell medicine</a>
+      <a class="big alt" href="#/order/${p.id}">Glasses order</a></div>
+    <p class="muted" style="margin:4px 4px 14px">Each visit is saved as a new record. Old visits stay below in History; nothing is overwritten.</p>
+    <div class="card"><h2>History</h2>${items.map(line).join('') || '<p class="muted">No visits yet.</p>'}</div>
+    <div class="card"><h2>Delete patient</h2><p class="muted">Removes ${esc(p.name)} and all ${items.length} visit, medicine and order record${items.length === 1 ? '' : 's'}, plus their photos. This can't be undone.</p><button class="btn danger" id="delPatient">Delete this patient</button></div>`);
+  fillImages();
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => { const u = await DB.imageUrl(b.dataset.open); if (u) showImage(u); });
+  const opts = [];
+  if (myChk[0] || myOrders[0]) opts.push({ key: 'card', label: 'Customer card (QR)', text: cardText(p, myChk[0], myOrders[0]), slip: () => cardSpec(p, myChk[0], myChk[0] ? null : myOrders[0]) });
+  if (myChk[0]) opts.push({ key: 'c:' + myChk[0].id, label: 'Latest prescription', text: msgCheckup(p, myChk[0]), slip: () => slipCheckup(p, myChk[0]) });
+  if (mySales[0]) opts.push({ key: 's:' + mySales[0].id, label: 'Latest medicines', text: msgSale(p, mySales[0]), slip: () => slipSale(p, mySales[0]) });
+  if (myOrders[0]) opts.push({ key: 'o:' + myOrders[0].id, label: 'Latest glasses order', text: msgOrder(p, myOrders[0]), slip: () => slipOrder(p, myOrders[0]) });
+  if (myOrders.some(o => num(o.balance) > 0)) opts.push({ key: 'due', label: 'Pending payment slip', text: msgPending(p, myOrders), slip: () => slipPending(p, myOrders) });
+  opts.push({ key: 'details', label: 'Patient record', text: msgDetails(p), slip: () => slipDetails(p, myChk[0], myChk.length) });
+  const one = key => {
+    const [k, xid] = key.split(':');
+    if (k === 'c') { const c = myChk.find(x => x.id === xid); return c && { label: 'Prescription · ' + fmtDate(c.created_at), text: msgCheckup(p, c), slip: () => slipCheckup(p, c) }; }
+    if (k === 's') { const s = mySales.find(x => x.id === xid); return s && { label: 'Medicines · ' + fmtDate(s.created_at), text: msgSale(p, s), slip: () => slipSale(p, s) }; }
+    const o = myOrders.find(x => x.id === xid); return o && { label: (o.item_type || 'Glasses') + ' order · ' + fmtDate(o.created_at), text: msgOrder(p, o), slip: () => slipOrder(p, o) };
+  };
+  $('#waAll').onclick = () => waSheet(p.phone, opts);
+  if ($('#waDue')) $('#waDue').onclick = () => waSheet(p.phone, opts, opts.findIndex(o => o.key === 'due'));
+  const withCard = key => { const o = one(key); if (!o) return []; const [k, xid] = key.split(':'); const c = k === 'c' && myChk.find(x => x.id === xid), od = k === 'o' && myOrders.find(x => x.id === xid);
+    return k === 's' ? [o] : [o, { label: 'Customer card (QR)', text: cardText(p, c || null, od || null), slip: () => cardSpec(p, c || null, od || null) }]; };
+  document.querySelectorAll('[data-wa]').forEach(b => b.onclick = () => { const os = withCard(b.dataset.wa); if (os.length) waSheet(p.phone, os); });
+  if (afterSave) { const os = withCard(afterSave.kind + ':' + afterSave.id); afterSave = null; if (os.length) waSheet(p.phone, os); }
+  const TBL = { c: 'checkups', s: 'medicine_sales', o: 'optical_orders' };
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    const [k, xid] = b.dataset.del.split(':');
+    const rec = (k === 'c' ? myChk : k === 's' ? mySales : myOrders).find(x => x.id === xid);
+    const what = k === 'c' ? 'this checkup' : k === 's' ? 'this medicine sale' : 'this order';
+    if (!rec || !(await confirmBox('Delete ' + what + '?', `From ${fmtDate(rec.created_at)}.${k === 's' ? ' Its medicines will be put back in stock.' : ''} This can't be undone.`))) return;
+    try {
+      await deleteMany([{ t: TBL[k], id: xid }], rec.card_path ? [rec.card_path] : [], k === 's' ? (rec.items || []).map(i => ({ id: i.medicine_id, qty: i.qty })) : []);
+      DB.drop(TBL[k]); if (k === 's') DB.drop('medicines'); toast('Deleted'); vPatient(id);
+    } catch (e) { errorBox(e.message); }
+  });
+  $('#delPatient').onclick = async () => {
+    if (!(await confirmBox('Delete ' + p.name + '?', `This deletes the patient record and all ${items.length} visit, medicine and order record${items.length === 1 ? '' : 's'}, with their photos. Medicines already sold are not put back in stock. This can't be undone.`, 'Delete patient'))) return;
+    const recs = [{ t: 'patients', id }, ...myChk.map(x => ({ t: 'checkups', id: x.id })), ...mySales.map(x => ({ t: 'medicine_sales', id: x.id })), ...myOrders.map(x => ({ t: 'optical_orders', id: x.id }))];
+    const imgs = [p.photo_path, ...myChk.map(x => x.card_path), ...myOrders.map(x => x.card_path)].filter(Boolean);
+    try { await deleteMany(recs, imgs, []); ['patients', 'checkups', 'medicine_sales', 'optical_orders'].forEach(t => DB.drop(t)); toast(p.name + ' deleted'); go('#/home'); }
+    catch (e) { errorBox(e.message); }
+  };
+}
+
+/* ---------- Eye checkup ---------- */
+async function vCheckup(pid) {
+  const p = await DB.get('patients', pid);
+  const small = k => `<input id="${k}" autocomplete="off">`;
+  V(`<h1>Eye checkup</h1><p class="muted">${esc(p.name)} · ${esc(p.phone)} · by ${esc(staff)}</p>
+    <div class="card"><label>Complaint</label><input id="complaint" placeholder="e.g. blurry distance vision, headache">
+      <label>Vision</label><table class="rx"><tr><th></th><th>Unaided</th><th>With glasses</th><th>Near (NV)</th><th>IOP</th></tr>
+      <tr><th>Right</th><td>${small('va_re_u')}</td><td>${small('va_re_a')}</td><td>${small('nv_re')}</td><td>${small('iop_re')}</td></tr>
+      <tr><th>Left</th><td>${small('va_le_u')}</td><td>${small('va_le_a')}</td><td>${small('nv_le')}</td><td>${small('iop_le')}</td></tr></table></div>
+    ${cardBlock('Prescription card (optional)')}
+    <div class="card"><h2>Prescription</h2>${rxTable()}</div>
+    <div class="card"><label>Diagnosis</label><input id="diagnosis">
+      <label>Advice</label><textarea id="advice"></textarea>
+      <label>Medicines prescribed</label><textarea id="medicines"></textarea>
+      <label>Follow-up date</label><input id="follow_up" type="date"></div>
+    <div class="card"><h2>Fee</h2><div class="grid2"><div><label>Consultancy fee (Rs)</label><input id="fee" inputmode="numeric" value="${FEE}"></div></div>
+      <label>Payment</label>${chips('payment', PAY, 'Cash')}</div>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn primary" id="save">Save checkup</button><a class="btn" href="#/patient/${pid}">Cancel</a></div>`);
+  bindCard();
+  if (pendingSlip && pendingSlip.pid === pid) {
+    cardBlob = pendingSlip.blob; lastScan = pendingSlip.scan;
+    $('#cardPrev').src = URL.createObjectURL(cardBlob); $('#cardPrev').style.display = 'block'; $('#aiBtn').disabled = false;
+    if (lastScan) { const { name, guardian, phone, age, gender, address, ...visit } = lastScan; const n = fillFromScan(visit); if (n) $('#aiNote').textContent = `Carried ${n} fields from the patient slip (yellow). Check them before saving.`; }
+  }
+  pendingSlip = null;
+  $('#save').onclick = async () => {
+    $('#save').disabled = true;
+    try {
+      const card_path = cardBlob ? await DB.putImage(cardBlob) : null;
+      const cid = uid(); afterSave = { kind: 'c', id: cid };
+      await DB.insert('checkups', { id: cid, patient_id: pid, created_at: nowIso(), created_by: staff, complaint: val('complaint'),
+        rx: readKeys([...RXKEYS, 'va_re_u', 'va_le_u', 'va_re_a', 'va_le_a', 'nv_re', 'nv_le', 'iop_re', 'iop_le']),
+        diagnosis: val('diagnosis'), advice: val('advice'), medicines: val('medicines'), follow_up: val('follow_up') || null,
+        fee: num(val('fee')), payment: chipVal('payment'), card_path });
+      toast('Checkup saved'); go('#/patient/' + pid);
+    } catch (e) { $('#err').textContent = e.message; $('#save').disabled = false; }
+  };
+}
+
+/* ---------- Medicine sale ---------- */
+async function vSale(pid) {
+  const p = pid ? await DB.get('patients', pid) : null;
+  const meds = await DB.list('medicines');
+  const cart = [];
+  V(`<h1>Sell medicine</h1><p class="muted">${p ? esc(p.name) + ' · ' + esc(p.phone) : 'Walk-in customer'} · by ${esc(staff)}</p>
+    <div class="card"><input id="mq" placeholder="Search medicine" autocomplete="off"><div id="mres"></div></div>
+    <div class="card"><h2>Bill</h2><div id="cart"></div>
+      <div class="grid2"><div><label>Discount (Rs)</label><input id="discount" inputmode="numeric" value="0"></div>
+      <div style="align-self:end;text-align:right"><div class="muted">Total</div><div class="total" id="total">Rs 0</div></div></div>
+      <label>Payment</label>${chips('payment', PAY, 'Cash')}</div>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn primary" id="save">Save sale</button><a class="btn" href="${p ? '#/patient/' + pid : '#/home'}">Cancel</a></div>
+    ${meds.length ? '' : '<p class="muted">No medicines yet. Add them under <a href="#/medicines">Medicines</a>.</p>'}`);
+  const total = () => Math.max(0, cart.reduce((a, i) => a + i.qty * i.price, 0) - num(val('discount')));
+  const draw = () => {
+    $('#cart').innerHTML = cart.map((i, n) => `<div class="cart-row"><div class="grow"><b>${esc(i.name)}</b><div class="muted">${money(i.price)} each</div></div>
+      <div class="qty"><button data-m="${n}">−</button><b>${i.qty}</b><button data-p="${n}">+</button></div><div style="width:80px;text-align:right">${money(i.qty * i.price)}</div></div>`).join('') || '<p class="muted">Search above and tap a medicine to add it.</p>';
+    $('#total').textContent = money(total());
+    document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const i = cart[b.dataset.m]; i.qty--; if (i.qty <= 0) cart.splice(b.dataset.m, 1); draw(); });
+    document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const i = cart[b.dataset.p]; if (i.qty >= i.stock) { toast('Only ' + i.stock + ' in stock'); return; } i.qty++; draw(); });
+  };
+  $('#discount').oninput = draw;
+  $('#mq').oninput = () => {
+    const s = val('mq').toLowerCase();
+    const hits = s ? meds.filter(m => (m.name + ' ' + (m.company || '')).toLowerCase().includes(s)).slice(0, 10) : [];
+    $('#mres').innerHTML = hits.map(m => `<div class="list-item" data-add="${m.id}"><div class="grow"><b>${esc(m.name)}</b><div class="muted">${esc(m.type || '')} ${esc(m.company || '')}</div></div><div>${money(m.price)}<div class="muted">Stock ${m.stock}</div></div></div>`).join('');
+    document.querySelectorAll('[data-add]').forEach(el => el.onclick = () => {
+      const m = meds.find(x => x.id === el.dataset.add);
+      if (num(m.stock) <= 0) { toast('Out of stock'); return; }
+      const ex = cart.find(i => i.medicine_id === m.id);
+      if (ex) { if (ex.qty < ex.stock) ex.qty++; } else cart.push({ medicine_id: m.id, name: m.name, price: num(m.price), qty: 1, stock: num(m.stock) });
+      $('#mq').value = ''; $('#mres').innerHTML = ''; draw();
+    });
+  };
+  draw();
+  $('#save').onclick = async () => {
+    if (!cart.length) { $('#err').textContent = 'Add at least one medicine.'; return; }
+    $('#save').disabled = true;
+    try {
+      const sid = uid(); if (pid) afterSave = { kind: 's', id: sid };
+      await DB.insert('medicine_sales', { id: sid, patient_id: pid || null, created_at: nowIso(), created_by: staff,
+        items: cart.map(({ medicine_id, name, price, qty }) => ({ medicine_id, name, price, qty })), discount: num(val('discount')), total: total(), payment: chipVal('payment') });
+      for (const i of cart) await DB.call('adjustStock', i.medicine_id, -i.qty);
+      DB.drop('medicines');
+      toast('Sale saved'); go(p ? '#/patient/' + pid : '#/home');
+    } catch (e) { $('#err').textContent = e.message; $('#save').disabled = false; }
+  };
+}
+
+/* ---------- Medicines and stock ---------- */
+const MED_PROMPT = 'This is a photo of a medicine box, bottle, strip or label sold in Pakistan. Return JSON with these keys as strings, empty string if not visible: '
+  + 'mname (brand name of the medicine with strength, e.g. "Tobradex 5ml" or "Panadol 500mg"), mcompany (manufacturer or marketing company), '
+  + 'mtype (exactly one of: Drops, Tablet, Capsule, Ointment, Gel, Other), mprice (retail price / MRP of one pack in rupees, number only), '
+  + 'mexpiry (expiry date as YYYY-MM-DD; if only month and year are printed, use the last day of that month; ignore the manufacturing date). '
+  + 'Never guess a value you cannot read clearly.';
+function toIsoDate(v) {
+  if (!v) return '';
+  v = String(v).trim();
+  let m;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const last = (y, mo) => y + '-' + String(mo).padStart(2, '0') + '-' + String(new Date(y, mo, 0).getDate()).padStart(2, '0');
+  if ((m = v.match(/^(\d{4})[-\/.](\d{1,2})$/))) return last(+m[1], +m[2]);
+  if ((m = v.match(/^(\d{1,2})[-\/.](\d{2,4})$/))) return last(+(m[2].length === 2 ? '20' + m[2] : m[2]), +m[1]);
+  if ((m = v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/))) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  return '';
+}
+async function vMedicines() {
+  const meds = (await DB.list('medicines')).sort((a, b) => a.name.localeCompare(b.name));
+  const soon = d => d && (new Date(d) - new Date()) / 864e5 < 60;
+  let editing = null;
+  V(`<h1>Medicines</h1>
+    ${cardBlock('Scan medicine box (optional)')}
+    <div class="card"><h2 id="ftitle">Add medicine</h2>
+      <div class="grid2"><div><label>Name *</label><input id="mname"></div><div><label>Company</label><input id="mcompany"></div></div>
+      <label>Type</label>${chips('mtype', ['Drops', 'Tablet', 'Capsule', 'Ointment', 'Gel', 'Other'], 'Drops')}
+      <div class="grid3"><div><label>Price (Rs)</label><input id="mprice" inputmode="numeric"></div><div><label>Stock</label><input id="mstock" inputmode="numeric"></div><div><label>Expiry date</label><input id="mexpiry" type="date"></div></div>
+      <div class="err" id="err"></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="msave">Save</button><button class="btn" id="mcancel" style="display:none">Cancel edit</button></div></div>
+    <input class="search" id="mfilter" placeholder="Filter medicines" style="margin-bottom:10px">
+    <div class="card" style="padding:4px 12px" id="mlist"></div>`);
+  const list = () => {
+    const s = val('mfilter').toLowerCase();
+    $('#mlist').innerHTML = meds.filter(m => m.name.toLowerCase().includes(s)).map(m => `<div class="list-item" data-e="${m.id}"><div class="grow"><b>${esc(m.name)}</b><div class="muted">${esc(m.type || '')} ${esc(m.company || '')}${m.expiry ? ' · exp ' + fmtDate(m.expiry) : ''}</div></div>
+      <div style="text-align:right">${money(m.price)}<div>${num(m.stock) <= 5 ? `<span class="badge due">Stock ${m.stock}</span>` : `<span class="muted">Stock ${m.stock}</span>`}${soon(m.expiry) ? ' <span class="badge due">Expiry</span>' : ''}</div></div></div>`).join('') || '<p class="muted">No medicines yet.</p>';
+    document.querySelectorAll('[data-e]').forEach(el => el.onclick = () => {
+      editing = meds.find(m => m.id === el.dataset.e);
+      $('#ftitle').textContent = 'Edit ' + editing.name; $('#mcancel').style.display = '';
+      ['name', 'company', 'price', 'stock', 'expiry'].forEach(k => $('#m' + k).value = editing[k] ?? '');
+      document.querySelectorAll('[data-group="mtype"] .chip').forEach(c => c.classList.toggle('on', c.dataset.v === editing.type));
+      window.scrollTo(0, 0);
+    });
+  };
+  $('#mfilter').oninput = list; list();
+  bindCard(r => {
+    let n = 0;
+    const e = toIsoDate(r.mexpiry);
+    if (e) { $('#mexpiry').value = e; $('#mexpiry').classList.add('ai-filled'); n++; }
+    else if (r.mexpiry) $('#mexpiry').value = '';
+    if (r.mprice) { const pm = String(r.mprice).replace(/,/g, '').match(/\d+(\.\d+)?/); $('#mprice').value = pm ? pm[0] : ''; }
+    const same = r.mname && meds.find(m => m.name.trim().toLowerCase() === r.mname.trim().toLowerCase());
+    if (same) setTimeout(() => { $('#aiNote').innerHTML += ` <b>${esc(same.name)} is already in your list (stock ${esc(same.stock)}). If it's the same medicine, tap it in the list below and update its stock instead of adding it again.</b>`; }, 0);
+    return n;
+  }, MED_PROMPT);
+  $('#mcancel').onclick = () => vMedicines();
+  $('#msave').onclick = async () => {
+    if (!val('mname')) { $('#err').textContent = 'Name is required.'; return; }
+    const data = { name: val('mname'), company: val('mcompany'), type: chipVal('mtype'), price: num(val('mprice')), stock: Math.round(num(val('mstock'))), expiry: val('mexpiry') || null };
+    try {
+      if (editing) await DB.update('medicines', editing.id, data); else await DB.insert('medicines', { id: uid(), created_at: nowIso(), ...data });
+      toast('Medicine saved'); vMedicines();
+    } catch (e) { $('#err').textContent = e.message; }
+  };
+}
+
+/* ---------- Glasses and contact lens orders ---------- */
+function orderSummary(o) {
+  if (o.item_type === 'Contact lenses') return 'Contact lenses' + (o.contact_lens ? ': ' + o.contact_lens : '');
+  return [o.frame, o.lens_type, (o.coatings || []).join(', ')].filter(Boolean).join(' · ') || 'Glasses';
+}
+async function vOrder(pid, checkupId) {
+  const walkIn = !pid || pid === 'new';
+  const p = walkIn ? {} : await DB.get('patients', pid);
+  const chk = walkIn ? [] : (await DB.list('checkups')).filter(c => c.patient_id === pid);
+  const base = (checkupId && chk.find(c => c.id === checkupId)) || chk[0];
+  const outside = walkIn || !base;
+  V(`<h1>New glasses order</h1><p class="muted">${walkIn ? 'Customer with a prescription from another doctor' : esc(p.name) + ' · ' + esc(p.phone)} · by ${esc(staff)}</p>
+    ${walkIn ? cardBlock('Scan their prescription (optional)') : ''}
+    ${walkIn ? `<div class="card"><h2>Customer</h2>
+      <label>Mobile number *</label><input id="phone" type="tel" placeholder="03XX XXXXXXX" autocomplete="off">
+      <p class="muted" id="custNote" style="margin:6px 0 0"></p>
+      <label>Full name *</label><input id="name" autocomplete="off">
+      <div class="grid2"><div><label>Father's or husband's name</label><input id="guardian"></div><div><label>Age</label><input id="age" inputmode="numeric"></div></div>
+      <label>Gender</label>${chips('gender', ['Male', 'Female', 'Other'], '')}
+      <label>Address or area</label><input id="address">
+      <label>Customer photo</label><p class="muted" style="margin:0 0 8px">Only if the customer agrees. You can also add it later from their record.</p>
+      ${chips('consent', ['Customer agreed', 'No photo'], 'No photo')}
+      <div class="row" id="wPhotoRow" style="margin-top:10px;display:none"><img id="wPhoto" class="photo" style="display:none" alt=""><label class="btn">Take or choose photo<input type="file" id="wPhotoFile" accept="image/*" hidden></label></div></div>` : ''}
+    <div class="card"><h2>Prescription</h2><p class="muted">${base ? 'From checkup on ' + fmtDate(base.created_at) + '. Edit if needed.' : walkIn ? 'Type it from their card, or scan it above.' : 'No checkup on file. Type it, or scan the card below.'}</p>${rxTable(base?.rx)}
+      <div style="display:${outside ? '' : 'none'}"><label>Prescribed by (doctor or clinic)</label><input id="prescribed_by" placeholder="e.g. Dr. Ahmed, Rahim Yar Khan"></div></div>
+    ${walkIn ? '' : cardBlock('Prescription from another doctor (optional)')}
+    <div class="card"><h2>What are they buying?</h2>${chips('itype', ['Glasses', 'Contact lenses'], 'Glasses')}
+      <div id="gfields">
+        <div class="grid2"><div><label>Frame (brand or code)</label><input id="frame"></div><div><label>Frame price (Rs)</label><input id="frame_price" inputmode="numeric" class="calc"></div></div>
+        <label>Lens type</label>${chips('lens_type', ['Single vision', 'Bifocal', 'Progressive'], 'Single vision')}
+        <label>Lens material</label>${chips('lens_material', ['Plastic (CR-39)', 'Polycarbonate', 'High index', 'Glass'], 'Plastic (CR-39)')}
+        <label>Coatings</label>${chips('coatings', ['Blue cut', 'Anti-glare', 'Photochromic', 'Hard coat'], [], true)}
+        <div class="grid2"><div><label>Lens price (Rs)</label><input id="lens_price" inputmode="numeric" class="calc"></div></div>
+      </div>
+      <div id="cfields" style="display:none"><div class="grid2"><div><label>Contact lens brand and type</label><input id="contact_lens" placeholder="e.g. monthly, toric"></div><div><label>Price (Rs)</label><input id="contact_price" inputmode="numeric" class="calc"></div></div></div></div>
+    <div class="card"><h2>Payment</h2>
+      <div class="grid3"><div><label>Discount (Rs)</label><input id="discount" inputmode="numeric" class="calc" value="0"></div><div><label>Advance paid (Rs)</label><input id="advance" inputmode="numeric" class="calc" value="0"></div><div><label>Delivery date</label><input id="delivery_date" type="date"></div></div>
+      <label>Advance paid by</label>${chips('payment', PAY, 'Cash')}
+      <div class="row" style="justify-content:space-between;margin-top:14px"><div><div class="muted">Total</div><div class="total" id="ototal">Rs 0</div></div><div style="text-align:right"><div class="muted">Balance due</div><div class="total" id="obal" style="color:var(--danger)">Rs 0</div></div></div></div>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn primary" id="save">Save order</button><a class="btn" href="${walkIn ? '#/orders' : '#/patient/' + pid}">Cancel</a></div>`);
+  let existing = null, wPhotoBlob = null;
+  if (walkIn) {
+    const all = await DB.list('patients'), digits = x => (x || '').replace(/\D/g, '');
+    const lookup = () => {
+      const d = digits(val('phone'));
+      existing = d.length >= 10 ? all.find(x => digits(x.phone) === d) || null : null;
+      $('#custNote').innerHTML = existing ? `<b style="color:var(--accent)">Existing customer: ${esc(existing.name)} (${esc(existing.code)}).</b> This order will be added to their record.` : (d.length >= 10 ? 'New customer: a record will be created when you save.' : '');
+      if (existing && !val('name')) $('#name').value = existing.name;
+    };
+    $('#phone').addEventListener('input', lookup);
+    document.querySelector('[data-group="consent"]').addEventListener('change', () => { $('#wPhotoRow').style.display = chipVal('consent') === 'Customer agreed' ? '' : 'none'; });
+    $('#wPhotoFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; wPhotoBlob = await compress(f, 600, 0.75); $('#wPhoto').src = URL.createObjectURL(wPhotoBlob); $('#wPhoto').style.display = 'block'; };
+    bindCard(r => { setTimeout(lookup, 0); return 0; }, ORDER_PROMPT_LATE());
+  } else bindCard();
+  const isC = () => chipVal('itype') === 'Contact lenses';
+  const totals = () => { const sub = isC() ? num(val('contact_price')) : num(val('frame_price')) + num(val('lens_price')); const t = Math.max(0, sub - num(val('discount'))); return { t, bal: Math.max(0, t - num(val('advance'))) }; };
+  const draw = () => { $('#gfields').style.display = isC() ? 'none' : ''; $('#cfields').style.display = isC() ? '' : 'none'; const { t, bal } = totals(); $('#ototal').textContent = money(t); $('#obal').textContent = money(bal); };
+  document.querySelectorAll('.calc').forEach(i => i.addEventListener('input', draw));
+  document.querySelector('[data-group="itype"]').addEventListener('change', draw);
+  draw();
+  $('#save').onclick = async () => {
+    const { t, bal } = totals();
+    if (walkIn && (!val('name') || !val('phone'))) { $('#err').textContent = 'Enter the customer\'s name and mobile number.'; return; }
+    if (!t) { $('#err').textContent = 'Enter a price.'; return; }
+    $('#save').disabled = true;
+    try {
+      let patientId = pid;
+      const wantPhoto = walkIn && chipVal('consent') === 'Customer agreed' && wPhotoBlob;
+      const photoPatch = wantPhoto ? { photo_consent: true, consent_date: ymd(new Date()), photo_path: await DB.putImage(wPhotoBlob) } : {};
+      if (walkIn) {
+        if (existing) { patientId = existing.id; if (wantPhoto) { if (existing.photo_path) await DB.removeImage(existing.photo_path); await DB.update('patients', existing.id, photoPatch); } }
+        else {
+          const all = await DB.list('patients');
+          const max = all.reduce((m, x) => Math.max(m, parseInt((x.code || '').replace(/\D/g, '')) || 0), 0);
+          const np = await DB.insert('patients', { id: uid(), code: 'CEC-' + String(max + 1).padStart(5, '0'), created_at: nowIso(), created_by: staff,
+            name: val('name'), guardian: val('guardian'), phone: val('phone'), age: val('age'), gender: chipVal('gender'), address: val('address'),
+            notes: val('prescribed_by') ? 'Prescription from ' + val('prescribed_by') : '', photo_consent: false, consent_date: null, photo_path: null, ...photoPatch });
+          patientId = np.id;
+        }
+      }
+      const card_path = cardBlob ? await DB.putImage(cardBlob) : null;
+      const c = isC();
+      const o = await DB.insert('optical_orders', { id: uid(), patient_id: patientId, checkup_id: outside ? null : base.id, prescribed_by: outside ? val('prescribed_by') : 'City Eyecare Center', created_at: nowIso(), created_by: staff, rx: readKeys(RXKEYS), card_path,
+        item_type: c ? 'Contact lenses' : 'Glasses',
+        frame: c ? '' : val('frame'), frame_price: c ? 0 : num(val('frame_price')), lens_type: c ? '' : chipVal('lens_type'), lens_material: c ? '' : chipVal('lens_material'),
+        coatings: c ? [] : chipVal('coatings'), lens_price: c ? 0 : num(val('lens_price')), contact_lens: c ? val('contact_lens') : '', contact_price: c ? num(val('contact_price')) : 0,
+        discount: num(val('discount')), total: t, advance: num(val('advance')), payment: chipVal('payment'), balance: bal, balance_collected: 0,
+        status: 'ordered', delivery_date: val('delivery_date') || null });
+      toast('Order saved'); go('#/order-detail/' + o.id);
+    } catch (e) { $('#err').textContent = e.message; $('#save').disabled = false; }
+  };
+}
+async function vOrders(filter) {
+  filter = filter || 'active';
+  const [ords, pm] = await Promise.all([DB.list('optical_orders'), patientMap()]);
+  const shown = ords.filter(o => filter === 'all' ? true : filter === 'delivered' ? o.status === 'delivered' : filter === 'ready' ? o.status === 'ready' : filter === 'due' ? num(o.balance) > 0 : o.status !== 'delivered');
+  V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Glasses orders</h1><a class="btn primary" href="#/order/new">+ New order</a></div>
+    <div class="chips" style="margin-bottom:12px">${[['active', 'In progress'], ['ready', 'Ready'], ['due', 'Balance due'], ['delivered', 'Delivered'], ['all', 'All']].map(([k, l]) => `<a class="chip${k === filter ? ' on' : ''}" href="#/orders/${k}" style="text-decoration:none">${l}</a>`).join('')}</div>
+    <div class="card" style="padding:4px 12px">${shown.map(o => { const p = pm[o.patient_id] || {}; return `<a class="list-item" href="#/order-detail/${o.id}"><div class="grow"><b>${esc(p.name || 'Unknown')}</b> <span class="muted">${esc(p.phone || '')}</span>
+      <div class="muted">${esc(orderSummary(o))}${o.delivery_date ? ' · due ' + fmtDate(o.delivery_date) : ''}</div></div>
+      <div style="text-align:right"><span class="badge ${o.status === 'ready' ? 'ready' : ''}">${STATUS[o.status]}</span>${num(o.balance) > 0 ? `<div><span class="badge due">${money(o.balance)} due</span></div>` : ''}</div></a>`; }).join('') || '<p class="muted">No orders here.</p>'}</div>`);
+}
+async function vOrderDetail(id) {
+  const o = await DB.get('optical_orders', id);
+  const p = (await DB.get('patients', o.patient_id)) || {};
+  const nxt = NEXT[o.status];
+  V(`<h1>${esc(o.item_type)} order</h1>
+    <div class="card"><a href="#/patient/${p.id}"><b>${esc(p.name)}</b></a> <span class="muted">${esc(p.phone)}</span>
+      <p style="margin:8px 0">${esc(orderSummary(o))}${o.lens_material ? ' · ' + esc(o.lens_material) : ''}</p>
+      <div class="demo" style="margin:6px 0;${hasRx(o.rx) ? 'background:var(--accent-soft);border-color:var(--accent)' : ''}">
+        <b>Glasses number:</b> ${hasRx(o.rx) ? esc(rxSummary(o.rx)) : 'not added yet'}${o.prescribed_by ? ' · Prescribed by ' + esc(o.prescribed_by) : ''}
+        <div class="row" style="margin-top:8px">${o.card_path ? '<button class="btn" id="readCardNow" type="button">Read card with AI</button>' : ''}<button class="btn" id="editRx" type="button">${hasRx(o.rx) ? 'Edit' : 'Type it in'}</button></div>
+        <div id="rxEdit"></div><p class="muted" id="rxNote" style="margin:6px 0 0"></p></div>
+      <p class="muted">Ordered ${fmtDate(o.created_at)} by ${esc(o.created_by)}${o.delivery_date ? ' · Delivery ' + fmtDate(o.delivery_date) : ''}</p>
+      <table class="rep"><tr><td>Total</td><td>${money(o.total)}</td></tr><tr><td>${o.payment ? 'Advance (' + esc(o.payment) + ')' : 'Paid'}</td><td>${money(o.advance)}</td></tr>
+      ${num(o.balance_collected) > 0 ? `<tr><td>Balance collected (${esc(o.balance_payment)})</td><td>${money(o.balance_collected)}</td></tr>` : ''}
+      <tr><td>Balance due</td><td style="color:${num(o.balance) > 0 ? 'var(--danger)' : 'inherit'}">${money(o.balance)}</td></tr></table></div>
+    <div class="card"><h2>Status: ${STATUS[o.status]}</h2>
+      <div class="chips" style="margin-bottom:12px">${Object.keys(STATUS).map(s => `<span class="chip${s === o.status ? ' on' : ''}" style="cursor:default">${STATUS[s]}</span>`).join('')}</div>
+      <div id="deliverBox"></div>
+      <div class="row">${nxt ? `<button class="btn primary" id="next">Mark ${STATUS[nxt].toLowerCase()}</button>` : ''}
+      <button class="btn wa" id="waOrder">WhatsApp</button>
+      ${o.card_path ? '<button class="btn" id="viewCard">View card</button>' : ''}</div></div>
+    <div class="err" id="err"></div>`);
+  if (o.card_path) $('#viewCard').onclick = async () => { const u = await DB.imageUrl(o.card_path); if (u) showImage(u); };
+  if ($('#readCardNow')) $('#readCardNow').onclick = async () => {
+    const b = $('#readCardNow'); b.disabled = true; b.textContent = 'Reading card…'; $('#rxNote').textContent = '';
+    try {
+      if (hasRx(o.rx)) await DB.update('optical_orders', id, { card_read: '' });
+      const r = await DB.call('readCard', 'optical_orders', id, SLIP_PROMPT);
+      DB.drop('optical_orders'); DB.drop('patients');
+      if (r.status === 'ok') { toast('Glasses number filled from the card'); vOrderDetail(id); return; }
+      $('#rxNote').innerHTML = r.status === 'limit' ? '<span class="err">Google\'s free AI limit is reached for now. Try again later.</span>'
+        : r.status === 'nophoto' ? '<span class="err">The card photo could not be opened. Check it with View card.</span>'
+        : 'AI could not find glasses numbers on this card. Tap <b>Type it in</b> to add them.';
+    } catch (e) { $('#rxNote').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    b.disabled = false; b.textContent = 'Read card with AI';
+  };
+  $('#editRx').onclick = () => {
+    $('#rxEdit').innerHTML = `<div style="margin-top:10px">${rxTable(o.rx || {})}<button class="btn primary" id="saveRx" type="button" style="margin-top:10px">Save glasses number</button></div>`;
+    $('#saveRx').onclick = async () => {
+      try { await DB.update('optical_orders', id, { rx: Object.assign({}, o.rx || {}, readKeys(RXKEYS)), card_read: 'typed' }); toast('Saved'); vOrderDetail(id); }
+      catch (e) { $('#rxNote').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    };
+  };
+  $('#waOrder').onclick = async () => {
+    const all = (await DB.list('optical_orders')).filter(x => x.patient_id === o.patient_id);
+    const opts = [];
+    if (o.status === 'ready') opts.push({ label: 'Ready for pickup', text: msgReady(p, o), slip: () => slipOrder(p, o) });
+    opts.push({ label: 'Order receipt', text: msgOrder(p, o), slip: () => slipOrder(p, o) });
+    if (all.some(x => num(x.balance) > 0)) opts.push({ label: 'Pending payment slip', text: msgPending(p, all), slip: () => slipPending(p, all) });
+    waSheet(p.phone, opts);
+  };
+  if (!nxt) return;
+  $('#next').onclick = async () => {
+    if (nxt === 'delivered' && num(o.balance) > 0 && !$('#deliverBox').innerHTML) {
+      $('#deliverBox').innerHTML = `<div class="demo">Collect the balance of <b>${money(o.balance)}</b>. Paid by:</div>${chips('balpay', PAY, 'Cash')}<div style="height:12px"></div>`;
+      $('#next').textContent = 'Confirm payment and deliver'; return;
+    }
+    try {
+      const patch = { status: nxt };
+      if (nxt === 'delivered') Object.assign(patch, { delivered_at: nowIso(), balance_collected: num(o.balance), balance_payment: num(o.balance) > 0 ? chipVal('balpay') : null, balance: 0 });
+      await DB.update('optical_orders', id, patch); toast('Marked ' + STATUS[nxt].toLowerCase()); vOrderDetail(id);
+    } catch (e) { $('#err').textContent = e.message; }
+  };
+}
+
+/* ---------- Reports ---------- */
+async function vReports(range) {
+  range = range || 'today';
+  const now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (range === 'yesterday') start.setDate(start.getDate() - 1);
+  if (range === 'week') start.setDate(start.getDate() - 6);
+  if (range === 'month') start.setDate(1);
+  const end = range === 'yesterday' ? new Date(now.getFullYear(), now.getMonth(), now.getDate()) : new Date(8.64e15);
+  const inR = d => d && new Date(d) >= start && new Date(d) < end;
+  const [chk, sales, ords, isales] = await Promise.all(['checkups', 'medicine_sales', 'optical_orders', 'item_sales'].map(t => DB.list(t)));
+  const by = {}; const add = (m, a) => { if (a) by[m || 'Cash'] = (by[m || 'Cash'] || 0) + a; };
+  const c = chk.filter(x => inR(x.created_at)); c.forEach(x => add(x.payment, num(x.fee)));
+  const s = sales.filter(x => inR(x.created_at)); s.forEach(x => add(x.payment, num(x.total)));
+  const oNew = ords.filter(x => inR(x.created_at)); oNew.forEach(x => add(x.payment, num(x.advance)));
+  const oDel = ords.filter(x => inR(x.delivered_at)); oDel.forEach(x => add(x.balance_payment, num(x.balance_collected)));
+  const it = isales.filter(x => inR(x.created_at)); it.forEach(x => add(x.payment, num(x.total)));
+  const fees = c.reduce((a, x) => a + num(x.fee), 0), med = s.reduce((a, x) => a + num(x.total), 0), oth = it.reduce((a, x) => a + num(x.total), 0);
+  const adv = oNew.reduce((a, x) => a + num(x.advance), 0), bal = oDel.reduce((a, x) => a + num(x.balance_collected), 0);
+  const pending = ords.filter(x => x.status !== 'delivered').reduce((a, x) => a + num(x.balance), 0);
+  V(`<h1>Reports</h1>
+    <div class="chips" style="margin-bottom:12px">${[['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Last 7 days'], ['month', 'This month']].map(([k, l]) => `<a class="chip${k === range ? ' on' : ''}" href="#/reports/${k}" style="text-decoration:none">${l}</a>`).join('')}</div>
+    <div class="card"><div class="muted">Total collected</div><div class="stat">${money(fees + med + adv + bal + oth)}</div></div>
+    <div class="card"><table class="rep">
+      <tr><td>Eye checkups (${c.length})</td><td>${money(fees)}</td></tr>
+      <tr><td>Medicine sales (${s.length})</td><td>${money(med)}</td></tr>
+      <tr><td>Other items (${it.length})</td><td>${money(oth)}</td></tr>
+      <tr><td>Glasses and lens advances (${oNew.length} new orders)</td><td>${money(adv)}</td></tr>
+      <tr><td>Balances collected on delivery (${oDel.length})</td><td>${money(bal)}</td></tr></table></div>
+    <div class="card"><h2>By payment method</h2><table class="rep">${PAY.map(m => `<tr><td>${m}</td><td>${money(by[m] || 0)}</td></tr>`).join('')}</table></div>
+    <a class="card" href="#/orders/due" style="display:block;text-decoration:none;color:inherit"><div class="muted">Balances still to collect (tap to see who owes)</div><div class="stat" style="color:var(--danger)">${money(pending)}</div></a>
+    <button class="big alt" id="repPic" type="button" style="width:100%">Share report as picture</button>`);
+  const label = { today: 'Today', yesterday: 'Yesterday', week: 'Last 7 days', month: 'This month' }[range];
+  $('#repPic').onclick = () => shareSlip({ title: 'Sales report · ' + label, date: fmtDate(new Date()), fields: [['Period', label + (range === 'today' || range === 'yesterday' ? ' (' + fmtDate(start) + ')' : ' (from ' + fmtDate(start) + ')')], ['Prepared by', staff]],
+    table: { cols: [{ h: 'Section', w: 700 }, { h: 'Amount', w: 252, align: 'right' }], rows: [[`Eye checkups (${c.length})`, money(fees)], [`Medicine sales (${s.length})`, money(med)], [`Other items (${it.length})`, money(oth)], [`Glasses advances (${oNew.length} new orders)`, money(adv)], [`Balances collected (${oDel.length})`, money(bal)]] },
+    totals: [...PAY.map(m => [m, money(by[m] || 0)]), ['Total collected', money(fees + med + adv + bal + oth), 'big'], ['Still to collect', money(pending), 'due']] }, 'report-' + range);
+}
+
+/* ---------- Other items sale (no customer details needed) ---------- */
+async function vItemSale() {
+  const past = await DB.list('item_sales');
+  const names = [...new Set(['Glasses cover', 'Cleaning solution', 'Lens cleaning cloth', 'Sunglasses', 'Glasses chain', 'Contact lens solution']
+    .concat(past.flatMap(s => (s.items || []).map(i => i.name))))].slice(0, 16);
+  const lines = [{ name: '', qty: 1, price: '' }];
+  V(`<h1>Other items sale</h1><p class="muted" style="margin-top:-6px">For items like covers, solutions, sunglasses or chains. No customer details needed. By ${esc(staff)}.</p>
+    <div class="card"><label>Tap to add an item</label><div class="chips" id="quick">${names.map(n => `<button type="button" class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>
+    <div class="card"><h2>Items</h2><div id="lines"></div>
+      <button class="btn" id="addLine" type="button" style="margin-top:8px">+ Add another item</button>
+      <div class="grid2" style="margin-top:6px"><div><label>Discount (Rs)</label><input id="idisc" inputmode="numeric" value="0"></div>
+      <div style="align-self:end;text-align:right"><div class="muted">Total</div><div class="total" id="itotal">Rs 0</div></div></div>
+      <label>Payment</label>${chips('payment', PAY, 'Cash')}</div>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn primary" id="save">Save sale</button><a class="btn" href="#/home">Cancel</a></div>
+    <div class="card" style="margin-top:14px"><h2>Today's other sales</h2><div id="todayItems"></div></div>`);
+  const total = () => Math.max(0, lines.reduce((a, l) => a + num(l.qty) * num(l.price), 0) - num(val('idisc')));
+  const draw = () => {
+    $('#lines').innerHTML = lines.map((l, i) => `<div class="cart-row" style="flex-wrap:wrap">
+      <input data-f="name" data-i="${i}" value="${esc(l.name)}" placeholder="Item name" style="flex:2;min-width:140px">
+      <input data-f="qty" data-i="${i}" value="${esc(l.qty)}" inputmode="numeric" style="width:64px;text-align:center" aria-label="Quantity">
+      <input data-f="price" data-i="${i}" value="${esc(l.price)}" inputmode="numeric" placeholder="Price" style="width:100px" aria-label="Price each">
+      ${lines.length > 1 ? `<button class="btn danger" type="button" data-x="${i}" aria-label="Remove">×</button>` : ''}</div>`).join('');
+    $('#itotal').textContent = money(total());
+    document.querySelectorAll('#lines input').forEach(inp => inp.oninput = () => { lines[inp.dataset.i][inp.dataset.f] = inp.value; $('#itotal').textContent = money(total()); });
+    document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { lines.splice(+b.dataset.x, 1); draw(); });
+  };
+  $('#quick').addEventListener('click', e => {
+    const c = e.target.closest('[data-n]'); if (!c) return;
+    setTimeout(() => c.classList.remove('on'), 150);
+    const empty = lines.find(l => !l.name);
+    if (empty) empty.name = c.dataset.n; else lines.push({ name: c.dataset.n, qty: 1, price: '' });
+    const lastPrice = past.flatMap(s => s.items || []).find(i => i.name === c.dataset.n);
+    if (lastPrice) (empty || lines[lines.length - 1]).price = lastPrice.price;
+    draw();
+  });
+  $('#addLine').onclick = () => { lines.push({ name: '', qty: 1, price: '' }); draw(); };
+  $('#idisc').oninput = () => { $('#itotal').textContent = money(total()); };
+  const drawToday = list => {
+    const t = list.filter(s => isToday(s.created_at));
+    $('#todayItems').innerHTML = t.map(s => `<div class="cart-row"><div class="grow"><b>${esc((s.items || []).map(i => i.name + ' × ' + i.qty).join(', '))}</b>
+      <div class="muted">${new Date(s.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · ${esc(s.payment)} · ${esc(s.created_by)}</div></div>
+      <b>${money(s.total)}</b><button class="btn danger" type="button" data-del="${s.id}" aria-label="Delete">×</button></div>`).join('') || '<p class="muted">None yet today.</p>';
+    document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+      if (!(await confirmBox('Delete this sale?', 'It will be removed from today\'s money.'))) return;
+      await DB.remove('item_sales', b.dataset.del); toast('Deleted'); drawToday(await DB.list('item_sales'));
+    });
+  };
+  draw(); drawToday(past);
+  $('#save').onclick = async () => {
+    const items = lines.filter(l => l.name.trim() && num(l.price) > 0).map(l => ({ name: l.name.trim(), qty: Math.max(1, Math.round(num(l.qty)) || 1), price: num(l.price) }));
+    if (!items.length) { $('#err').textContent = 'Add at least one item with a price.'; return; }
+    $('#save').disabled = true;
+    try {
+      await DB.insert('item_sales', { id: uid(), items, discount: num(val('idisc')), total: total(), payment: chipVal('payment'), created_by: staff, created_at: nowIso() });
+      toast('Sale saved: ' + money(total()));
+      lines.splice(0, lines.length, { name: '', qty: 1, price: '' }); $('#idisc').value = '0'; draw();
+      drawToday(await DB.list('item_sales'));
+    } catch (e) { $('#err').textContent = e.message; }
+    $('#save').disabled = false;
+  };
+}
+
+/* ---------- Customers list: only name and phone ---------- */
+async function vCustomers(filter) {
+  filter = filter === 'bare' ? 'bare' : 'all';
+  const [pts, chk, sales, ords] = await Promise.all(['patients', 'checkups', 'medicine_sales', 'optical_orders'].map(t => DB.list(t)));
+  const used = {};
+  chk.concat(sales, ords).forEach(r => { if (r.patient_id) used[r.patient_id] = 1; });
+  const list = pts.filter(p => filter === 'all' || !used[p.id]).sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+  V(`<h1>Customers</h1>
+    <div class="chips" style="margin-bottom:10px">${[['all', 'All customers'], ['bare', 'Only name & phone (no visits or orders)']].map(([k, l]) => `<a class="chip${k === filter ? ' on' : ''}" href="#/customers/${k}">${l}</a>`).join('')}</div>
+    <input class="search" id="cq" placeholder="Search name or number" autocomplete="off" style="margin-bottom:10px">
+    <p class="muted" id="ccount" style="margin:0 4px 8px"></p>
+    <div class="card" style="padding:2px 12px" id="clist"></div>`);
+  const draw = () => {
+    const q = val('cq').toLowerCase(), d = q.replace(/\D/g, '');
+    const shown = list.filter(p => !q || String(p.name || '').toLowerCase().includes(q) || (d && String(p.phone || '').replace(/\D/g, '').includes(d)));
+    $('#ccount').textContent = `${shown.length} customer${shown.length === 1 ? '' : 's'}`;
+    $('#clist').innerHTML = shown.slice(0, 500).map(p => `<a class="list-item" href="#/patient/${p.id}" style="padding:8px 2px">
+      <div class="grow"><b>${esc(p.name || '(no name)')}</b></div>
+      <span style="white-space:nowrap;${p.phone ? '' : 'color:var(--danger)'}">${esc(p.phone || 'No number')}</span></a>`).join('')
+      + (shown.length > 500 ? `<p class="muted">Showing the first 500. Search to find others.</p>` : '') || '<p class="muted">No customers here.</p>';
+  };
+  $('#cq').oninput = draw; draw();
+}
+
+/* ---------- Today's checkups / today's money (from the Home cards) ---------- */
+async function vToday(kind, day) {
+  kind = kind === 'money' ? 'money' : 'checkups'; day = day === 'yesterday' ? 'yesterday' : 'today';
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); if (day === 'yesterday') d0.setDate(d0.getDate() - 1);
+  const d1 = new Date(d0); d1.setDate(d1.getDate() + 1);
+  const inDay = x => x && new Date(x) >= d0 && new Date(x) < d1;
+  const time = x => new Date(x).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const [chk, sales, ords, pm, isales] = await Promise.all([DB.list('checkups'), DB.list('medicine_sales'), DB.list('optical_orders'), patientMap(), DB.list('item_sales')]);
+  const nm = id => pm[id]?.name || 'Walk-in';
+  const dayChips = `<div class="chips" style="margin-bottom:12px">${[['today', 'Today'], ['yesterday', 'Yesterday']].map(([k, l]) => `<a class="chip${k === day ? ' on' : ''}" href="#/today/${kind}/${k}">${l}</a>`).join('')}</div>`;
+  const tabs = `<div class="chips" style="margin-bottom:10px">${[['checkups', 'Checkups'], ['money', 'Money collected']].map(([k, l]) => `<a class="chip${k === kind ? ' on' : ''}" href="#/today/${k}/${day}">${l}</a>`).join('')}</div>`;
+  const label = day === 'today' ? 'today' : 'yesterday';
+  if (kind === 'checkups') {
+    const list = chk.filter(c => inDay(c.created_at)).sort((a, b) => b.created_at.localeCompare(a.created_at));
+    const fees = list.reduce((a, c) => a + num(c.fee), 0);
+    V(`<h1>Checkups ${label}</h1>${tabs}${dayChips}
+      <div class="card stat-card"><span class="ico">${ICON.eye}</span><div><div class="stat">${list.length}</div><div class="stat-l">checkups · ${money(fees)} in fees</div></div></div>
+      <div class="card" style="padding:4px 12px">${list.map(c => `<a class="list-item" href="#/patient/${c.patient_id}">${avatar(pm[c.patient_id] || {})}
+        <div class="grow"><b>${esc(nm(c.patient_id))}</b> <span class="muted">${time(c.created_at)}</span>
+        <div class="muted">${esc(rxSummary(c.rx))}</div>${c.diagnosis ? `<div class="muted">${esc(c.diagnosis)}</div>` : ''}
+        <div class="muted">by ${esc(c.created_by || '')}</div></div>
+        <div style="text-align:right;white-space:nowrap"><b>${money(c.fee)}</b><div class="muted">${esc(c.payment || '')}</div></div></a>`).join('') || `<p class="muted">No checkups ${label}.</p>`}</div>`);
+    fillImages();
+    return;
+  }
+  const rows = [
+    ...chk.filter(c => inDay(c.created_at) && num(c.fee)).map(c => ({ at: c.created_at, who: c.patient_id, what: 'Checkup fee', amt: num(c.fee), pay: c.payment, by: c.created_by })),
+    ...isales.filter(s => inDay(s.created_at)).map(s => ({ at: s.created_at, who: null, what: 'Other items: ' + (s.items || []).map(i => i.name + ' × ' + i.qty).join(', '), amt: num(s.total), pay: s.payment, by: s.created_by, href: '#/items' })),
+    ...sales.filter(s => inDay(s.created_at)).map(s => ({ at: s.created_at, who: s.patient_id, what: 'Medicines: ' + (s.items || []).map(i => i.name + ' × ' + i.qty).join(', '), amt: num(s.total), pay: s.payment, by: s.created_by })),
+    ...ords.filter(o => inDay(o.created_at) && num(o.advance)).map(o => ({ at: o.created_at, who: o.patient_id, what: (o.item_type || 'Glasses') + ' advance', amt: num(o.advance), pay: o.payment, by: o.created_by, href: '#/order-detail/' + o.id })),
+    ...ords.filter(o => inDay(o.delivered_at) && num(o.balance_collected)).map(o => ({ at: o.delivered_at, who: o.patient_id, what: (o.item_type || 'Glasses') + ' balance on delivery', amt: num(o.balance_collected), pay: o.balance_payment, by: '', href: '#/order-detail/' + o.id }))
+  ].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const total = rows.reduce((a, r) => a + r.amt, 0), by = {};
+  rows.forEach(r => { const m = r.pay || 'Cash'; by[m] = (by[m] || 0) + r.amt; });
+  V(`<h1>Money collected ${label}</h1>${tabs}${dayChips}
+    <div class="card stat-card"><span class="ico">${ICON.cash}</span><div><div class="stat">${money(total)}</div><div class="stat-l">from ${rows.length} payment${rows.length === 1 ? '' : 's'}</div></div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px">${PAY.map(m => `<div class="card" style="margin:0;padding:12px 10px;text-align:center"><div class="stat-l">${m}</div><div class="stat" style="font-size:17px">${money(by[m] || 0)}</div></div>`).join('')}</div>
+    <div class="card" style="padding:4px 12px">${rows.map(r => `<a class="list-item" href="${r.href || (r.who ? '#/patient/' + r.who : '#/today/money/' + day)}">
+      <div class="grow"><b>${esc(nm(r.who))}</b> <span class="muted">${time(r.at)}</span><div class="muted">${esc(r.what)}</div>${r.by ? `<div class="muted">by ${esc(r.by)}</div>` : ''}</div>
+      <div style="text-align:right;white-space:nowrap"><b>${money(r.amt)}</b><div class="muted">${esc(r.pay || 'Cash')}</div></div></a>`).join('') || `<p class="muted">No payments ${label}.</p>`}</div>`);
+}
+
+/* ---------- Import old records from another Google Sheet ---------- */
+const IMPORT_FIELDS = [['', '— Skip this column —'], ['name', 'Patient name'], ['guardian', "Father's / husband's name"], ['phone', 'Mobile number'], ['age', 'Age'], ['gender', 'Gender'],
+  ['address', 'Address / area'], ['notes', 'Notes'], ['visit_date', 'Visit date'], ['complaint', 'Complaint'], ['diagnosis', 'Diagnosis'], ['medicines', 'Medicines'], ['advice', 'Advice'], ['fee', 'Fee'],
+  ['re_sph', 'Right SPH'], ['re_cyl', 'Right CYL'], ['re_axis', 'Right AXIS'], ['re_add', 'Right ADD'], ['le_sph', 'Left SPH'], ['le_cyl', 'Left CYL'], ['le_axis', 'Left AXIS'], ['le_add', 'Left ADD'], ['add', 'ADD for both eyes'],
+  ['pd', 'PD'], ['va_re', 'Right vision'], ['va_le', 'Left vision'], ['rx_text', 'Whole prescription in one cell'],
+  ['order_total', 'Glasses sale total'], ['order_paid', 'Glasses amount paid'], ['order_detail', 'Frame & lens details'], ['frame_cost', 'Frame cost (your price)'], ['lens_cost', 'Lens cost (your price)'], ['card_link', 'Prescription card photo link']];
+function guessField(h) {
+  const s = ' ' + String(h).toLowerCase().replace(/[._]/g, ' ') + ' ';
+  const eye = /\b(r|re|od|right)\b/.test(s) ? 're' : /\b(l|le|os|left)\b/.test(s) ? 'le' : '';
+  for (const p of ['sph', 'cyl', 'axis', 'add']) if (s.includes(p) && eye) return eye + '_' + p;
+  if (/\b(va|vision|v\/a)\b/.test(s) && eye) return 'va_' + eye;
+  if (/\badd\b|addition|near/.test(s)) return 'add';
+  if (/booking|sale price|selling|bill|total amount/.test(s) && !/cost|profit/.test(s)) return 'order_total';
+  if (/profit|total cost|total frame|total lens/.test(s)) return '';
+  if (/frame|lens/.test(s) && /detail|desc|type/.test(s)) return 'order_detail';
+  if (/frame/.test(s) && /price|cost|rate/.test(s)) return 'frame_cost';
+  if (/lens/.test(s) && /price|cost|rate/.test(s)) return 'lens_cost';
+  if (/card|photo|image|picture|link|upload/.test(s)) return 'card_link';
+  if (/timestamp/.test(s)) return 'visit_date';
+  const rules = [[/father|husband|s\/o|d\/o|w\/o|guardian|walid/, 'guardian'], [/mobile|phone|cell|contact|whats/, 'phone'], [/name/, 'name'], [/\bage\b/, 'age'],
+    [/gender|\bsex\b/, 'gender'], [/address|city|area|village|mohalla|town/, 'address'], [/date|visit/, 'visit_date'], [/complain|problem/, 'complaint'], [/diagnos|disease/, 'diagnosis'],
+    [/medicine|drug|treatment|dawai/, 'medicines'], [/advice/, 'advice'], [/fee|charges|amount|paid/, 'fee'], [/\bpd\b|pupil/, 'pd'], [/prescription|\brx\b|power|glasses no/, 'rx_text'], [/note|remark|history/, 'notes']];
+  for (const [re, f] of rules) if (re.test(s)) return f;
+  return '';
+}
+function importTools() {
+  return `<div class="card"><h2>Step 1: Clean up</h2>
+      <p class="muted" style="margin-top:0">Removes customers with <b>no name and no phone</b> (with their records), and customers from an earlier import that have no visits or orders. Do this before importing again.</p>
+      <button class="btn" id="cleanBtn" type="button">Check what would be removed</button><p class="muted" id="cleanNote"></p></div>`;
+}
+function noRxTool() {
+  return `<div class="card"><h2>Step 4: Remove customers with no phone and no glasses number</h2>
+      <p class="muted" style="margin-top:0">Finds customers who have <b>no mobile number</b> and <b>no glasses prescription</b> in any visit or order. You see the list first. <b>Do this only after Step 3 has finished</b>, so prescriptions on card photos are read first.</p>
+      <button class="btn" id="noRxBtn" type="button">Show these customers</button><div id="noRxNote"></div></div>`;
+}
+function bindNoRx() {
+  $('#noRxBtn').onclick = async () => {
+    const b = $('#noRxBtn'), out = $('#noRxNote'); b.disabled = true; out.innerHTML = '<p class="muted">Checking…</p>';
+    try {
+      const n = await DB.call('cleanupCustomers', true, 'norx');
+      if (!n.customers) { out.innerHTML = '<p class="muted">Every customer has a phone number or a glasses prescription. Nothing to remove.</p>'; b.disabled = false; return; }
+      out.innerHTML = `<p><b>${n.customers}</b> customer${n.customers === 1 ? '' : 's'} with no phone and no glasses number${n.records ? `, with ${n.records} record${n.records === 1 ? '' : 's'} worth ${money(n.money)} in sales` : ''}.</p>
+        <div style="max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin-bottom:10px">${n.names.map(([nm, d]) => `<div class="list-item" style="cursor:default"><div class="grow">${esc(nm)}</div><span class="muted">${d ? fmtDate(d) : ''}</span></div>`).join('')}${n.customers > n.names.length ? `<p class="muted">…and ${n.customers - n.names.length} more</p>` : ''}</div>
+        <button class="btn danger" id="noRxGo" type="button">Delete these ${n.customers} customers</button>`;
+      $('#noRxGo').onclick = async () => {
+        if (!(await confirmBox(`Delete ${n.customers} customers?`, `Their visits, orders and sales are deleted too${n.money ? ` (${money(n.money)} in old sales will disappear from history)` : ''}. Photos from your old Google Form are kept. This can't be undone.`, 'Delete all'))) return;
+        $('#noRxGo').disabled = true;
+        try {
+          const r = await DB.call('cleanupCustomers', false, 'norx');
+          ['patients', 'checkups', 'medicine_sales', 'optical_orders'].forEach(t => DB.drop(t));
+          out.innerHTML = `<p><b style="color:var(--accent)">Deleted ${r.customers} customers.</b></p>`;
+        } catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+      };
+    } catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+    b.disabled = false;
+  };
+}
+function cardTools() {
+  return `<div class="card"><h2>Step 3: Read prescription cards with AI</h2>
+      <p class="muted" style="margin-top:0">For imported orders that have a prescription card photo, AI reads the card and fills in the glasses numbers (SPH, CYL, AXIS, ADD). If the card shows a missing phone number or name, that is filled in too.
+      Keep the app open while it works. Google's free AI has a limit per minute and per day: the app waits when needed, and you can press Start again later to continue.</p>
+      <div class="row"><button class="btn primary" id="cardGo" type="button">Start reading cards</button><button class="btn" id="cardStop" type="button" style="display:none">Stop</button></div>
+      <p class="muted" id="cardNote"></p>
+      <button class="btn" id="cardSeen" type="button">See what AI saw on each card</button>
+      <div id="cardList"></div></div>`;
+}
+function bindImportTools() {
+  $('#cleanBtn').onclick = async () => {
+    const b = $('#cleanBtn'); b.disabled = true; $('#cleanNote').textContent = 'Checking…';
+    try {
+      const n = await DB.call('cleanupCustomers', true);
+      if (!n.customers) { $('#cleanNote').textContent = 'Nothing to clean up.'; b.disabled = false; return; }
+      $('#cleanNote').textContent = '';
+      if (!(await confirmBox('Remove ' + n.customers + ' customers?', `${n.customers} customer${n.customers === 1 ? '' : 's'} with no name and no phone, or left empty by an earlier import${n.records ? `, with ${n.records} record${n.records === 1 ? '' : 's'}` : ''}. Photos from your old Google Form are not deleted.`, 'Remove'))) { b.disabled = false; return; }
+      const r = await DB.call('cleanupCustomers', false);
+      ['patients', 'checkups', 'medicine_sales', 'optical_orders'].forEach(t => DB.drop(t));
+      $('#cleanNote').innerHTML = `<b style="color:var(--accent)">Removed ${r.customers} customers.</b>`;
+    } catch (e) { $('#cleanNote').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    b.disabled = false;
+  };
+  let stop = false;
+  $('#cardStop').onclick = () => { stop = true; $('#cardStop').disabled = true; };
+  $('#cardSeen').onclick = () => cardResults('all');
+  $('#cardGo').onclick = async () => {
+    stop = false; $('#cardGo').disabled = true; $('#cardStop').style.display = ''; $('#cardStop').disabled = false;
+    const note = $('#cardNote'), wait = s => new Promise(r => setTimeout(r, s * 1000));
+    let ok = 0, empty = 0, fixed = 0, limits = 0, done = 0; const hints = [];
+    try {
+      note.textContent = 'Finding cards…';
+      const q = await DB.call('cardQueue');
+      if (!q.length) { note.innerHTML = '<b style="color:var(--accent)">All cards are already read.</b>'; }
+      for (let i = 0; i < q.length && !stop; i++) {
+        note.textContent = `Reading card ${i + 1} of ${q.length}… (${ok} prescriptions found${fixed ? ', ' + fixed + ' phones/names added' : ''})`;
+        const r = await DB.call('readCard', q[i].t, q[i].id, SLIP_PROMPT);
+        if (r.status === 'limit') {
+          if (++limits >= 3) { note.innerHTML = `<span class="err">Google's free AI limit is reached for now.</span> ${ok} prescriptions were filled. Press <b>Start</b> again later (or tomorrow) to continue from where it stopped.`; break; }
+          for (let s = 60; s > 0 && !stop; s--) { note.textContent = `Google asks us to slow down. Continuing in ${s} seconds… (${ok} found so far)`; await wait(1); }
+          i--; continue;
+        }
+        limits = 0; done++;
+        if (r.status === 'ok') ok++; else if (r.status !== 'skip') { empty++; if (r.hint && hints.length < 3) hints.push(r.hint); }
+        fixed += (r.fixed || []).length;
+      }
+      if (q.length && (done === q.length || stop)) note.innerHTML = `<b style="color:var(--accent)">${stop ? 'Stopped.' : 'Finished.'}</b> ${ok} prescriptions filled from ${done} cards${empty ? `, ${empty} cards had no readable numbers` : ''}${fixed ? `, ${fixed} missing phones/names added` : ''}.${stop ? ' Press Start to continue.' : ''}`;
+      if (hints.length) note.innerHTML += `<div class="muted" style="margin-top:6px;font-size:12px">Examples of what AI saw on cards with no numbers:<br>${hints.map(esc).join('<br>')}</div>`;
+      ['patients', 'checkups', 'optical_orders'].forEach(t => DB.drop(t));
+    } catch (e) { note.innerHTML = `<span class="err">${esc(e.message)}</span> Press Start to try again; finished cards are kept.`; }
+    $('#cardGo').disabled = false; $('#cardStop').style.display = 'none';
+  };
+}
+
+// One line per card photo: who it belongs to and what AI read from it.
+async function cardResults(filter) {
+  const box = $('#cardList'); box.innerHTML = '<p class="muted">Loading cards…</p>';
+  try {
+    const [chk, ord] = await Promise.all([DB.list('checkups'), DB.list('optical_orders')]);
+    const all = chk.filter(r => r.card_path && r.card_read !== 'on order').map(r => ({ t: 'checkups', r }))
+      .concat(ord.filter(r => r.card_path).map(r => ({ t: 'optical_orders', r })))
+      .sort((a, b) => String(b.r.created_at).localeCompare(String(a.r.created_at)));
+    const kind = x => hasRx(x.r.rx) ? 'filled' : /^photo error|^no photo/.test(x.r.card_read || '') ? 'photo' : x.r.card_read ? 'none' : 'waiting';
+    const n = k => all.filter(x => kind(x) === k).length;
+    const list = filter === 'all' ? all : all.filter(x => kind(x) === filter);
+    const chip = (k, label, c) => `<button class="chip${filter === k ? ' on' : ''}" data-cf="${k}" type="button">${label} (${c})</button>`;
+    const said = x => { const v = String(x.r.card_read || ''); const m = v.match(/^none \(([^)]*)\): (.*)$/);
+      return m ? `Photo type: ${esc(m[1])}<br>AI saw: ${esc(m[2])}` : esc(v === 'nothing found' ? 'Read by the old version: no numbers (will be read again)' : v || 'Not read yet'); };
+    box.innerHTML = `<div class="row" style="margin:10px 0;flex-wrap:wrap">${chip('all', 'All', all.length)}${chip('filled', 'Filled', n('filled'))}${chip('none', 'No numbers', n('none'))}${chip('photo', 'Photo problem', n('photo'))}${chip('waiting', 'Not read', n('waiting'))}</div>
+      ${list.slice(0, 150).map((x, i) => `<div class="demo" style="margin:6px 0">
+        <b>${esc(x.r.patient_name || 'No name')}</b> <span class="muted">· ${x.t === 'checkups' ? 'Visit' : 'Glasses order'} · ${fmtDate(x.r.created_at)}</span>
+        <div style="margin-top:4px;${kind(x) === 'filled' ? 'font-weight:600' : ''}">${kind(x) === 'filled' ? 'Glasses: ' + esc(rxSummary(x.r.rx)) : said(x)}</div>
+        <div id="cimg${i}"></div>
+        <div class="row" style="margin-top:6px"><button class="btn" data-cv="${i}" type="button">View card</button><button class="btn" data-cr="${i}" type="button">Read again</button>
+        <a class="btn" href="${x.t === 'checkups' ? '#/patient/' + x.r.patient_id : '#/order-detail/' + x.r.id}">Open</a></div>
+        <p class="muted" id="cmsg${i}" style="margin:4px 0 0"></p></div>`).join('') || '<p class="muted">No cards here.</p>'}`;
+    box.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => cardResults(b.dataset.cf));
+    box.querySelectorAll('[data-cv]').forEach(b => b.onclick = async () => {
+      const i = +b.dataset.cv, x = list[i]; b.disabled = true; b.textContent = 'Opening…';
+      try { const u = await DB.imageUrl(x.r.card_path);
+        $('#cimg' + i).innerHTML = u ? `<img src="${u}" style="width:100%;max-height:420px;object-fit:contain;border-radius:10px;margin-top:8px;background:#fff">` : '<p class="err">This photo could not be opened (deleted, or no access).</p>';
+      } catch (e) { $('#cimg' + i).innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+      b.disabled = false; b.textContent = 'View card';
+    });
+    box.querySelectorAll('[data-cr]').forEach(b => b.onclick = async () => {
+      const i = +b.dataset.cr, x = list[i]; b.disabled = true; b.textContent = 'Reading…';
+      try { const r = await DB.call('readCard', x.t, x.r.id, SLIP_PROMPT); DB.drop('checkups'); DB.drop('optical_orders');
+        $('#cmsg' + i).innerHTML = r.status === 'ok' ? '<b style="color:var(--accent)">Filled.</b> Tap a filter to refresh the list.' : r.status === 'limit' ? '<span class="err">AI limit reached, try later.</span>' : esc(r.hint || 'No numbers found.');
+      } catch (e) { $('#cmsg' + i).innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+      b.disabled = false; b.textContent = 'Read again';
+    });
+  } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+async function vImport() {
+  V(`<h1>Import old records</h1>
+    ${importTools()}
+    <div class="card"><h2>Step 2: Import</h2><p class="muted" style="margin-top:0">Bring patients and visits from an old Google Sheet into the app. The old sheet is only read, never changed.
+      It must be in the same Google account as this app, or shared with it.</p>
+      <label>Link of the old Google Sheet</label><input id="impUrl" placeholder="https://docs.google.com/spreadsheets/d/…">
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="impRead">Read sheet</button></div>
+      <div class="err" id="impErr"></div></div>
+    <div id="impStep2"></div>
+    ${cardTools()}
+    ${noRxTool()}`);
+  bindImportTools(); bindNoRx();
+  let info = null, mapping = [];
+  const readSheet = async tab => {
+    $('#impErr').textContent = ''; $('#impRead').disabled = true; $('#impRead').textContent = 'Reading…';
+    try { info = await DB.call('importPreview', val('impUrl'), tab || ''); const seen = {}; mapping = info.headers.map(guessField).map(f => f && !seen[f] ? (seen[f] = 1, f) : ''); drawStep2(); }
+    catch (e) { $('#impErr').textContent = e.message; }
+    $('#impRead').disabled = false; $('#impRead').textContent = 'Read sheet';
+  };
+  const drawStep2 = () => {
+    const opts = sel => IMPORT_FIELDS.map(([v, l]) => `<option value="${v}"${v === sel ? ' selected' : ''}>${esc(l)}</option>`).join('');
+    $('#impStep2').innerHTML = `
+      <div class="card"><h2>${esc(info.title)}</h2>
+        ${info.tabs.length > 1 ? `<label>Which tab?</label><select id="impTab">${info.tabs.map(t => `<option${t === info.tab ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>` : ''}
+        <p><b>${info.total}</b> rows with data.</p>
+        <h2 style="margin-top:14px">Match the columns</h2>
+        <p class="muted">Check what each old column means. Choose "Skip" for columns you don't need. Rows with the same mobile number become one patient with several visits.</p>
+        <button class="btn" id="impAI" type="button">Match columns with AI</button><p class="muted" id="impAINote"></p>
+        ${info.headers.map((h, i) => `<div style="border-top:1px solid var(--line);padding:10px 0">
+          <div class="row" style="justify-content:space-between"><b>${esc(h || 'Column ' + (i + 1))}</b><span class="muted" style="max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">e.g. ${esc((info.sample.find(r => r[i]) || [])[i] || '—')}</span></div>
+          <select data-col="${i}" style="margin-top:6px">${opts(mapping[i])}</select></div>`).join('')}
+      </div>
+      <div class="card"><button class="big" id="impGo" type="button" style="width:100%">Import ${info.total} rows</button>
+        <p class="muted" id="impProg" style="margin-bottom:0"></p></div>`;
+    $('#impTab') && ($('#impTab').onchange = e => readSheet(e.target.value));
+    document.querySelectorAll('[data-col]').forEach(s => s.onchange = () => { mapping[+s.dataset.col] = s.value; });
+    $('#impAI').onclick = async () => {
+      $('#impAI').disabled = true; $('#impAINote').textContent = 'AI is reading the columns…';
+      try { mapping = await DB.call('importMapAI', info.headers, info.sample); drawStep2(); $('#impAINote').textContent = 'Matched by AI. Please check each one.'; }
+      catch (e) { $('#impAINote').innerHTML = `<span class="err">${esc(e.message)}</span>`; $('#impAI').disabled = false; }
+    };
+    $('#impGo').onclick = async () => {
+      if (!mapping.includes('name') && !mapping.includes('phone')) { $('#impProg').innerHTML = '<span class="err">Choose at least the patient name or mobile number column.</span>'; return; }
+      const used = mapping.filter(Boolean), dupe = used.find((f, i) => used.indexOf(f) !== i);
+      if (dupe) { $('#impProg').innerHTML = `<span class="err">"${esc(IMPORT_FIELDS.find(x => x[0] === dupe)[1])}" is chosen for two columns. Choose it once.</span>`; return; }
+      $('#impGo').disabled = true;
+      const sum = { patients: 0, matched: 0, visits: 0, orders: 0, skipped: 0, already: 0 };
+      try {
+        for (let start = 0; start < info.total; start += 250) {
+          $('#impProg').textContent = `Importing… ${Math.min(start, info.total)} of ${info.total} rows`;
+          const r = await DB.call('importRows', val('impUrl'), info.tab, mapping, start, 250);
+          Object.keys(sum).forEach(k => sum[k] += r[k] || 0);
+        }
+        ['patients', 'checkups', 'optical_orders'].forEach(t => DB.drop(t));
+        const n = (x, one, many) => x + ' ' + (x === 1 ? one : many);
+        $('#impProg').innerHTML = `<b style="color:var(--accent)">Done.</b> ${n(sum.patients, 'new patient', 'new patients')}, ${n(sum.visits, 'visit', 'visits')} and ${n(sum.orders, 'glasses order', 'glasses orders')} added.`
+          + (sum.matched ? ` ${n(sum.matched, 'row was', 'rows were')} added to patients who were already in the app.` : '')
+          + (sum.already ? ` ${n(sum.already, 'row was', 'rows were')} already in the app and skipped.` : '')
+          + (sum.skipped ? ` ${n(sum.skipped, 'row had', 'rows had')} no name or mobile number and ${sum.skipped === 1 ? 'was' : 'were'} skipped.` : '');
+        $('#impGo').textContent = 'Import finished';
+      } catch (e) { $('#impProg').innerHTML = `<span class="err">${esc(e.message)}</span> Rows already imported are saved; press Import again to continue. Nothing is added twice.`; $('#impGo').disabled = false; }
+    };
+  };
+  $('#impRead').onclick = () => { if (!val('impUrl')) { $('#impErr').textContent = 'Paste the link of the old sheet first.'; return; } readSheet(''); };
+}
+
+/* ---------- Settings ---------- */
+async function vSettings() {
+  const [ai, url] = await Promise.all([DB.call('aiSettings'), DB.call('sheetUrl')]);
+  V(`<h1>Settings</h1>
+    <div class="card"><h2>Signed in</h2><p>Using the app as <b>${esc(staff)}</b>.</p><button class="btn" id="out">Sign out</button></div>
+    <div class="card"><h2>Colour scheme</h2><p class="muted">Changes the app and the picture slips on this phone.</p>
+      <div class="row">${[['teal', 'Teal', '#14b8a6', '#0a4a45'], ['blue', 'Royal blue', '#3b82f6', '#172f7a'], ['plum', 'Plum', '#a855f7', '#4a1477']].map(([k, l, c1, c2]) => `<button type="button" class="swatch${(store.get('cec_scheme') || 'teal') === k ? ' on' : ''}" data-sch="${k}"><i style="background:linear-gradient(150deg,${c1},${c2})"></i>${l}</button>`).join('')}</div></div>
+    <div class="card"><h2>Import old records</h2><p class="muted">Bring patients and visits from an old Google Sheet into the app, with AI matching the columns.</p><a class="btn primary" href="#/import">Import from old sheet</a></div>
+    <div class="card"><h2>Where records are saved</h2>
+      <p class="muted">Every record is saved in your Google Sheet, one tab per section. Photos are saved in the Google Drive folder <b>City Eyecare Center - photos</b>. Google keeps a version history of the sheet, so old copies can be restored from File → Version history.</p>
+      <a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">Open Google Sheet</a></div>
+    <div class="card"><h2>AI reading</h2>
+      <p class="muted">${ai.hasKey ? '<b style="color:var(--accent)">A Gemini key is saved.</b> It is kept on Google\'s server and is never sent to the phones. Every phone uses it.' : '<b>No Gemini key yet.</b> Paste it once here and every phone can use AI reading.'}</p>
+      <p class="muted">On Google's free tier, images sent may be used to improve Google's products. Test with sample cards first and use a paid key for real patients.</p>
+      <label>${ai.hasKey ? 'Replace key (leave empty to keep the saved one)' : 'Gemini API key'}</label><input id="gKey" type="password" autocomplete="off">
+      <label>Model</label><input id="gModel" value="${esc(ai.model)}" placeholder="Automatic (recommended)">
+      <p class="muted">Leave empty and the app picks the newest model that works${ai.autoModel ? ' (now using ' + esc(ai.autoModel) + ')' : ''}.</p>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="gSave">Save</button><button class="btn" id="gTest">Test AI connection</button></div>
+      <p id="gResult" class="muted"></p></div>`);
+  $('#out').onclick = signOut;
+  document.querySelectorAll('.swatch').forEach(b => b.onclick = () => { store.set('cec_scheme', b.dataset.sch); document.documentElement.dataset.scheme = b.dataset.sch; document.querySelectorAll('.swatch').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#gSave').onclick = async () => {
+    try { await DB.call('saveAi', val('gKey'), val('gModel')); toast('Saved for all phones'); vSettings(); }
+    catch (e) { $('#gResult').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  };
+  $('#gTest').onclick = async () => {
+    const out = $('#gResult');
+    out.textContent = 'Testing…';
+    try {
+      if (val('gKey') || val('gModel') !== ai.model) await DB.call('saveAi', val('gKey'), val('gModel'));
+      out.innerHTML = `<b style="color:var(--accent)">${esc(await DB.call('aiTest'))}</b>`;
+    } catch (e) { out.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  };
+}
+
+/* ---------- Sign in ---------- */
+async function vLogin() {
+  $('#nav').style.display = 'none';
+  V('<p class="muted">Loading…</p>');
+  let names = [];
+  try { names = await gs('staffNames'); } catch (e) { V(`<div class="card"><p class="err">${esc(e.message)}</p></div>`); return; }
+  const last = store.get('cec_last_staff');
+  V(`<div class="card" style="max-width:440px;margin:30px auto"><div style="text-align:center;margin:4px 0 10px" class="float">${glasses3D('round', 160)}</div><h1 style="text-align:center">Sign in</h1>
+    <label>Who are you?</label>${chips('who', names, names.includes(last) ? last : names[0])}
+    <label>PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password">
+    <div class="err" id="err"></div>
+    <button class="btn primary" id="go" style="margin-top:14px;width:100%">Sign in</button></div>`);
+  const go2 = async () => {
+    $('#go').disabled = true; $('#err').textContent = '';
+    try {
+      session = await gs('login', chipVal('who'), $('#pin').value);
+      staff = session.name; store.set('cec_session', JSON.stringify(session)); store.set('cec_last_staff', staff);
+      $('#nav').style.display = ''; updateHeader();
+      if (location.hash === '#/home') render(); else location.hash = '#/home';
+    } catch (e) { $('#err').textContent = e.message; $('#go').disabled = false; }
+  };
+  $('#go').onclick = go2;
+  $('#pin').onkeydown = e => { if (e.key === 'Enter') go2(); };
+  $('#pin').focus();
+}
+
+/* ---------- Router ---------- */
+const ROUTES = { home: vHome, staff: vSettings, 'patient-form': vPatientForm, patient: vPatient, checkup: vCheckup, sale: vSale, medicines: vMedicines, order: vOrder, orders: vOrders, 'order-detail': vOrderDetail, reports: vReports, settings: vSettings, import: vImport, today: vToday, customers: vCustomers, items: vItemSale };
+const navStack = [];
+function goBack() { const prev = navStack[navStack.length - 2]; go(prev || '#/home'); }
+async function render() {
+  if (!API.url()) { try { SyncUI.mount(); } catch (e) {} return vSetupLink(); }
+  const [r, ...args] = (location.hash.replace(/^#\/?/, '') || 'home').split('/');
+  const here = location.hash || '#/home';
+  if (navStack[navStack.length - 2] === here) navStack.pop(); else if (navStack[navStack.length - 1] !== here) navStack.push(here);
+  if (navStack.length > 40) navStack.shift();
+  $('#backBtn').style.display = session && r !== 'home' ? 'flex' : 'none';
+  if (!session) return vLogin();
+  $('#nav').style.display = '';
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === r || (r === 'order-detail' && a.dataset.r === 'orders')));
+  try { await (ROUTES[r] || vHome)(...args); }
+  catch (e) { if (!session) return; V(`<div class="card"><h2>Something went wrong</h2><p class="err">${esc(e.message)}</p><a class="btn" href="#/home">Back to home</a></div>`); }
+}
+window.addEventListener('hashchange', render);
+updateHeader();
+render();
+</script>
+
+</body>
+</html>
