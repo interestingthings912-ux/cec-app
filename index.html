@@ -113,7 +113,7 @@ table.rep{width:100%;border-collapse:collapse}table.rep td{padding:9px 4px;borde
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .fcard{background:var(--card,#fff);border-radius:16px;overflow:hidden;box-shadow:0 4px 14px -6px rgba(16,24,40,.18);cursor:pointer;border:2px solid transparent}
 .fcard.picked{border-color:var(--accent)}
-.fimg{position:relative;aspect-ratio:4/3;background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
+.fimg{position:relative;aspect-ratio:4/3;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center}
 .fimg img{width:100%;height:100%;object-fit:contain}
 .fpick{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--accent);color:var(--accent);font-weight:800;display:flex;align-items:center;justify-content:center}
 .ftag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin:3px 4px 0 0;white-space:nowrap}
@@ -1007,27 +1007,58 @@ function slipDetails(p, lastChk, visits, lastOrder) {
     sections: [{ h: 'Medical notes', body: p.notes }, { h: 'Latest diagnosis', body: lastChk?.diagnosis }] };
 }
 
-async function shareSlip(spec, name) {
+// Picture slips and frame cards. WhatsApp links can't carry a picture, so to reach one customer's chat directly the
+// picture is copied first, then their chat opens and staff paste it (press and hold the message box → Paste).
+async function shareSlip(spec, name, phone) {
   if (spec.kind === 'card' && !spec.link && DB.name === 'sheets') {
     try { spec.link = await DB.call('cardLink', spec.p.id); } catch (e) { /* older Code.gs: QR keeps the text */ }
   }
   const canvas = spec.kind === 'canvas' ? await spec.draw() : spec.kind === 'card' ? drawCard(spec) : drawSlip(spec), fname = (name || 'slip').replace(/[^\w-]+/g, '-') + '.png';
   const dataUrl = canvas.toDataURL('image/png');
-  if (window.AndroidShare?.shareImage) { try { AndroidShare.shareImage(dataUrl.split(',')[1], fname); return; } catch (e) {} }
-  try {
-    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-    const file = new File([blob], fname, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
-  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const pngBlob = () => new Promise(r => canvas.toBlob(r, 'image/png'));
+  // City Eyecare Android app: the picture goes straight into this customer's WhatsApp chat.
+  const direct = !!window.AndroidWA;
+  const sendDirect = n => { try { AndroidWA.shareImageTo(dataUrl.split(',')[1], fname, n); return true; } catch (e) { return false; } };
+  if (direct && waNumber(phone || '').length >= 11 && sendDirect(waNumber(phone))) return;
+  const canCopy = !direct && !!(navigator.clipboard && window.ClipboardItem);
   const d = document.createElement('div'); d.className = 'sheet-bg'; d.style.alignItems = 'center';
-  d.innerHTML = `<div class="card sheet" style="border-radius:22px!important;margin:12px">
-    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Slip picture</h2><button class="btn" type="button" id="slipClose">Close</button></div>
-    <p class="muted"><b>Press and hold the picture</b>, then tap <b>Share</b> (or <b>Save image</b>) and choose WhatsApp.</p>
-    <img src="${dataUrl}" alt="Slip" style="width:100%;border-radius:12px;box-shadow:0 6px 16px -6px rgba(0,0,0,.35)">
-    <a class="btn" href="${dataUrl}" download="${fname}" style="margin-top:12px">Download picture</a></div>`;
+  d.innerHTML = `<div class="card sheet" style="border-radius:22px!important;margin:12px;max-height:92vh;overflow:auto">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Send picture</h2><button class="btn" type="button" id="slipClose">Close</button></div>
+    <img src="${dataUrl}" alt="Slip" style="width:100%;max-height:38vh;object-fit:contain;border-radius:12px;margin-top:10px;box-shadow:0 6px 16px -6px rgba(0,0,0,.35)">
+    <label>Customer's WhatsApp number</label><input id="spNum" type="tel" value="${esc(phone || '')}" placeholder="03XX XXXXXXX">
+    ${direct ? `<button class="big" type="button" id="spDirect" style="width:100%;margin-top:12px;background:linear-gradient(180deg,#2fcf6e,#1f9e52);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 5px 0 #13703a,0 10px 18px -4px rgba(31,158,82,.5)">Send on WhatsApp</button>` : ''}
+    ${canCopy ? `<button class="big" type="button" id="spCopy" style="width:100%;margin-top:12px">1. Copy picture</button>
+    <a class="big" id="spOpen" target="_blank" rel="noopener" style="margin-top:10px;background:linear-gradient(180deg,#2fcf6e,#1f9e52);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 5px 0 #13703a,0 10px 18px -4px rgba(31,158,82,.5)">2. Open their WhatsApp chat</a>
+    <p class="muted" style="margin:8px 0 0">In the chat, <b>press and hold the message box → Paste</b>, then send.</p>` : ''}
+    <div class="err" id="spErr"></div>
+    <button class="btn" type="button" id="spAny" style="width:100%;margin-top:12px">Share to any contact</button>
+    <a class="btn" href="${dataUrl}" download="${fname}" style="margin-top:8px;width:100%;text-align:center">Download picture</a></div>`;
   document.body.append(d);
-  d.querySelector('#slipClose').onclick = () => d.remove();
-  d.onclick = e => { if (e.target === d) d.remove(); };
+  const close = () => d.remove();
+  d.querySelector('#slipClose').onclick = close;
+  d.onclick = e => { if (e.target === d) close(); };
+  const num_ = d.querySelector('#spNum'), open_ = d.querySelector('#spOpen'), err = d.querySelector('#spErr');
+  const sync = () => { if (!open_) return; const n = waNumber(num_.value), ok = n.length >= 11; open_.href = ok ? 'https://wa.me/' + n : '#'; open_.style.opacity = ok ? 1 : .5; open_.style.pointerEvents = ok ? '' : 'none'; };
+  num_.oninput = sync; sync();
+  if (direct) d.querySelector('#spDirect').onclick = () => {
+    const n = waNumber(num_.value);
+    if (n.length < 11) { err.textContent = 'Enter a full mobile number, e.g. 03001234567.'; return; }
+    if (sendDirect(n)) close(); else err.textContent = 'Could not open WhatsApp. Use "Share to any contact".';
+  };
+  if (canCopy) d.querySelector('#spCopy').onclick = async () => {
+    const b = d.querySelector('#spCopy');
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob() })]); b.textContent = '✓ Picture copied'; err.textContent = ''; }
+    catch (e) { err.textContent = 'This phone did not allow copying the picture. Use "Share to any contact" instead.'; }
+  };
+  if (open_) open_.addEventListener('click', () => { if (!/Copied|copied/.test(d.querySelector('#spCopy').textContent)) toast('Tip: copy the picture first'); });
+  d.querySelector('#spAny').onclick = async () => {
+    if (window.AndroidShare?.shareImage) { try { AndroidShare.shareImage(dataUrl.split(',')[1], fname); return; } catch (e) {} }
+    try {
+      const file = new File([await pngBlob()], fname, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    err.textContent = 'Press and hold the picture above, then tap Share or Save image.';
+  };
 }
 
 // Deletes records in one call; if Code.gs is an older copy without deleteRecords, deletes them one by one instead.
@@ -1064,7 +1095,7 @@ function waSheet(phone, options, start = 0) {
     <div class="err" id="waErr"></div>
     <a class="big" id="waGo" target="_blank" rel="noopener" style="margin-top:12px;background:linear-gradient(180deg,#2fcf6e,#1f9e52);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 5px 0 #13703a,0 10px 18px -4px rgba(0,0,0,.25)">Send as text message</a>
     <button class="big alt" id="waPic" type="button" style="width:100%;margin-top:10px">Send as picture slip</button>
-    <p class="muted" style="margin:8px 0 0">For a picture, WhatsApp asks you to pick the contact.</p></div>`;
+    <p class="muted" style="margin:8px 0 0">For a picture: copy it, open their chat, then press and hold the message box and tap Paste.</p></div>`;
   document.body.append(d);
   const text = d.querySelector('#waText'), num_ = d.querySelector('#waNum'), goBtn = d.querySelector('#waGo');
   const sync = () => {
@@ -1075,7 +1106,7 @@ function waSheet(phone, options, start = 0) {
   };
   let cur = start;
   const choose = i => { cur = i; text.value = options[i].text; d.querySelector('#waPic').style.display = options[i].slip ? '' : 'none'; sync(); };
-  d.querySelector('#waPic').onclick = () => { const o = options[cur]; if (o.slip) shareSlip(o.slip(), o.label); };
+  d.querySelector('#waPic').onclick = () => { const o = options[cur]; if (!o.slip) return; if (window.AndroidWA && waNumber(num_.value).length >= 11) d.remove(); shareSlip(o.slip(), o.label, num_.value); };
   d.querySelectorAll('#waOpts .chip').forEach(c => c.addEventListener('click', () => choose(+c.dataset.i)));
   num_.oninput = sync; text.oninput = sync;
   d.querySelector('#waClose').onclick = () => d.remove();
@@ -1607,7 +1638,7 @@ const FRAME_PROMPT = 'This is a photo of an eyeglasses or sunglasses frame in an
 // Bright colours for the catalog: a background per shape, and a colour per kind of tag.
 const SHAPE_BG = { Round: ['#fef3c7', '#fcd34d'], Oval: ['#e0f2fe', '#7dd3fc'], Square: ['#ede9fe', '#c4b5fd'], Rectangle: ['#dbeafe', '#93c5fd'], Wayfarer: ['#ffedd5', '#fdba74'],
   'Cat-eye': ['#fce7f3', '#f9a8d4'], Aviator: ['#e2e8f0', '#a5b4c8'], Browline: ['#f1f5f9', '#cbd5e1'], Geometric: ['#dcfce7', '#86efac'], Butterfly: ['#fae8ff', '#e879f9'] };
-const frameBg = f => SHAPE_BG[f.shape] || ['#ccfbf1', '#5eead4'];
+const frameBg = () => ['#ffffff', '#ffffff'];  // frame photos sit on plain white
 const TAG_COL = { shape: ['#ede9fe', '#6d28d9'], rim: ['#dbeafe', '#1d4ed8'], material: ['#ffedd5', '#c2410c'], color: ['#fce7f3', '#be185d'], gender: ['#dcfce7', '#15803d'], size: ['#f1f5f9', '#475569'] };
 const frameTags = (f, keys) => (keys || ['shape', 'rim', 'material', 'color']).filter(k => f[k]).map(k => `<span class="ftag" style="background:${TAG_COL[k][0]};color:${TAG_COL[k][1]}">${esc(k === 'size' ? 'Size ' + f[k] : f[k])}</span>`).join('');
 const frameName = f => [f.brand, f.model].filter(Boolean).join(' ') || 'Frame';
