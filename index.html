@@ -29,8 +29,8 @@ header a{color:inherit;text-decoration:none}
 .back-btn:active{transform:translateY(1px)}
 .staff-btn{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.35) inset;white-space:nowrap}
 main{max-width:960px;margin:0 auto;padding:14px 12px 96px}
-nav.bottom{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:10px;right:10px;max-width:600px;margin:0 auto;z-index:5;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:18px;display:flex;padding:4px;box-shadow:0 12px 30px -8px rgba(16,24,40,.35)}
-nav.bottom a{flex:1;text-align:center;color:var(--muted);text-decoration:none;font-size:10.5px;padding:5px 0 3px;border-radius:13px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.bottom{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:6px;right:6px;max-width:600px;margin:0 auto;z-index:5;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:18px;display:flex;padding:4px;box-shadow:0 12px 30px -8px rgba(16,24,40,.35)}
+nav.bottom a{flex:1;min-width:0;text-align:center;color:var(--muted);text-decoration:none;font-size:9.5px;letter-spacing:-.1px;padding:5px 0 3px;border-radius:13px;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.bottom a svg{width:19px;height:19px}
 nav.bottom a.on{color:#fff;font-weight:700;background:linear-gradient(160deg,var(--accent2),var(--accent));box-shadow:0 4px 10px -2px var(--accent)}
 .card{background:linear-gradient(180deg,#fff,#fbfdfd);border:1px solid rgba(255,255,255,.8);border-radius:16px;padding:13px;margin-bottom:11px;box-shadow:var(--lift)}
@@ -110,20 +110,34 @@ table.rep{width:100%;border-collapse:collapse}table.rep td{padding:9px 4px;borde
 .shelf .g3d:nth-child(3){transform:rotate(5deg)}
 @media (prefers-reduced-motion:no-preference){.float{animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px) rotate(-2deg)}}}
 @media(max-width:420px){.hero .shelf .g3d:nth-child(3){display:none}}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.fcard{background:var(--card,#fff);border-radius:16px;overflow:hidden;box-shadow:0 4px 14px -6px rgba(16,24,40,.18);cursor:pointer;border:2px solid transparent}
+.fcard.picked{border-color:var(--accent)}
+.fimg{position:relative;aspect-ratio:4/3;background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
+.fimg img{width:100%;height:100%;object-fit:contain}
+.fpick{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--accent);color:var(--accent);font-weight:800;display:flex;align-items:center;justify-content:center}
+.ftag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin:3px 4px 0 0;white-space:nowrap}
+.fprice{display:inline-block;color:#fff;font-weight:800;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,var(--accent2),var(--accent));box-shadow:0 3px 8px -3px var(--accent)}
+.fstock{font-size:12px;font-weight:700;color:#15803d;background:#dcfce7;padding:2px 8px;border-radius:999px}
+.fribbon{position:absolute;top:8px;left:8px;color:#fff;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px}
+.fcard{transition:transform .15s}.fcard:active{transform:scale(.98)}
+.links2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:11px 0}
 </style>
 </head>
 <body>
 <header>
   <button class="back-btn" id="backBtn" type="button" aria-label="Back" onclick="goBack()" style="display:none"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <a href="#/home" class="brand" style="flex:1"><span class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg></span><span style="min-width:0">City Eyecare Center<small id="addrLine"></small></span></a>
+  <a href="#/home" class="brand" style="flex:1"><span class="logo"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.3 9.2h9.2v3.3a3.6 3.6 0 0 1-3.6 3.6H5a3.7 3.7 0 0 1-3.7-3.7z"/><path d="M13.5 9.2h9.2v3.2A3.7 3.7 0 0 1 19 16.1h-1.9a3.6 3.6 0 0 1-3.6-3.6z"/><path d="M10.5 10.4c1-.9 2-.9 3 0"/></svg></span><span style="min-width:0">City Eyecare Center<small id="addrLine"></small></span></a>
   <button class="staff-btn" id="staffBtn" onclick="go('#/staff')">Sign in</button>
 </header>
 <main id="view"><p class="muted">Loading…</p></main>
 <nav class="bottom" id="nav">
   <a href="#/home" data-r="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
   <a href="#/orders" data-r="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14h4M3 14l1-6h3M21 14l-1-6h-3"/></svg>Orders</a>
+  <a href="#/frames" data-r="frames"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Frames</a>
   <a href="#/medicines" data-r="medicines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-45 12 12.5)"/><path d="M9.5 10l4.5 4.5"/></svg>Medicines</a>
   <a href="#/reports" data-r="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</a>
+  <a href="#/docs" data-r="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Documents</a>
   <a href="#/settings" data-r="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
 </nav>
 <script>/* qrcode-generator 1.4.4, MIT licence, (c) Kazuhiko Arase */
@@ -281,6 +295,13 @@ const OfflineDB = {
     await Kv.set('meta', { lastPull: this.lastPull, tables: Object.keys(this.mem) });
   },
   rows(t) { return this.mem[t] || (this.mem[t] = []); },
+  stockAdd(tb, id, d) {
+    const t = tb === 'lens_stock' || tb === 'frames' ? tb : 'medicines', m = this.rows(t).find(r => r.id === id);
+    if (!m) return null;
+    m.stock = String(num(m.stock) + num(d));
+    if (t !== 'medicines') m.sold = String(Math.max(0, num(m.sold) - num(d)));
+    this.dirty.add(t); return num(m.stock);
+  },
   // Apply one change to the copy on this phone
   apply(op) {
     const a = op.args, mark = t => this.dirty.add(t);
@@ -298,14 +319,12 @@ const OfflineDB = {
       }
       case 'remove': { const [t, id] = a; this.mem[t] = this.rows(t).filter(r => r.id !== id); mark(t); return null; }
       case 'adjustStock': {
-        const [id, d] = a, m = this.rows('medicines').find(r => r.id === id);
-        if (!m) return null;
-        m.stock = String(num(m.stock) + num(d)); mark('medicines'); return num(m.stock);
+        const [id, d, tb] = a; return this.stockAdd(tb, id, d);
       }
       case 'deleteRecords': {
         const [items, , restock] = a;
         for (const it of items || []) { this.mem[it.t] = this.rows(it.t).filter(r => r.id !== it.id); mark(it.t); }
-        for (const r of restock || []) { const m = this.rows('medicines').find(x => x.id === r.id); if (m) { m.stock = String(num(m.stock) + num(r.qty)); mark('medicines'); } }
+        for (const r of restock || []) this.stockAdd(r.t, r.id, r.qty);
         return true;
       }
       default: return null;
@@ -662,9 +681,16 @@ function msgSale(p, s) {
     (s.items || []).map(i => `• ${i.name} × ${i.qty} = ${money(i.qty * i.price)}`).join('\n'),
     (num(s.discount) ? 'Discount: ' + money(s.discount) + '\n' : '') + `*Total: ${money(s.total)}*${s.payment ? ' (paid by ' + s.payment + ')' : ''}`].join('\n\n');
 }
+// Frame and lens shown on slips: [['Frame', …], ['Lens quality', …]] (only what was filled in).
+function orderItems(o) {
+  if (!o || o.item_type === 'Contact lenses') return o && o.contact_lens ? [['Contact lenses', o.contact_lens]] : [];
+  const q = o.lens_quality && o.lens_quality !== 'Not from stock' ? o.lens_quality : [o.lens_material, (o.coatings || []).join(', ')].filter(Boolean).join(' · ');
+  return [['Frame', o.frame], ['Lens quality', [q, o.lens_type && o.lens_type !== 'Single vision' ? o.lens_type : ''].filter(Boolean).join(' · ')]].filter(x => x[1]);
+}
+const itemsText = o => orderItems(o).map(([k, v]) => k + ': ' + v).join('\n');
 function msgOrder(p, o) {
   return [waHead(p), `*${o.item_type || 'Glasses'} order* · ${fmtDate(o.created_at)}\nStatus: ${STATUS[o.status] || ''}${o.delivery_date ? '\nDelivery: ' + fmtDate(o.delivery_date) : ''}`,
-    orderSummary(o) + (o.lens_material ? ' · ' + o.lens_material : ''), rxBlock(o.rx) + (o.prescribed_by ? '\nPrescribed by: ' + o.prescribed_by : ''),
+    itemsText(o), rxBlock(o.rx) + (o.prescribed_by ? '\nPrescribed by: ' + o.prescribed_by : ''),
     `Total: ${money(o.total)}\nPaid: ${money(num(o.advance) + num(o.balance_collected))}\n*Balance: ${money(o.balance)}*`].filter(Boolean).join('\n\n');
 }
 function msgPending(p, orders) {
@@ -677,8 +703,9 @@ function msgPending(p, orders) {
 function msgReady(p, o) {
   return `Assalam o Alaikum ${p.name || ''},\n\nYour ${o.item_type === 'Contact lenses' ? 'contact lenses are' : 'glasses are'} ready at *${CLINIC}*.${num(o.balance) > 0 ? '\nBalance to pay: *' + money(o.balance) + '*' : ''}\n\nThank you!`;
 }
-function msgDetails(p) {
-  return [waHead(p), '*Patient details*', [p.guardian && 'S/O, D/O, W/O: ' + p.guardian, 'Mobile: ' + p.phone, p.age && 'Age: ' + p.age, p.gender && 'Gender: ' + p.gender, p.address && 'Address: ' + p.address].filter(Boolean).join('\n')].join('\n\n');
+function msgDetails(p, lastOrder) {
+  return [waHead(p), '*Patient details*', [p.guardian && 'S/O, D/O, W/O: ' + p.guardian, 'Mobile: ' + p.phone, p.age && 'Age: ' + p.age, p.gender && 'Gender: ' + p.gender, p.address && 'Address: ' + p.address].filter(Boolean).join('\n'),
+    lastOrder && itemsText(lastOrder) && '*Latest glasses* · ' + fmtDate(lastOrder.created_at) + '\n' + itemsText(lastOrder)].filter(Boolean).join('\n\n');
 }
 
 /* ---------- 3D glasses illustration (follows the colour scheme) ---------- */
@@ -748,9 +775,7 @@ function drawCard(spec) {
   const grad = g.createLinearGradient(0, 0, W, 300); grad.addColorStop(0, C.a2); grad.addColorStop(.55, C.a); grad.addColorStop(1, C.deep);
   g.fillStyle = grad; g.fillRect(0, 0, W, 270);
   g.fillStyle = 'rgba(255,255,255,.18)'; box(P, 60, 120, 120, 30); g.fill();
-  g.strokeStyle = '#fff'; g.lineWidth = 8; g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(P + 17, 120); g.quadraticCurveTo(P + 60, 68, P + 103, 120); g.quadraticCurveTo(P + 60, 172, P + 17, 120); g.stroke();
-  g.beginPath(); g.arc(P + 60, 120, 17, 0, Math.PI * 2); g.stroke();
+  drawLogo(g, P + 10, 60 + 6, 100);
   text(CLINIC_NAME, P + 150, 112, 54, 800, '#fff');
   text(CLINIC_ADDR, P + 152, 160, 29, 400, 'rgba(255,255,255,.93)');
   text('Eye checkups · Medicines · Optical shop', P + 152, 206, 24, 400, 'rgba(255,255,255,.8)');
@@ -782,6 +807,13 @@ function schemeColors() {
   const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
   return { a: v('--accent') || '#0f766e', a2: v('--accent2') || '#14b8a6', deep: v('--deep') || '#0a4a45', soft: v('--accent-soft') || '#e2f3f0' };
 }
+// Clinic logo (a pair of glasses) drawn on slips and cards. x, y: top-left of a size × size box.
+const LOGO_PATHS = ['M1.3 9.2h9.2v3.3a3.6 3.6 0 0 1-3.6 3.6H5a3.7 3.7 0 0 1-3.7-3.7z', 'M13.5 9.2h9.2v3.2A3.7 3.7 0 0 1 19 16.1h-1.9a3.6 3.6 0 0 1-3.6-3.6z', 'M10.5 10.4c1-.9 2-.9 3 0'];
+function drawLogo(g, x, y, size, color) {
+  g.save(); g.translate(x, y); g.scale(size / 24, size / 24);
+  g.strokeStyle = color || '#fff'; g.lineWidth = 2; g.lineCap = 'round'; g.lineJoin = 'round';
+  LOGO_PATHS.forEach(d => g.stroke(new Path2D(d))); g.restore();
+}
 function drawSlip(spec) {
   const W = 1080, P = 64, F = '"Segoe UI",Roboto,Helvetica,Arial,sans-serif', C = schemeColors();
   const cv = document.createElement('canvas'); cv.width = W; cv.height = 4200;
@@ -805,9 +837,7 @@ function drawSlip(spec) {
   grad.addColorStop(0, C.a2); grad.addColorStop(.5, C.a); grad.addColorStop(1, C.deep);
   g.fillStyle = grad; g.fillRect(0, 0, W, 232);
   g.fillStyle = 'rgba(255,255,255,.18)'; box(P, 54, 124, 124, 30); g.fill();
-  g.strokeStyle = '#fff'; g.lineWidth = 7; g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(P + 18, 116); g.quadraticCurveTo(P + 62, 62, P + 106, 116); g.quadraticCurveTo(P + 62, 170, P + 18, 116); g.stroke();
-  g.beginPath(); g.arc(P + 62, 116, 17, 0, Math.PI * 2); g.stroke();
+  drawLogo(g, P + 10, 54 + 8, 104);
   text(CLINIC_NAME, P + 156, 112, 56, 800, '#fff');
   text(CLINIC_ADDR, P + 158, 158, 29, 400, 'rgba(255,255,255,.92)');
   text('Eye checkups · Medicines · Optical shop', P + 158, 198, 23, 400, 'rgba(255,255,255,.78)');
@@ -958,7 +988,7 @@ function slipSale(p, s) {
 function slipOrder(p, o) {
   const paid = num(o.advance) + num(o.balance_collected), c = o.item_type === 'Contact lenses';
   return { title: c ? 'Contact lens order' : 'Glasses order receipt', date: fmtDate(o.created_at),
-    fields: pFields(p, [['Status', STATUS[o.status]], ['Delivery date', o.delivery_date ? fmtDate(o.delivery_date) : '-']]),
+    fields: pFields(p, [...orderItems(o), ['Status', STATUS[o.status]], ['Delivery date', o.delivery_date ? fmtDate(o.delivery_date) : '-']]),
     rx: o.rx, rxNote: o.prescribed_by && o.prescribed_by !== CLINIC_NAME ? 'Prescription by ' + o.prescribed_by : '',
     totals: [...(num(o.discount) ? [['Discount', money(o.discount)]] : []), ['Total', money(o.total), 'big'], ['Paid', money(paid)], ['Balance due', money(o.balance), num(o.balance) > 0 ? 'due' : 'big']],
     note: num(o.balance) > 0 ? `Balance can be paid at the shop or by Easypaisa: ${EASYPAISA} (${CLINIC_NAME}).` : '' };
@@ -970,8 +1000,9 @@ function slipPending(p, orders) {
     totals: [['Total due', money(total), 'due']],
     note: `Please pay at the shop or send by Easypaisa to ${EASYPAISA} (${CLINIC_NAME}), then share the payment screenshot with us.` };
 }
-function slipDetails(p, lastChk, visits) {
-  return { title: 'Patient record', date: fmtDate(new Date()), fields: pFields(p, [["Father's / husband's name", p.guardian], ['Address', p.address], ['First visit', fmtDate(p.created_at)], ['Visits', String(visits || 0)]]),
+function slipDetails(p, lastChk, visits, lastOrder) {
+  return { title: 'Patient record', date: fmtDate(new Date()), fields: pFields(p, [["Father's / husband's name", p.guardian], ['Address', p.address], ['First visit', fmtDate(p.created_at)], ['Visits', String(visits || 0)],
+      ...orderItems(lastOrder).map(([k, v]) => [k + (k === 'Frame' ? ' (latest)' : ''), v])]),
     rx: lastChk?.rx, rxNote: lastChk ? 'Latest prescription: ' + fmtDate(lastChk.created_at) : '',
     sections: [{ h: 'Medical notes', body: p.notes }, { h: 'Latest diagnosis', body: lastChk?.diagnosis }] };
 }
@@ -980,7 +1011,7 @@ async function shareSlip(spec, name) {
   if (spec.kind === 'card' && !spec.link && DB.name === 'sheets') {
     try { spec.link = await DB.call('cardLink', spec.p.id); } catch (e) { /* older Code.gs: QR keeps the text */ }
   }
-  const canvas = spec.kind === 'card' ? drawCard(spec) : drawSlip(spec), fname = (name || 'slip').replace(/[^\w-]+/g, '-') + '.png';
+  const canvas = spec.kind === 'canvas' ? await spec.draw() : spec.kind === 'card' ? drawCard(spec) : drawSlip(spec), fname = (name || 'slip').replace(/[^\w-]+/g, '-') + '.png';
   const dataUrl = canvas.toDataURL('image/png');
   if (window.AndroidShare?.shareImage) { try { AndroidShare.shareImage(dataUrl.split(',')[1], fname); return; } catch (e) {} }
   try {
@@ -1005,7 +1036,7 @@ async function deleteMany(recs, imgs, restock) {
   catch (e) { if (!/deleteRecords|not found|Script function/i.test(e.message)) throw e; }
   for (const r of recs) await DB.call('remove', r.t, r.id);
   for (const i of imgs || []) { try { await DB.call('removeImage', i); } catch (e) {} }
-  for (const r of restock || []) { try { await DB.call('adjustStock', r.id, r.qty); } catch (e) {} }
+  for (const r of restock || []) { try { await DB.call('adjustStock', r.id, r.qty, r.t); } catch (e) {} }
 }
 function errorBox(msg) { confirmBox('Could not delete', esc(msg) + '<br><br>If this keeps happening, make sure the newest <b>Code.gs</b> is pasted in Apps Script and deployed as a <b>New version</b>.', 'OK'); }
 function confirmBox(title, message, okLabel) {
@@ -1123,11 +1154,13 @@ async function vHome() {
       <a class="big alt" href="#/order/new">+ Glasses order</a>
       <a class="big alt" href="#/items">Other items sale</a>
     </div>
+    <div id="docWarn"></div>
     <div class="stats3">
       <a class="card stat-card tap" href="#/today/checkups"><span class="ico">${ICON.eye}</span><div class="grow"><div class="stat">${tc.length}</div><div class="stat-l">Checkups today</div></div><span class="chev">›</span></a>
       <a class="card stat-card tap" href="#/today/money"><span class="ico">${ICON.cash}</span><div class="grow"><div class="stat">${money(collected)}</div><div class="stat-l">Collected today</div></div><span class="chev">›</span></a>
       <a class="card stat-card tap" href="#/orders/ready"><span class="ico">${ICON.glasses}</span><div class="grow"><div class="stat">${ready}</div><div class="stat-l">Glasses ready for pickup</div></div><span class="chev">›</span></a>
     </div>`);
+  DB.list('documents').then(ds => { const due = ds.filter(d => d.expiry && daysTo(d.expiry) <= 30); if (due.length && $('#docWarn')) $('#docWarn').innerHTML = `<a class="card tap" href="#/docs" style="display:block;border-left:4px solid var(--danger);text-decoration:none;color:inherit"><b style="color:var(--danger)">Document renewal</b><div class="muted">${due.map(d => esc(d.title) + (daysTo(d.expiry) < 0 ? ' (expired)' : ' (' + daysTo(d.expiry) + ' days left)')).join(', ')}</div></a>`; }).catch(() => {});
   const q = $('#q'); q.focus();
   q.oninput = () => {
     const s = q.value.trim().toLowerCase(), digits = s.replace(/\D/g, '');
@@ -1286,7 +1319,7 @@ async function vPatient(id) {
   if (mySales[0]) opts.push({ key: 's:' + mySales[0].id, label: 'Latest medicines', text: msgSale(p, mySales[0]), slip: () => slipSale(p, mySales[0]) });
   if (myOrders[0]) opts.push({ key: 'o:' + myOrders[0].id, label: 'Latest glasses order', text: msgOrder(p, myOrders[0]), slip: () => slipOrder(p, myOrders[0]) });
   if (myOrders.some(o => num(o.balance) > 0)) opts.push({ key: 'due', label: 'Pending payment slip', text: msgPending(p, myOrders), slip: () => slipPending(p, myOrders) });
-  opts.push({ key: 'details', label: 'Patient record', text: msgDetails(p), slip: () => slipDetails(p, myChk[0], myChk.length) });
+  opts.push({ key: 'details', label: 'Patient record', text: msgDetails(p, myOrders[0]), slip: () => slipDetails(p, myChk[0], myChk.length, myOrders[0]) });
   const one = key => {
     const [k, xid] = key.split(':');
     if (k === 'c') { const c = myChk.find(x => x.id === xid); return c && { label: 'Prescription · ' + fmtDate(c.created_at), text: msgCheckup(p, c), slip: () => slipCheckup(p, c) }; }
@@ -1304,10 +1337,10 @@ async function vPatient(id) {
     const [k, xid] = b.dataset.del.split(':');
     const rec = (k === 'c' ? myChk : k === 's' ? mySales : myOrders).find(x => x.id === xid);
     const what = k === 'c' ? 'this checkup' : k === 's' ? 'this medicine sale' : 'this order';
-    if (!rec || !(await confirmBox('Delete ' + what + '?', `From ${fmtDate(rec.created_at)}.${k === 's' ? ' Its medicines will be put back in stock.' : ''} This can't be undone.`))) return;
+    if (!rec || !(await confirmBox('Delete ' + what + '?', `From ${fmtDate(rec.created_at)}.${k === 's' ? ' Its medicines will be put back in stock.' : k === 'o' && ((rec.lens_used || []).length || rec.frame_id) ? ' Its lenses and frame will be put back in stock.' : ''} This can't be undone.`))) return;
     try {
-      await deleteMany([{ t: TBL[k], id: xid }], rec.card_path ? [rec.card_path] : [], k === 's' ? (rec.items || []).map(i => ({ id: i.medicine_id, qty: i.qty })) : []);
-      DB.drop(TBL[k]); if (k === 's') DB.drop('medicines'); toast('Deleted'); vPatient(id);
+      await deleteMany([{ t: TBL[k], id: xid }], rec.card_path ? [rec.card_path] : [], k === 's' ? (rec.items || []).map(i => ({ id: i.medicine_id, qty: i.qty })) : k === 'o' ? [...(rec.lens_used || []).map(u => ({ t: 'lens_stock', id: u.id, qty: 1 })), ...(rec.frame_id ? [{ t: 'frames', id: rec.frame_id, qty: 1 }] : [])] : []);
+      DB.drop(TBL[k]); if (k === 's') DB.drop('medicines'); if (k === 'o') { DB.drop('lens_stock'); DB.drop('frames'); } toast('Deleted'); vPatient(id);
     } catch (e) { errorBox(e.message); }
   });
   $('#delPatient').onclick = async () => {
@@ -1443,7 +1476,7 @@ async function vMedicines() {
   const meds = (await DB.list('medicines')).sort((a, b) => a.name.localeCompare(b.name));
   const soon = d => d && (new Date(d) - new Date()) / 864e5 < 60;
   let editing = null;
-  V(`<h1>Medicines</h1>
+  V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Medicines</h1><a class="btn" href="#/lenses">Lens stock</a></div>
     ${cardBlock('Scan medicine box (optional)')}
     <div class="card"><h2 id="ftitle">Add medicine</h2>
       <div class="grid2"><div><label>Name *</label><input id="mname"></div><div><label>Company</label><input id="mcompany"></div></div>
@@ -1487,10 +1520,541 @@ async function vMedicines() {
   };
 }
 
+/* ---------- Lens stock (single lenses; a pair of glasses uses 2) ---------- */
+const LENS_GROUPS = [
+  ['Most used', ['CR39', 'Glass', 'Bluecut green', 'Bluecut blue', 'Photogray', 'Photobrown', 'Photogray bluecut green', 'Photogray bluecut blue']],
+  ['Plain and coated', ['CR39 HC', 'Polycarbonate', 'Trivex', 'ARC / MC', 'HMC', 'SHMC']],
+  ['Thin (high index)', ['HMC 1.56', '1.61', '1.67', '1.74', '1.61 Bluecut', '1.67 Bluecut', '1.61 Photogray', '1.67 Photogray', '1.61 Photobrown']],
+  ['Photochromic', ['Transitions', 'Photogray HMC', 'Photobrown HMC']],
+  ['Sun and tint', ['Tinted grey', 'Tinted brown', 'Tinted green', 'Gradient tint', 'Polarized', 'Yellow night drive', 'Mirror coat']],
+  ['Bifocal and progressive', ['Bifocal KT', 'Kryptok', 'Progressive']]
+];
+const LENS_Q = LENS_GROUPS.flatMap(g => g[1]);
+// Drop-down of all lens qualities, grouped. extra: qualities typed in by the shop (shown under "Your own").
+function qualitySelect(id, sel, extra, first, last) {
+  const own = (extra || []).filter(q => q && !LENS_Q.includes(q));
+  const opt = q => `<option value="${esc(q)}"${q === sel ? ' selected' : ''}>${esc(q)}</option>`;
+  return `<select id="${id}">${first || ''}${LENS_GROUPS.map(([g, qs]) => `<optgroup label="${esc(g)}">${qs.map(opt).join('')}</optgroup>`).join('')}
+    ${own.length ? `<optgroup label="Your own">${own.map(opt).join('')}</optgroup>` : ''}${last || ''}</select>`;
+}
+// "-1.5", "1.50", "+1.5", "Plain", "PL", "-" → "-1.50", "+1.50", "0.00". Empty stays empty.
+function lensNum(v) {
+  const s = String(v ?? '').trim().toLowerCase().replace(/\s/g, '');
+  if (!s) return '';
+  if (/^(plain|pl|pln|-|–|0|0\.0+|00)$/.test(s)) return '0.00';
+  const n = parseFloat(s.replace(/[^\d.+-]/g, ''));
+  if (isNaN(n)) return '';
+  const r = Math.round(n * 4) / 4;
+  return r === 0 ? '0.00' : (r > 0 ? '+' : '') + r.toFixed(2);
+}
+// Drop-down of every lens power: Plain, then minus (−0.25 …), then plus (+0.25 …), in 0.25 steps.
+function powerSelect(id, max, first) {
+  const steps = n => Array.from({ length: Math.round(max / 0.25) }, (_, i) => ((i + 1) * 0.25 * n));
+  const opt = v => `<option value="${lensNum(v)}">${lensNum(v)}</option>`;
+  return `<select id="${id}" class="power">${first}<option value="0.00">0.00 (Plain)</option>
+    <optgroup label="Minus (−)">${steps(-1).map(opt).join('')}</optgroup><optgroup label="Plus (+)">${steps(1).map(opt).join('')}</optgroup></select>`;
+}
+const sphSelect = (id, ph) => powerSelect(id, 20, `<option value="">${ph || 'Choose SPH'}</option>`);
+const cylSelect = id => powerSelect(id, 6, '<option value="">None</option>').replace('<option value="0.00">0.00 (Plain)</option>', '');
+// Puts a value into a power drop-down, adding it if it isn't in the list.
+function setPower(id, v) { const el = $('#' + id), n = lensNum(v); if (!el) return; if (n && ![...el.options].some(o => o.value === n)) el.add(new Option(n, n)); el.value = n; }
+const lensLabel = l => `SPH ${l.sph || '0.00'}${l.cyl && l.cyl !== '0.00' ? ' · CYL ' + l.cyl : ''}`;
+// What one eye of a prescription needs: {sph, cyl} or null when that eye is empty.
+function eyeLens(rx, e) {
+  rx = rx || {};
+  let sph = lensNum(rx[e + '_sph']), cyl = lensNum(rx[e + '_cyl']);
+  if (!sph && !cyl) return null;
+  return { sph: sph || '0.00', cyl: cyl || '0.00' };
+}
+// Same lens written the other way (plus CYL ↔ minus CYL).
+function transpose(l) { const s = num(l.sph), c = num(l.cyl); return { sph: lensNum(s + c) || '0.00', cyl: lensNum(-c) || '0.00' }; }
+function findLens(stock, quality, need) {
+  if (!need || !quality) return null;
+  const forms = [need, num(need.cyl) ? transpose(need) : null].filter(Boolean);
+  const same = (l, f) => l.quality === quality && lensNum(l.sph) === f.sph && (lensNum(l.cyl) || '0.00') === f.cyl;
+  for (const f of forms) { const hit = stock.find(l => same(l, f)); if (hit) return hit; }
+  return null;
+}
+// For an order: which eyes can come from stock. Returns [{eye, need, lens|null, ok}]
+function lensPlan(stock, quality, rx) {
+  const left = {}; stock.forEach(l => left[l.id] = num(l.stock));
+  return [['R', 're'], ['L', 'le']].map(([eye, k]) => {
+    const need = eyeLens(rx, k);
+    if (!need) return { eye, need: null, lens: null, ok: false };
+    const lens = findLens(stock, quality, need);
+    const ok = !!lens && left[lens.id] > 0;
+    if (ok) left[lens.id]--;
+    return { eye, need, lens, ok };
+  });
+}
+function lensPlanHtml(plan, quality) {
+  if (!quality) return '<span class="muted">Choose the lens quality to check stock.</span>';
+  const rows = plan.filter(p => p.need);
+  if (!rows.length) return '<span class="muted">Type the glasses number above to check stock.</span>';
+  return rows.map(p => `<div><b>${p.eye === 'R' ? 'Right' : 'Left'}</b> ${esc(lensLabel(p.need))}: ${p.ok ? `<b style="color:var(--accent)">in stock ✓</b> <span class="muted">(${esc(p.lens.stock)} available)</span>` : '<b style="color:var(--danger)">not in stock</b> <span class="muted">· order from lab</span>'}</div>`).join('');
+}
+
+/* ---------- Frame catalog ---------- */
+const FRAME_SHAPES = ['Round', 'Oval', 'Square', 'Rectangle', 'Wayfarer', 'Cat-eye', 'Aviator', 'Browline', 'Geometric', 'Butterfly'];
+const FRAME_MATERIALS = ['Metal', 'Acetate', 'Plastic', 'TR90', 'Titanium', 'Mixed'];
+const FRAME_RIMS = ['Full rim', 'Half rim', 'Rimless'];
+const FRAME_FOR = ['Men', 'Women', 'Unisex', 'Kids'];
+const FRAME_PROMPT = 'This is a photo of an eyeglasses or sunglasses frame in an optical shop in Pakistan. Look at the frame and any writing on it (brand on the temple or lens sticker, model and size numbers printed inside the temple, price tag). '
+  + 'Return JSON with these keys as strings, empty string if you cannot tell: brand, model (model code, e.g. RB5154), shape (one of: ' + FRAME_SHAPES.join(', ') + '), '
+  + 'color (e.g. Matte black, Gold, Tortoise brown, Transparent pink), material (one of: ' + FRAME_MATERIALS.join(', ') + '), rim (one of: ' + FRAME_RIMS.join(', ') + '), '
+  + 'size (lens-bridge-temple as printed, e.g. 52-18-140), gender (one of: ' + FRAME_FOR.join(', ') + '), price (number only, only if a price tag is visible), '
+  + 'notes (one short friendly line for customers about the style, max 12 words, no prices).';
+// Bright colours for the catalog: a background per shape, and a colour per kind of tag.
+const SHAPE_BG = { Round: ['#fef3c7', '#fcd34d'], Oval: ['#e0f2fe', '#7dd3fc'], Square: ['#ede9fe', '#c4b5fd'], Rectangle: ['#dbeafe', '#93c5fd'], Wayfarer: ['#ffedd5', '#fdba74'],
+  'Cat-eye': ['#fce7f3', '#f9a8d4'], Aviator: ['#e2e8f0', '#a5b4c8'], Browline: ['#f1f5f9', '#cbd5e1'], Geometric: ['#dcfce7', '#86efac'], Butterfly: ['#fae8ff', '#e879f9'] };
+const frameBg = f => SHAPE_BG[f.shape] || ['#ccfbf1', '#5eead4'];
+const TAG_COL = { shape: ['#ede9fe', '#6d28d9'], rim: ['#dbeafe', '#1d4ed8'], material: ['#ffedd5', '#c2410c'], color: ['#fce7f3', '#be185d'], gender: ['#dcfce7', '#15803d'], size: ['#f1f5f9', '#475569'] };
+const frameTags = (f, keys) => (keys || ['shape', 'rim', 'material', 'color']).filter(k => f[k]).map(k => `<span class="ftag" style="background:${TAG_COL[k][0]};color:${TAG_COL[k][1]}">${esc(k === 'size' ? 'Size ' + f[k] : f[k])}</span>`).join('');
+const frameName = f => [f.brand, f.model].filter(Boolean).join(' ') || 'Frame';
+const loadImg = src => new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+// Picture for WhatsApp: one frame, or a catalog page of up to 8 frames, in the app's colours.
+async function drawFrames(frames, title) {
+  const W = 1080, P = 56, C = schemeColors(), F = '"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+  const one = frames.length === 1, cols = one ? 1 : 2, cellW = (W - 2 * P - (cols - 1) * 28) / cols, imgH = one ? 620 : 300, cellH = imgH + (one ? 360 : 190);
+  const rows = Math.ceil(frames.length / cols), H = 250 + 90 + rows * (cellH + 28) + 120;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const font = (s, w) => g.font = `${w} ${s}px ${F}`;
+  const text = (t, x, y, s, w, c, al) => { font(s, w); g.fillStyle = c; g.textAlign = al || 'left'; g.fillText(t, x, y); g.textAlign = 'left'; };
+  const fit = (t, max, s, w) => { font(s, w); t = String(t || ''); while (t.length > 1 && g.measureText(t).width > max) t = t.slice(0, -2) + '…'; return t; };
+  const box = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  g.fillStyle = '#f4f8f7'; g.fillRect(0, 0, W, H);
+  const grad = g.createLinearGradient(0, 0, W, 240); grad.addColorStop(0, C.a2); grad.addColorStop(.5, C.a); grad.addColorStop(1, C.deep);
+  g.fillStyle = grad; g.fillRect(0, 0, W, 232);
+  g.fillStyle = 'rgba(255,255,255,.18)'; box(P, 54, 124, 124, 30); g.fill(); drawLogo(g, P + 10, 62, 104);
+  text(CLINIC_NAME, P + 156, 112, 56, 800, '#fff'); text(CLINIC_ADDR, P + 158, 158, 29, 400, 'rgba(255,255,255,.92)');
+  text('Optical shop · Frames and lenses', P + 158, 198, 23, 400, 'rgba(255,255,255,.78)');
+  g.fillStyle = C.a2; g.fillRect(0, 232, W, 8);
+  text(String(title || (one ? 'New frame' : 'Frame catalog')).toUpperCase(), P, 310, 38, 800, C.deep);
+  await DB.imageUrls(frames.map(f => f.photo_path).filter(Boolean)).catch(() => {});
+  for (let i = 0; i < frames.length; i++) {
+    const f = frames[i], x = P + (i % cols) * (cellW + 28), y = 345 + Math.floor(i / cols) * (cellH + 28);
+    g.save(); g.shadowColor = 'rgba(16,24,40,.12)'; g.shadowBlur = 24; g.shadowOffsetY = 6; g.fillStyle = '#fff'; box(x, y, cellW, cellH, 26); g.fill(); g.restore();
+    g.save(); box(x + 14, y + 14, cellW - 28, imgH, 18); g.clip();
+    const bgc = frameBg(f), bgg = g.createLinearGradient(x, y, x + cellW, y + imgH); bgg.addColorStop(0, bgc[0]); bgg.addColorStop(1, bgc[1]); g.fillStyle = bgg; g.fillRect(x, y, cellW, imgH + 28);
+    const im = await loadImg(f.photo_path ? DB.imgs?.[f.photo_path] || await DB.imageUrl(f.photo_path).catch(() => '') : '');
+    if (im) { const s = Math.min((cellW - 28) / im.width, imgH / im.height), w = im.width * s, h = im.height * s; g.drawImage(im, x + 14 + (cellW - 28 - w) / 2, y + 14 + (imgH - h) / 2, w, h); }
+    else drawLogo(g, x + cellW / 2 - 70, y + 14 + imgH / 2 - 70, 140, C.a);
+    g.restore();
+    let ty = y + imgH + (one ? 78 : 62);
+    text(fit(frameName(f), cellW - 40, one ? 50 : 34, 800), x + 22, ty, one ? 50 : 34, 800, C.deep);
+    // Coloured tag pills (as many as fit on one line)
+    ty += one ? 30 : 20; { let tx = x + 22; const fs = one ? 26 : 20, ph = fs + 16;
+      for (const k of one ? ['shape', 'rim', 'material', 'color'] : ['shape', 'rim', 'color']) { if (!f[k]) continue; font(fs, 700); const w = g.measureText(f[k]).width + 28; if (tx + w > x + cellW - 16) break;
+        g.fillStyle = TAG_COL[k][0]; box(tx, ty, w, ph, ph / 2); g.fill(); text(f[k], tx + 14, ty + ph - 11, fs, 700, TAG_COL[k][1]); tx += w + 8; }
+      ty += ph; }
+    if (one) {
+      const more = [f.size && 'Size ' + f.size, f.gender].filter(Boolean).join(' · ');
+      if (more) { ty += 44; text(fit(more, cellW - 40, 28, 600), x + 22, ty, 28, 600, TAG_COL.gender[1]); }
+      if (f.notes) { ty += 50; text(fit(f.notes, cellW - 40, 30, 400), x + 22, ty, 30, 400, '#33403e'); }
+    }
+    const py = y + cellH - (one ? 46 : 34);
+    if (num(f.price)) { const fs = one ? 44 : 30, pt = money(f.price); font(fs, 800); const w = g.measureText(pt).width + 40, ph = fs + 22;
+      const pg = g.createLinearGradient(x + 22, 0, x + 22 + w, 0); pg.addColorStop(0, C.a2); pg.addColorStop(1, C.a); g.fillStyle = pg; box(x + 18, py - ph + 12, w, ph, ph / 2); g.fill();
+      text(pt, x + 38, py - 2, fs, 800, '#fff'); }
+    if (num(f.stock) <= 0) text('Out of stock', x + cellW - 22, py, one ? 28 : 22, 700, '#b42318', 'right');
+  }
+  g.fillStyle = C.soft; g.fillRect(0, H - 100, W, 100);
+  text('Visit us to try these frames · ' + CLINIC_NAME, W / 2, H - 42, 28, 700, C.deep, 'center');
+  return cv;
+}
+async function vFrames(filter) {
+  const frames = (await DB.list('frames')).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  let editing = null, photoBlob = null, picks = new Set();
+  V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Frame catalog</h1><a class="btn" href="#/lenses">Lens stock</a></div>
+    <p class="muted" style="margin-top:-6px">${frames.length} frame${frames.length === 1 ? '' : 's'} · ${frames.reduce((s, f) => s + Math.max(0, num(f.stock)), 0)} in stock. Take a photo and AI fills in the brand, model, shape and other details.</p>
+    <div class="card" id="fform"><h2 id="ftitle">Add a frame</h2>
+      <div class="row"><label class="btn">Take or choose photo<input type="file" id="ffile" accept="image/*" hidden></label><button type="button" class="btn primary" id="fai" disabled>Read with AI</button></div>
+      <img id="fprev" class="photo" style="margin-top:10px;display:none;max-height:240px;width:auto" alt="Frame">
+      <p class="muted" id="fnote"></p>
+      <div class="grid2"><div><label>Brand</label><input id="fbrand" placeholder="e.g. Ray-Ban"></div><div><label>Model</label><input id="fmodel" placeholder="e.g. RB5154"></div></div>
+      <label>Shape</label>${chips('fshape', FRAME_SHAPES, '')}
+      <label>Rim</label>${chips('frim', FRAME_RIMS, '')}
+      <label>Material</label>${chips('fmat', FRAME_MATERIALS, '')}
+      <label>For</label>${chips('ffor', FRAME_FOR, '')}
+      <div class="grid2"><div><label>Colour</label><input id="fcolor" placeholder="e.g. Matte black"></div><div><label>Size</label><input id="fsize" placeholder="e.g. 52-18-140"></div></div>
+      <div class="grid2"><div><label>Sale price (Rs)</label><input id="fprice" inputmode="numeric"></div><div><label>In stock</label><input id="fstock" inputmode="numeric" value="1"></div></div>
+      <label>Note for customers</label><input id="fnotes" placeholder="e.g. Light and comfortable for daily wear">
+      <div class="err" id="ferr"></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="fsave">Save frame</button><button class="btn" id="fcancel" style="display:none">Cancel edit</button><button class="btn" id="fdel" style="display:none;color:var(--danger)">Delete frame</button></div></div>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><input class="search" id="ffind" placeholder="Search brand, model, colour" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="fsel" type="button">Select to share</button></div>
+    <div class="chips" style="margin-bottom:10px">${['All', ...FRAME_SHAPES.filter(s => frames.some(f => f.shape === s)), ...FRAME_FOR.filter(s => frames.some(f => f.gender === s))].map(s => `<button type="button" class="chip${(filter || 'All') === s ? ' on' : ''}" data-ff="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <div id="fshare" style="display:none" class="card"><b id="fcount">0 selected</b> <span class="muted">(up to 8 per picture)</span><div class="row" style="margin-top:8px"><button class="btn primary" id="fsend" type="button">Share catalog picture</button><button class="btn" id="fall" type="button">Select all shown</button></div></div>
+    <div class="fgrid" id="flist"></div>`);
+  let shown = [], sel = false, ff = filter || 'All';
+  const fill = f => {
+    $('#fbrand').value = f.brand || ''; $('#fmodel').value = f.model || ''; $('#fcolor').value = f.color || ''; $('#fsize').value = f.size || '';
+    $('#fprice').value = num(f.price) || ''; $('#fstock').value = f.stock ?? 1; $('#fnotes').value = f.notes || '';
+    [['fshape', f.shape], ['frim', f.rim], ['fmat', f.material], ['ffor', f.gender]].forEach(([gid, v]) => document.querySelectorAll(`[data-group="${gid}"] .chip`).forEach(c => c.classList.toggle('on', c.dataset.v === v)));
+  };
+  const list = () => {
+    const s = val('ffind').toLowerCase();
+    shown = frames.filter(f => (ff === 'All' || f.shape === ff || f.gender === ff) && (!s || [f.brand, f.model, f.color, f.shape, f.material, f.notes].join(' ').toLowerCase().includes(s)));
+    $('#flist').innerHTML = shown.map(f => `<div class="fcard${picks.has(f.id) ? ' picked' : ''}" data-fid="${f.id}">
+      <div class="fimg" style="background:linear-gradient(145deg,${frameBg(f)[0]},${frameBg(f)[1]})">${f.photo_path ? `<img data-img="${esc(f.photo_path)}" alt="">` : `<span>${glasses3D('square', 90)}</span>`}${f.gender ? `<span class="fribbon" style="background:${TAG_COL.gender[1]}">${esc(f.gender)}</span>` : ''}${sel ? `<span class="fpick">${picks.has(f.id) ? '✓' : ''}</span>` : ''}</div>
+      <div style="padding:8px 10px 10px"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(frameName(f))}</b><div style="margin:2px 0 6px">${frameTags(f, ['shape', 'rim', 'color'])}</div>
+      <div class="row" style="justify-content:space-between;align-items:center">${num(f.price) ? `<span class="fprice">${money(f.price)}</span>` : '<span></span>'}${num(f.stock) <= 0 ? '<span class="badge due">Out</span>' : `<span class="fstock">${esc(f.stock)} in stock</span>`}</div></div></div>`).join('')
+      || `<div class="card" style="grid-column:1/-1"><p class="muted">${frames.length ? 'No frames match.' : 'No frames yet. Take a photo above to add your first frame.'}</p></div>`;
+    fillImages();
+    document.querySelectorAll('[data-fid]').forEach(el => el.onclick = () => {
+      const f = frames.find(x => x.id === el.dataset.fid);
+      if (sel) { picks.has(f.id) ? picks.delete(f.id) : picks.size < 8 && picks.add(f.id); $('#fcount').textContent = picks.size + ' selected'; return list(); }
+      frameSheet(f);
+    });
+  };
+  const frameSheet = f => {
+    const d = document.createElement('div'); d.className = 'sheet-bg';
+    d.innerHTML = `<div class="card sheet">${f.photo_path ? `<img data-img="${esc(f.photo_path)}" alt="" style="width:100%;max-height:340px;object-fit:contain;border-radius:18px;background:linear-gradient(145deg,${frameBg(f)[0]},${frameBg(f)[1]})">` : ''}
+      <h2 style="margin:12px 0 6px">${esc(frameName(f))}</h2>
+      <div>${frameTags(f, ['shape', 'rim', 'material', 'color', 'gender', 'size'])}</div>
+      ${f.notes ? `<p style="margin:10px 0">${esc(f.notes)}</p>` : ''}
+      <p style="margin:10px 0">${num(f.price) ? `<span class="fprice" style="font-size:18px">${money(f.price)}</span>` : '<b>No price</b>'} ${num(f.stock) <= 0 ? '<span class="badge due">Out of stock</span>' : `<span class="fstock">${esc(f.stock)} in stock</span>`}${num(f.sold) ? ` <span class="muted">· ${esc(f.sold)} sold</span>` : ''}</p>
+      <div class="row"><button class="btn primary" id="fsShare" type="button">Share on WhatsApp</button><button class="btn" id="fsEdit" type="button">Edit</button><button class="btn" id="fsClose" type="button">Close</button></div></div>`;
+    document.body.append(d); fillImages();
+    d.onclick = e => { if (e.target === d) d.remove(); };
+    d.querySelector('#fsClose').onclick = () => d.remove();
+    d.querySelector('#fsShare').onclick = () => shareSlip({ kind: 'canvas', draw: () => drawFrames([f]) }, frameName(f));
+    d.querySelector('#fsEdit').onclick = () => {
+      d.remove(); editing = f; fill(f);
+      $('#ftitle').textContent = 'Edit ' + frameName(f); $('#fsave').textContent = 'Save changes'; $('#fcancel').style.display = ''; $('#fdel').style.display = '';
+      if (f.photo_path) DB.imageUrl(f.photo_path).then(u => { if (u) { $('#fprev').src = u; $('#fprev').style.display = 'block'; } });
+      window.scrollTo(0, 0);
+    };
+  };
+  $('#ffind').oninput = list;
+  document.querySelectorAll('[data-ff]').forEach(c => c.onclick = () => { ff = c.dataset.ff; document.querySelectorAll('[data-ff]').forEach(x => x.classList.toggle('on', x === c)); list(); });
+  $('#fsel').onclick = () => { sel = !sel; picks.clear(); $('#fsel').textContent = sel ? 'Done' : 'Select to share'; $('#fshare').style.display = sel ? '' : 'none'; $('#fcount').textContent = '0 selected'; list(); };
+  $('#fall').onclick = () => { shown.slice(0, 8).forEach(f => picks.add(f.id)); $('#fcount').textContent = picks.size + ' selected'; list(); };
+  $('#fsend').onclick = () => { const fs = frames.filter(f => picks.has(f.id)); if (!fs.length) return toast('Tap frames to select them'); shareSlip({ kind: 'canvas', draw: () => drawFrames(fs, ff !== 'All' ? ff + ' frames' : 'Frame catalog') }, 'Frame catalog'); };
+  $('#ffile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    photoBlob = await compress(f, 1200, 0.8); $('#fprev').src = URL.createObjectURL(photoBlob); $('#fprev').style.display = 'block'; $('#fai').disabled = false;
+  };
+  $('#fai').onclick = async () => {
+    const b = $('#fai'); b.disabled = true; b.textContent = 'Reading…'; $('#fnote').textContent = '';
+    try {
+      const r = await DB.call('aiRead', await blobToB64(photoBlob), FRAME_PROMPT);
+      const pick = (list, v) => list.find(x => x.toLowerCase() === String(v || '').toLowerCase()) || '';
+      const got = { brand: r.brand, model: r.model, color: r.color, size: r.size, notes: r.notes, price: num(String(r.price || '').replace(/,/g, '')) || '',
+        shape: pick(FRAME_SHAPES, r.shape), rim: pick(FRAME_RIMS, r.rim), material: pick(FRAME_MATERIALS, r.material), gender: pick(FRAME_FOR, r.gender) };
+      let n = 0;
+      [['fbrand', 'brand'], ['fmodel', 'model'], ['fcolor', 'color'], ['fsize', 'size'], ['fnotes', 'notes'], ['fprice', 'price']].forEach(([id, k]) => { if (got[k]) { $('#' + id).value = got[k]; $('#' + id).classList.add('ai-filled'); n++; } });
+      [['fshape', 'shape'], ['frim', 'rim'], ['fmat', 'material'], ['ffor', 'gender']].forEach(([gid, k]) => { if (got[k]) { document.querySelectorAll(`[data-group="${gid}"] .chip`).forEach(c => c.classList.toggle('on', c.dataset.v === got[k])); document.querySelector(`[data-group="${gid}"]`).classList.add('ai-filled'); n++; } });
+      $('#fnote').textContent = n ? `AI filled ${n} details (yellow). Check them, add the price and stock, then save.` : 'AI could not tell the details. Please type them in.';
+    } catch (e) { $('#fnote').innerHTML = `<span class="err">${esc(/limit/i.test(e.message) ? 'Google\'s free AI limit is reached for now. Try again later.' : e.message === 'Failed to fetch' ? 'AI needs internet. Connect and try again.' : e.message)}</span>`; }
+    b.disabled = false; b.textContent = 'Read with AI';
+  };
+  $('#fcancel').onclick = () => vFrames(ff);
+  $('#fdel').onclick = async () => {
+    if (!editing || !(await confirmBox('Delete ' + frameName(editing) + '?', 'The frame and its photo are removed from the catalog. Orders already saved are not changed.'))) return;
+    try { await deleteMany([{ t: 'frames', id: editing.id }], editing.photo_path ? [editing.photo_path] : [], []); DB.drop('frames'); toast('Deleted'); vFrames(ff); } catch (e) { errorBox(e.message); }
+  };
+  $('#fsave').onclick = async () => {
+    const data = { brand: val('fbrand'), model: val('fmodel'), shape: chipVal('fshape'), rim: chipVal('frim'), material: chipVal('fmat'), gender: chipVal('ffor'),
+      color: val('fcolor'), size: val('fsize'), price: num(val('fprice')), stock: Math.max(0, Math.round(num(val('fstock')))), notes: val('fnotes') };
+    if (!data.brand && !data.model && !photoBlob && !editing?.photo_path) { $('#ferr').textContent = 'Add a photo, or type the brand or model.'; return; }
+    $('#fsave').disabled = true; $('#ferr').textContent = '';
+    try {
+      if (photoBlob) { const id = await DB.putImage(photoBlob); if (editing?.photo_path) await DB.removeImage(editing.photo_path).catch(() => {}); data.photo_path = id; }
+      if (editing) await DB.update('frames', editing.id, data); else await DB.insert('frames', { id: uid(), created_at: nowIso(), sold: 0, photo_path: null, ...data });
+      DB.drop('frames'); toast('Frame saved'); vFrames(ff);
+    } catch (e) { $('#ferr').textContent = e.message; $('#fsave').disabled = false; }
+  };
+  list();
+}
+
+/* ---------- Clinic documents (registration, licences and other papers) ---------- */
+const DOC_CATS = ['Registration', 'Licence', 'Tax / NTN', 'Rent / property', 'Certificate', 'Staff', 'Bills', 'Other'];
+const DOC_PROMPT = 'This is a photo of an official document of an eye clinic and optical shop in Pakistan (registration, licence, tax/NTN certificate, rent agreement, certificate, bill, etc.). '
+  + 'Return JSON with these keys as strings, empty string if not visible: title (short name, e.g. "Health Care Commission registration"), category (one of: ' + DOC_CATS.join(', ') + '), '
+  + 'number (registration, licence or certificate number), issued (issue date as YYYY-MM-DD), expiry (expiry or valid-till date as YYYY-MM-DD), notes (issuing office, in a few words).';
+const daysTo = d => d ? Math.ceil((new Date(d + 'T23:59:59') - new Date()) / 864e5) : null;
+const expiryBadge = d => { const n = daysTo(d); if (n === null) return ''; return n < 0 ? '<span class="badge due">Expired</span>' : n <= 60 ? `<span class="badge due">Expires in ${n} day${n === 1 ? '' : 's'}</span>` : `<span class="muted">Valid till ${fmtDate(d)}</span>`; };
+async function openDoc(doc) {
+  toast('Opening…');
+  try {
+    const f = await DB.call('fileData', doc.file_id);
+    if (/^image\//.test(f.mime)) return showImage('data:' + f.mime + ';base64,' + f.b64);
+    const bytes = Uint8Array.from(atob(f.b64), c => c.charCodeAt(0)), url = URL.createObjectURL(new Blob([bytes], { type: f.mime }));
+    const d = document.createElement('div'); d.className = 'sheet-bg'; d.style.alignItems = 'center';
+    d.innerHTML = `<div class="card sheet" style="border-radius:22px!important;margin:12px;height:88vh;display:flex;flex-direction:column">
+      <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:17px">${esc(doc.title)}</h2><div class="row" style="gap:6px"><a class="btn" href="${url}" download="${esc(f.name || 'document.pdf')}" target="_blank">Download</a><button class="btn" id="dClose" type="button">Close</button></div></div>
+      <iframe src="${url}" style="flex:1;border:0;margin-top:10px;border-radius:12px;background:#fff;width:100%"></iframe></div>`;
+    document.body.append(d); d.querySelector('#dClose').onclick = () => { d.remove(); URL.revokeObjectURL(url); };
+  } catch (e) { errorBox(e.message === 'Failed to fetch' ? 'Documents open only with internet.' : e.message); }
+}
+async function vDocs() {
+  const docs = (await DB.list('documents')).sort((a, b) => (daysTo(a.expiry) ?? 1e9) - (daysTo(b.expiry) ?? 1e9) || String(a.title).localeCompare(String(b.title)));
+  let editing = null, file = null;
+  V(`<h1>Clinic documents</h1><p class="muted" style="margin-top:-6px">Registration, licences, tax papers and other documents, kept in your private Google Drive. Only signed-in staff can open them.</p>
+    <div class="card"><h2 id="dtitle">Add a document</h2>
+      <div class="row"><label class="btn">Take photo or choose file<input type="file" id="dfile" accept="image/*,application/pdf" hidden></label><button type="button" class="btn primary" id="dai" disabled>Read with AI</button></div>
+      <img id="dprev" class="photo" style="margin-top:10px;display:none;max-height:220px;width:auto" alt=""><p class="muted" id="dnote"></p>
+      <label>Title *</label><input id="dname" placeholder="e.g. Health Care Commission registration">
+      <label>Type</label>${chips('dcat', DOC_CATS, 'Registration')}
+      <div class="grid3"><div><label>Number</label><input id="dnum"></div><div><label>Issue date</label><input id="dissued" type="date"></div><div><label>Expiry date</label><input id="dexpiry" type="date"></div></div>
+      <label>Notes</label><input id="dnotes" placeholder="e.g. Issued by DHO Haripur">
+      <div class="err" id="derr"></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="dsave">Save document</button><button class="btn" id="dcancel" style="display:none">Cancel edit</button><button class="btn" id="ddel" style="display:none;color:var(--danger)">Delete</button></div></div>
+    <div id="dlist">${DOC_CATS.filter(c => docs.some(d => (d.category || 'Other') === c)).map(c => `<div class="card" style="padding:4px 12px"><h2 style="margin:10px 0 4px">${esc(c)}</h2>${docs.filter(d => (d.category || 'Other') === c).map(d => `
+      <div class="list-item"><div class="grow" data-dopen="${d.id}" style="cursor:pointer"><b>${esc(d.title)}</b><div class="muted">${esc([d.number && 'No. ' + d.number, d.issued && 'Issued ' + fmtDate(d.issued), d.notes].filter(Boolean).join(' · '))}</div><div>${expiryBadge(d.expiry)}</div></div>
+      <div class="row" style="gap:6px;flex-wrap:nowrap">${d.file_id ? `<button class="btn" type="button" data-dview="${d.id}">Open</button>` : ''}<button class="btn" type="button" data-dedit="${d.id}">Edit</button></div></div>`).join('')}</div>`).join('') || '<div class="card"><p class="muted">No documents yet. Add your clinic registration first.</p></div>'}</div>`);
+  const isImg = () => file && /^image\//.test(file.type);
+  $('#dfile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (f.type === 'application/pdf') { if (f.size > 15e6) { $('#derr').textContent = 'This PDF is too big (over 15 MB).'; return; } file = f; $('#dprev').style.display = 'none'; $('#dnote').textContent = 'PDF chosen: ' + f.name; $('#dai').disabled = true; }
+    else { file = await compress(f, 2000, 0.85); $('#dprev').src = URL.createObjectURL(file); $('#dprev').style.display = 'block'; $('#dnote').textContent = ''; $('#dai').disabled = false; }
+    if (!val('dname')) $('#dname').value = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 60);
+  };
+  $('#dai').onclick = async () => {
+    const b = $('#dai'); b.disabled = true; b.textContent = 'Reading…';
+    try {
+      const r = await DB.call('aiRead', await blobToB64(file), DOC_PROMPT); let n = 0;
+      [['dname', r.title], ['dnum', r.number], ['dnotes', r.notes], ['dissued', toIsoDate(r.issued)], ['dexpiry', toIsoDate(r.expiry)]].forEach(([id, v]) => { if (v) { $('#' + id).value = v; $('#' + id).classList.add('ai-filled'); n++; } });
+      const cat = DOC_CATS.find(c => c.toLowerCase() === String(r.category || '').toLowerCase());
+      if (cat) { document.querySelectorAll('[data-group="dcat"] .chip').forEach(c => c.classList.toggle('on', c.dataset.v === cat)); n++; }
+      $('#dnote').textContent = n ? `AI filled ${n} details (yellow). Check them before saving.` : 'AI could not read the details. Please type them in.';
+    } catch (e) { $('#dnote').innerHTML = `<span class="err">${esc(e.message === 'Failed to fetch' ? 'AI needs internet.' : e.message)}</span>`; }
+    b.disabled = false; b.textContent = 'Read with AI';
+  };
+  document.querySelectorAll('[data-dview],[data-dopen]').forEach(b => b.onclick = () => { const d = docs.find(x => x.id === (b.dataset.dview || b.dataset.dopen)); if (d.file_id) openDoc(d); });
+  document.querySelectorAll('[data-dedit]').forEach(b => b.onclick = () => {
+    editing = docs.find(x => x.id === b.dataset.dedit);
+    $('#dname').value = editing.title || ''; $('#dnum').value = editing.number || ''; $('#dissued').value = editing.issued || ''; $('#dexpiry').value = editing.expiry || ''; $('#dnotes').value = editing.notes || '';
+    document.querySelectorAll('[data-group="dcat"] .chip').forEach(c => c.classList.toggle('on', c.dataset.v === editing.category));
+    $('#dtitle').textContent = 'Edit ' + editing.title; $('#dsave').textContent = 'Save changes'; $('#dcancel').style.display = ''; $('#ddel').style.display = '';
+    $('#dnote').textContent = editing.file_id ? 'Choose a new photo or file only if you want to replace the saved one.' : ''; window.scrollTo(0, 0);
+  });
+  $('#dcancel').onclick = () => vDocs();
+  $('#ddel').onclick = async () => {
+    if (!editing || !(await confirmBox('Delete ' + editing.title + '?', 'The document and its saved file are removed. This can\'t be undone.'))) return;
+    try { await deleteMany([{ t: 'documents', id: editing.id }], editing.file_id ? [editing.file_id] : [], []); DB.drop('documents'); toast('Deleted'); vDocs(); } catch (e) { errorBox(e.message); }
+  };
+  $('#dsave').onclick = async () => {
+    if (!val('dname')) { $('#derr').textContent = 'Type a title.'; return; }
+    if (!editing && !file) { $('#derr').textContent = 'Take a photo or choose the file.'; return; }
+    $('#dsave').disabled = true; $('#derr').textContent = file ? 'Uploading…' : '';
+    const data = { title: val('dname'), category: chipVal('dcat') || 'Other', number: val('dnum'), issued: val('dissued') || '', expiry: val('dexpiry') || '', notes: val('dnotes') };
+    try {
+      if (file) {
+        const mime = isImg() ? 'image/jpeg' : 'application/pdf', ext = mime === 'application/pdf' ? '.pdf' : '.jpg';
+        data.file_id = await DB.call('putFile', await blobToB64(file), mime, data.title + ext); data.file_mime = mime; data.file_name = data.title + ext;
+        if (editing?.file_id) await DB.call('removeImage', editing.file_id).catch(() => {});
+      }
+      if (editing) await DB.update('documents', editing.id, data); else await DB.insert('documents', { id: uid(), created_at: nowIso(), created_by: staff, ...data });
+      DB.drop('documents'); toast('Document saved'); vDocs();
+    } catch (e) { $('#derr').textContent = e.message === 'Failed to fetch' ? 'Uploading needs internet. Connect and try again.' : e.message; $('#dsave').disabled = false; }
+  };
+}
+
+/* ---------- AI: read a lens stock list, bill or delivery paper ---------- */
+const LENS_PROMPT = () => 'This is a photo of a lens stock list, supplier bill or delivery paper from an optical shop in Pakistan (it may be handwritten). '
+  + 'Read every lens line. Return JSON {"lines": "...", "count_unit": "single" or "pair", "note": "..."} where "lines" is ONE string with one lens per line, '
+  + 'fields separated by | in this order: quality|sph|cyl|qty|price. Rules: '
+  + 'quality: pick the closest name from this list exactly as written here: ' + LENS_Q.join(', ') + '. Common short forms: BC = Bluecut, PG = Photogray, PB = Photobrown, CR = CR39, MC = ARC / MC, HC = hard coat. '
+  + 'If none fits, write the name as it is on the paper. If the quality is written once as a heading, use it for every line under it. '
+  + 'sph and cyl: write with a sign and two decimals, e.g. -1.50, +2.00. Use a "Minus"/"Plus" heading or column to decide the sign. If there is truly no sign anywhere, write the number without a sign. '
+  + 'Plain, PL or 0 means 0.00. Empty cyl means 0.00. In this shop\'s handwriting 5 often looks like 3, so .30 means .50. '
+  + 'If the paper gives a range (e.g. -0.25 to -2.00, 2 each), write every 0.25 step as its own line. If it is a grid of SPH by CYL with quantities, write one line per filled box. '
+  + 'qty: the number of lenses or pairs for that line as written (number only). count_unit: "pair" if the paper counts in pairs (pr, pair, jora), otherwise "single". '
+  + 'price: price per lens or per pair as written, number only, empty if not shown. Skip totals, shop names, dates and signatures. note: anything unclear, in one short sentence.';
+// "bc" / "Blue cut blue" / "PG BC green" → a name from the list, or the text as written.
+function matchQuality(t) {
+  const raw = String(t || '').trim(); if (!raw) return '';
+  const k = x => x.toLowerCase().replace(/blue\s*cut/g, 'bluecut').replace(/\bbc\b/g, 'bluecut').replace(/\bpg\b/g, 'photogray').replace(/\bpb\b/g, 'photobrown').replace(/photo\s*grey/g, 'photogray')
+    .replace(/\bcr\s*-?\s*39\b|\bcr\b/g, 'cr39').replace(/[^a-z0-9.]/g, '');
+  const want = k(raw);
+  return LENS_Q.find(q => k(q) === want) || LENS_Q.find(q => k(q).replace(/hmc/g, '') === want.replace(/hmc/g, '')) || raw;
+}
+// A power read by AI: keeps "no sign" visible, fixes .30 → .50, rounds to 0.25.
+function aiPower(v) {
+  let s = String(v ?? '').trim().replace(/[–—−]/g, '-');
+  if (!s) return { v: '', nosign: false };
+  if (/^(plain|pl|pln|0+(\.0+)?)$/i.test(s)) return { v: '0.00', nosign: false };
+  s = s.replace(/\.30?$/, '.50');
+  const nosign = !/^[+-]/.test(s) && parseFloat(s) !== 0;
+  return { v: lensNum(s), nosign };
+}
+function bindLensAi(stock, done) {
+  let blob = null;
+  $('#lfile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    blob = await compress(f, 1600, 0.8);
+    $('#lprev').src = URL.createObjectURL(blob); $('#lprev').style.display = 'block'; $('#lai').disabled = false;
+  };
+  $('#lai').onclick = async () => {
+    const b = $('#lai'); b.disabled = true; b.textContent = 'Reading…'; $('#lainote').textContent = ''; $('#lareview').innerHTML = '';
+    try {
+      const r = await DB.call('aiRead', await blobToB64(blob), LENS_PROMPT());
+      const pair = String(r.count_unit || '').toLowerCase().startsWith('pair');
+      const rows = String(r.lines || '').split(/\n+/).map(l => l.split('|').map(x => x.trim())).filter(x => x.length >= 2 && (x[1] || x[2]))
+        .map(([q, sph, cyl, qty, price]) => { const s = aiPower(sph), c = aiPower(cyl); return { q: matchQuality(q), sph: s.v || '0.00', cyl: c.v === '0.00' ? '' : c.v, qty: Math.round(num(qty)) || 1, price: num(String(price || '').replace(/,/g, '')) || '', nosign: s.nosign || c.nosign }; });
+      if (!rows.length) { $('#lainote').innerHTML = '<span class="err">AI could not find any lens numbers on this photo. Try a clearer, straight photo in good light.</span>'; }
+      else drawReview(rows, pair, r.note);
+    } catch (e) { $('#lainote').innerHTML = `<span class="err">${esc(/limit/i.test(e.message) ? 'Google\'s free AI limit is reached for now. Try again later.' : e.message === 'Failed to fetch' ? 'AI needs internet. Connect and try again.' : e.message)}</span>`; }
+    b.disabled = false; b.textContent = 'Read with AI';
+  };
+  function drawReview(rows, pair, note) {
+    const quals = [...new Set(stock.map(l => l.quality).concat(rows.map(r => r.q)).filter(Boolean))];
+    const unknown = rows.filter(r => !LENS_Q.includes(r.q) && !stock.some(l => l.quality === r.q)).length, nosign = rows.filter(r => r.nosign).length;
+    $('#lareview').innerHTML = `<p style="margin:10px 0 6px"><b>AI found ${rows.length} line${rows.length === 1 ? '' : 's'}.</b> Check each one against the photo, fix anything wrong, then tap <b>Add all to stock</b>.</p>
+      ${note ? `<p class="muted" style="margin:0 0 6px">AI note: ${esc(note)}</p>` : ''}
+      ${nosign ? `<p class="err" style="margin:0 0 6px">${nosign} line${nosign === 1 ? ' has' : 's have'} no + or − on the paper (yellow). Choose the right sign.</p>` : ''}
+      ${unknown ? `<p class="muted" style="margin:0 0 6px">${unknown} line${unknown === 1 ? ' has a quality' : 's have qualities'} not in your list; ${unknown === 1 ? 'it' : 'they'} will be added as new.</p>` : ''}
+      <label>Quantities on the paper are</label>${chips('lunit', ['Single lenses', 'Pairs (×2)'], pair ? 'Pairs (×2)' : 'Single lenses')}
+      <div style="overflow-x:auto;margin-top:8px"><table class="rx" style="min-width:560px"><tr><th></th><th>Quality</th><th>SPH</th><th>CYL</th><th>Qty</th><th>Price</th></tr>
+      ${rows.map((r, i) => `<tr data-ar="${i}" style="${r.nosign ? 'background:#fff6d6' : ''}"><td><input type="checkbox" class="aron" checked style="width:auto"></td>
+        <td>${qualitySelect('arq' + i, r.q, quals)}</td><td>${sphSelect('ars' + i, 'SPH')}</td><td>${cylSelect('arc' + i)}</td>
+        <td><input id="arn${i}" inputmode="numeric" value="${r.qty}" style="width:60px"></td><td><input id="arp${i}" inputmode="numeric" value="${r.price}" style="width:80px"></td></tr>`).join('')}
+      </table></div>
+      <div class="err" id="arerr"></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="arsave" type="button">Add all to stock</button><button class="btn" id="arclear" type="button">Clear</button></div>`;
+    rows.forEach((r, i) => { setPower('ars' + i, r.sph); if (r.cyl) setPower('arc' + i, r.cyl); });
+    $('#arclear').onclick = () => { $('#lareview').innerHTML = ''; };
+    $('#arsave').onclick = async () => {
+      const mult = chipVal('lunit').startsWith('Pairs') ? 2 : 1;
+      const pick = rows.map((r, i) => ({ i, on: document.querySelector(`[data-ar="${i}"] .aron`).checked, quality: val('arq' + i), sph: val('ars' + i), cyl: val('arc' + i) || '0.00', qty: Math.round(num(val('arn' + i))) * mult, price: num(val('arp' + i)) / (mult === 2 && num(val('arp' + i)) ? 2 : 1) }))
+        .filter(x => x.on);
+      const bad = pick.find(x => !x.quality || !x.sph || x.qty <= 0);
+      if (!pick.length) { $('#arerr').textContent = 'Tick at least one line.'; return; }
+      if (bad) { $('#arerr').textContent = `Line ${bad.i + 1}: choose the quality and SPH, and type how many.`; return; }
+      $('#arsave').disabled = true; $('#arerr').textContent = '';
+      try {
+        let added = 0, more = 0;
+        for (const x of pick) {
+          const have = stock.find(l => l.quality === x.quality && lensNum(l.sph) === x.sph && (lensNum(l.cyl) || '0.00') === x.cyl);
+          if (have) { await DB.update('lens_stock', have.id, { stock: Math.round(num(have.stock) + x.qty), ...(x.price ? { price: x.price } : {}) }); have.stock = String(num(have.stock) + x.qty); more++; }
+          else { const n = { id: uid(), created_at: nowIso(), quality: x.quality, sph: x.sph, cyl: x.cyl, stock: x.qty, sold: 0, price: x.price || '' }; await DB.insert('lens_stock', n); stock.push(n); added++; }
+        }
+        DB.drop('lens_stock'); toast(`${pick.length} line${pick.length === 1 ? '' : 's'} added to stock${more ? ' (' + more + ' topped up)' : ''}`); done();
+      } catch (e) { $('#arerr').textContent = e.message; $('#arsave').disabled = false; }
+    };
+  }
+}
+
+async function vLenses(filter) {
+  const stock = await DB.list('lens_stock');
+  const quals = [...new Set([...LENS_Q, ...stock.map(l => l.quality).filter(Boolean)])];
+  filter = filter && quals.includes(decodeURIComponent(filter)) ? decodeURIComponent(filter) : '';
+  const total = stock.reduce((s, l) => s + num(l.stock), 0);
+  let editing = null;
+  V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Lens stock</h1><a class="btn" href="#/medicines">Medicines</a></div>
+    <p class="muted" style="margin-top:-6px">Counted as single lenses: one pair of glasses uses 2. ${total} lens${total === 1 ? '' : 'es'} in stock. When a glasses order is saved, its lenses are taken from here.</p>
+    <div class="card"><h2>Read a stock list or bill with AI</h2>
+      <p class="muted" style="margin-top:-4px">Take a photo of the supplier's bill or your stock list. AI reads the quality, numbers and quantities, and you check them before adding.</p>
+      <div class="row"><label class="btn">Take or choose photo<input type="file" id="lfile" accept="image/*" hidden></label><button type="button" class="btn primary" id="lai" disabled>Read with AI</button></div>
+      <img id="lprev" class="photo" style="margin-top:10px;display:none;max-height:260px;width:auto" alt="Stock paper">
+      <p class="muted" id="lainote"></p><div id="lareview"></div></div>
+    <div class="card"><h2 id="ltitle">Add lenses</h2>
+      <label>Quality *</label>${qualitySelect('lq', filter || 'CR39', quals, '', '<option value="Other">Other (type a new one)</option>')}
+      <div id="lqOther" style="display:none"><label>Quality name</label><input id="lqname" placeholder="e.g. High index bluecut"></div>
+      <label>How many numbers?</label>${chips('lmode', ['One number', 'Many numbers (SPH range)'], 'One number')}
+      <div id="lone" class="grid2"><div><label>SPH *</label>${sphSelect('lsph')}</div><div><label>CYL</label>${cylSelect('lcyl')}</div></div>
+      <div id="lmany" style="display:none"><div class="grid3"><div><label>SPH from *</label>${sphSelect('lfrom', 'From')}</div><div><label>SPH to *</label>${sphSelect('lto', 'To')}</div><div><label>CYL (same for all)</label>${cylSelect('lcylm')}</div></div>
+        <p class="muted" style="margin:4px 0 0">Adds every number in steps of 0.25, e.g. -0.25, -0.50 … -4.00.</p></div>
+      <div class="grid2"><div><label id="lqtyl">Number of lenses *</label><input id="lqty" inputmode="numeric" value="2"></div><div><label>Price per lens (Rs, optional)</label><input id="lprice" inputmode="numeric"></div></div>
+      <div class="err" id="err"></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="lsave">Add to stock</button><button class="btn" id="lcancel" style="display:none">Cancel edit</button><button class="btn" id="ldel" style="display:none;color:var(--danger)">Delete this number</button></div></div>
+    <div class="chips" style="margin-bottom:10px">${['', ...quals.filter(q => q === filter || stock.some(l => l.quality === q))].map(q => `<a class="chip${q === filter ? ' on' : ''}" href="#/lenses/${encodeURIComponent(q)}" style="text-decoration:none">${q ? esc(q) : 'All'}</a>`).join('')}</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><input class="search" id="lfind" placeholder="Find a number, e.g. -1.50" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="llow" type="button">Low stock</button></div>
+    <div id="llist"></div>`);
+  let low = false;
+  const qName = () => val('lq') === 'Other' ? val('lqname').trim() : val('lq');
+  const many = () => chipVal('lmode') !== 'One number';
+  const drawForm = () => {
+    $('#lqOther').style.display = val('lq') === 'Other' ? '' : 'none';
+    $('#lone').style.display = many() ? 'none' : ''; $('#lmany').style.display = many() ? '' : 'none';
+    $('#lqtyl').textContent = editing ? 'Lenses in stock *' : many() ? 'Lenses of each number *' : 'Number of lenses *';
+  };
+  $('#lq').addEventListener('change', drawForm);
+  document.querySelector('[data-group="lmode"]').addEventListener('change', drawForm);
+  const sortKey = l => [l.quality, num(l.cyl), num(l.sph)];
+  const list = () => {
+    const f = lensNum(val('lfind')), raw = val('lfind').trim();
+    const shown = stock.filter(l => (!filter || l.quality === filter) && (!low || num(l.stock) <= 1)
+      && (!raw || (f && (lensNum(l.sph) === f || lensNum(l.cyl) === f)) || (l.quality || '').toLowerCase().includes(raw.toLowerCase())))
+      .sort((a, b) => { const x = sortKey(a), y = sortKey(b); return String(x[0]).localeCompare(String(y[0])) || y[1] - x[1] || x[2] - y[2]; });
+    const groups = {}; shown.forEach(l => (groups[l.quality] = groups[l.quality] || []).push(l));
+    $('#llist').innerHTML = Object.keys(groups).map(q => {
+      const g = groups[q], n = g.reduce((s, l) => s + num(l.stock), 0);
+      return `<div class="card" style="padding:4px 12px"><h2 style="margin:10px 0 4px">${esc(q)} <span class="muted" style="font-weight:400;font-size:14px">· ${n} lens${n === 1 ? '' : 'es'}</span></h2>${g.map(l => `
+        <div class="list-item"><div class="grow" data-le="${l.id}" style="cursor:pointer"><b>${esc(lensLabel({ sph: lensNum(l.sph), cyl: lensNum(l.cyl) }))}</b><div class="muted">${num(l.sold) ? 'Sold ' + esc(l.sold) : 'None sold yet'}${num(l.price) ? ' · ' + money(l.price) + ' each' : ''}</div></div>
+          <div class="row" style="gap:6px;align-items:center;flex-wrap:nowrap"><button class="btn" type="button" data-lm="${l.id}" style="min-width:40px">−</button>
+          ${num(l.stock) <= 0 ? '<span class="badge due">Out</span>' : num(l.stock) <= 1 ? `<span class="badge due">${esc(l.stock)}</span>` : `<b style="min-width:28px;text-align:center">${esc(l.stock)}</b>`}
+          <button class="btn" type="button" data-lp="${l.id}" style="min-width:40px">+</button></div></div>`).join('')}</div>`;
+    }).join('') || `<div class="card"><p class="muted">${stock.length ? 'No lenses match.' : 'No lenses in stock yet. Add them above.'}</p></div>`;
+    document.querySelectorAll('[data-lm],[data-lp]').forEach(b => b.onclick = async () => {
+      const l = stock.find(x => x.id === (b.dataset.lm || b.dataset.lp)), d = b.dataset.lm ? -1 : 1;
+      if (d < 0 && num(l.stock) <= 0) return;
+      b.disabled = true;
+      try { await DB.update('lens_stock', l.id, { stock: Math.round(num(l.stock) + d) }); l.stock = String(Math.round(num(l.stock) + d)); list(); }
+      catch (e) { toast(e.message); b.disabled = false; }
+    });
+    document.querySelectorAll('[data-le]').forEach(el => el.onclick = () => {
+      editing = stock.find(x => x.id === el.dataset.le);
+      $('#ltitle').textContent = 'Edit ' + editing.quality + ' ' + lensLabel({ sph: lensNum(editing.sph), cyl: lensNum(editing.cyl) });
+      $('#lq').value = editing.quality;
+      document.querySelectorAll('[data-group="lmode"] .chip').forEach(c => c.classList.toggle('on', c.dataset.v === 'One number'));
+      setPower('lsph', lensNum(editing.sph) || '0.00'); if (lensNum(editing.cyl) && lensNum(editing.cyl) !== '0.00') setPower('lcyl', editing.cyl); else $('#lcyl').value = '';
+      $('#lqty').value = editing.stock || 0; $('#lprice').value = num(editing.price) || '';
+      $('#lsave').textContent = 'Save'; $('#lcancel').style.display = ''; $('#ldel').style.display = '';
+      drawForm(); window.scrollTo(0, 0);
+    });
+  };
+  $('#lfind').oninput = list;
+  $('#llow').onclick = () => { low = !low; $('#llow').classList.toggle('primary', low); list(); };
+  $('#lcancel').onclick = () => vLenses(filter);
+  $('#ldel').onclick = async () => {
+    if (!editing || !(await confirmBox('Delete this lens number?', `${esc(editing.quality)} ${esc(lensLabel({ sph: lensNum(editing.sph), cyl: lensNum(editing.cyl) }))} will be removed from the stock list. Orders already saved are not changed.`))) return;
+    try { await DB.call('remove', 'lens_stock', editing.id); DB.drop('lens_stock'); toast('Deleted'); vLenses(filter); } catch (e) { errorBox(e.message); }
+  };
+  $('#lsave').onclick = async () => {
+    const quality = qName(), qty = Math.round(num(val('lqty'))), price = num(val('lprice'));
+    if (!quality) { $('#err').textContent = 'Choose or type the lens quality.'; return; }
+    let nums = [];
+    if (editing || !many()) {
+      const sph = lensNum(val('lsph')), cyl = lensNum(val('lcyl')) || '0.00';
+      if (!sph) { $('#err').textContent = 'Choose the SPH number (0.00 for plain).'; return; }
+      nums = [{ sph, cyl }];
+    } else {
+      const a = lensNum(val('lfrom')), b = lensNum(val('lto')), cyl = lensNum(val('lcylm')) || '0.00';
+      if (!a || !b) { $('#err').textContent = 'Choose both SPH numbers, e.g. from -0.25 to -4.00.'; return; }
+      const lo = Math.min(num(a), num(b)), hi = Math.max(num(a), num(b));
+      if ((hi - lo) / 0.25 > 80) { $('#err').textContent = 'That range is too big. Add up to 80 numbers at a time.'; return; }
+      for (let x = lo; x <= hi + 0.001; x += 0.25) nums.push({ sph: lensNum(x), cyl });
+    }
+    if (!editing && qty <= 0) { $('#err').textContent = 'Type how many lenses.'; return; }
+    $('#lsave').disabled = true; $('#err').textContent = '';
+    try {
+      if (editing) {
+        const clash = stock.find(l => l.id !== editing.id && l.quality === quality && lensNum(l.sph) === nums[0].sph && (lensNum(l.cyl) || '0.00') === nums[0].cyl);
+        if (clash) { $('#err').textContent = 'This number is already in the list. Change that one instead.'; $('#lsave').disabled = false; return; }
+        await DB.update('lens_stock', editing.id, { quality, sph: nums[0].sph, cyl: nums[0].cyl, stock: Math.max(0, qty), price });
+        toast('Saved');
+      } else {
+        let added = 0, more = 0;
+        for (const n of nums) {
+          const have = stock.find(l => l.quality === quality && lensNum(l.sph) === n.sph && (lensNum(l.cyl) || '0.00') === n.cyl);
+          if (have) { await DB.update('lens_stock', have.id, { stock: Math.round(num(have.stock) + qty), ...(price ? { price } : {}) }); more++; }
+          else { await DB.insert('lens_stock', { id: uid(), created_at: nowIso(), quality, sph: n.sph, cyl: n.cyl, stock: qty, sold: 0, price }); added++; }
+        }
+        toast(nums.length === 1 ? (more ? 'Added to stock' : 'Saved') : `${added} new number${added === 1 ? '' : 's'}${more ? ', ' + more + ' topped up' : ''}`);
+      }
+      DB.drop('lens_stock'); vLenses(encodeURIComponent(filter));
+    } catch (e) { $('#err').textContent = e.message; $('#lsave').disabled = false; }
+  };
+  drawForm(); list();
+  bindLensAi(stock, () => vLenses(encodeURIComponent(filter)));
+}
+
 /* ---------- Glasses and contact lens orders ---------- */
 function orderSummary(o) {
   if (o.item_type === 'Contact lenses') return 'Contact lenses' + (o.contact_lens ? ': ' + o.contact_lens : '');
-  return [o.frame, o.lens_type, (o.coatings || []).join(', ')].filter(Boolean).join(' · ') || 'Glasses';
+  return [o.frame, o.lens_type, o.lens_quality && o.lens_quality !== 'Not from stock' ? o.lens_quality : '', (o.coatings || []).join(', ')].filter(Boolean).join(' · ') || 'Glasses';
 }
 async function vOrder(pid, checkupId) {
   const walkIn = !pid || pid === 'new';
@@ -1498,6 +2062,9 @@ async function vOrder(pid, checkupId) {
   const chk = walkIn ? [] : (await DB.list('checkups')).filter(c => c.patient_id === pid);
   const base = (checkupId && chk.find(c => c.id === checkupId)) || chk[0];
   const outside = walkIn || !base;
+  const lensStock = await DB.list('lens_stock').catch(() => []);
+  const frameList = (await DB.list('frames').catch(() => [])).filter(f => num(f.stock) > 0).sort((a, b) => frameName(a).localeCompare(frameName(b)));
+  const lensQuals = [...new Set([...LENS_Q, ...lensStock.map(l => l.quality).filter(Boolean)])];
   V(`<h1>New glasses order</h1><p class="muted">${walkIn ? 'Customer with a prescription from another doctor' : esc(p.name) + ' · ' + esc(p.phone)} · by ${esc(staff)}</p>
     ${walkIn ? cardBlock('Scan their prescription (optional)') : ''}
     ${walkIn ? `<div class="card"><h2>Customer</h2>
@@ -1515,8 +2082,11 @@ async function vOrder(pid, checkupId) {
     ${walkIn ? '' : cardBlock('Prescription from another doctor (optional)')}
     <div class="card"><h2>What are they buying?</h2>${chips('itype', ['Glasses', 'Contact lenses'], 'Glasses')}
       <div id="gfields">
+        ${frameList.length ? `<label>Pick frame from catalog</label><select id="framePick"><option value="">Not from catalog (type below)</option>${frameList.map(f => `<option value="${f.id}">${esc(frameName(f) + (f.color ? ' · ' + f.color : '') + (num(f.price) ? ' · ' + money(f.price) : '') + ' · ' + f.stock + ' in stock')}</option>`).join('')}</select>` : ''}
         <div class="grid2"><div><label>Frame (brand or code)</label><input id="frame"></div><div><label>Frame price (Rs)</label><input id="frame_price" inputmode="numeric" class="calc"></div></div>
         <label>Lens type</label>${chips('lens_type', ['Single vision', 'Bifocal', 'Progressive'], 'Single vision')}
+        <label>Lens quality</label>${qualitySelect('lens_quality', '', lensQuals, '<option value="">Choose lens quality</option>', '<option value="Not from stock">Not from stock (order from lab)</option>')}
+        <div class="demo" id="lensCheck" style="margin:8px 0 4px"></div>
         <label>Lens material</label>${chips('lens_material', ['Plastic (CR-39)', 'Polycarbonate', 'High index', 'Glass'], 'Plastic (CR-39)')}
         <label>Coatings</label>${chips('coatings', ['Blue cut', 'Anti-glare', 'Photochromic', 'Hard coat'], [], true)}
         <div class="grid2"><div><label>Lens price (Rs)</label><input id="lens_price" inputmode="numeric" class="calc"></div></div>
@@ -1548,6 +2118,12 @@ async function vOrder(pid, checkupId) {
   document.querySelectorAll('.calc').forEach(i => i.addEventListener('input', draw));
   document.querySelector('[data-group="itype"]').addEventListener('change', draw);
   draw();
+  if ($('#framePick')) $('#framePick').onchange = () => { const f = frameList.find(x => x.id === val('framePick')); if (!f) return; $('#frame').value = [frameName(f), f.color].filter(Boolean).join(' · '); if (num(f.price)) $('#frame_price').value = num(f.price); draw(); };
+  const lq = () => { const q = val('lens_quality'); return q === 'Not from stock' ? '' : q; };
+  const drawLens = () => { const q = val('lens_quality'); $('#lensCheck').innerHTML = q === 'Not from stock' ? '<span class="muted">Lenses will not be taken from stock.</span>' : lensPlanHtml(lensPlan(lensStock, q, readKeys(RXKEYS)), q); };
+  $('#lens_quality').addEventListener('change', drawLens);
+  RXKEYS.forEach(k => { const i = $('#' + k); if (i) i.addEventListener('input', drawLens); });
+  drawLens();
   $('#save').onclick = async () => {
     const { t, bal } = totals();
     if (walkIn && (!val('name') || !val('phone'))) { $('#err').textContent = 'Enter the customer\'s name and mobile number.'; return; }
@@ -1570,13 +2146,19 @@ async function vOrder(pid, checkupId) {
       }
       const card_path = cardBlob ? await DB.putImage(cardBlob) : null;
       const c = isC();
-      const o = await DB.insert('optical_orders', { id: uid(), patient_id: patientId, checkup_id: outside ? null : base.id, prescribed_by: outside ? val('prescribed_by') : 'City Eyecare Center', created_at: nowIso(), created_by: staff, rx: readKeys(RXKEYS), card_path,
+      const rxNow = readKeys(RXKEYS);
+      const lens_used = c || !lq() ? [] : lensPlan(lensStock, lq(), rxNow).filter(x => x.ok).map(x => ({ eye: x.eye, id: x.lens.id, quality: x.lens.quality, sph: lensNum(x.lens.sph), cyl: lensNum(x.lens.cyl) }));
+      const pickedFrame = !c && val('framePick') && frameList.find(x => x.id === val('framePick'));
+      const o = await DB.insert('optical_orders', { lens_quality: c ? '' : val('lens_quality'), lens_used, frame_id: pickedFrame ? pickedFrame.id : '', id: uid(), patient_id: patientId, checkup_id: outside ? null : base.id, prescribed_by: outside ? val('prescribed_by') : 'City Eyecare Center', created_at: nowIso(), created_by: staff, rx: readKeys(RXKEYS), card_path,
         item_type: c ? 'Contact lenses' : 'Glasses',
         frame: c ? '' : val('frame'), frame_price: c ? 0 : num(val('frame_price')), lens_type: c ? '' : chipVal('lens_type'), lens_material: c ? '' : chipVal('lens_material'),
         coatings: c ? [] : chipVal('coatings'), lens_price: c ? 0 : num(val('lens_price')), contact_lens: c ? val('contact_lens') : '', contact_price: c ? num(val('contact_price')) : 0,
         discount: num(val('discount')), total: t, advance: num(val('advance')), payment: chipVal('payment'), balance: bal, balance_collected: 0,
         status: 'ordered', delivery_date: val('delivery_date') || null });
-      toast('Order saved'); go('#/order-detail/' + o.id);
+      for (const u of lens_used) await DB.call('adjustStock', u.id, -1, 'lens_stock');
+      if (pickedFrame) { await DB.call('adjustStock', pickedFrame.id, -1, 'frames'); DB.drop('frames'); }
+      if (lens_used.length) DB.drop('lens_stock');
+      toast(lens_used.length ? `Order saved · ${lens_used.length} lens${lens_used.length === 1 ? '' : 'es'} taken from stock` : 'Order saved'); go('#/order-detail/' + o.id);
     } catch (e) { $('#err').textContent = e.message; $('#save').disabled = false; }
   };
 }
@@ -1584,7 +2166,7 @@ async function vOrders(filter) {
   filter = filter || 'active';
   const [ords, pm] = await Promise.all([DB.list('optical_orders'), patientMap()]);
   const shown = ords.filter(o => filter === 'all' ? true : filter === 'delivered' ? o.status === 'delivered' : filter === 'ready' ? o.status === 'ready' : filter === 'due' ? num(o.balance) > 0 : o.status !== 'delivered');
-  V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Glasses orders</h1><a class="btn primary" href="#/order/new">+ New order</a></div>
+  V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Glasses orders</h1><div class="row" style="gap:8px"><a class="btn" href="#/lenses">Lens stock</a><a class="btn primary" href="#/order/new">+ New order</a></div></div>
     <div class="chips" style="margin-bottom:12px">${[['active', 'In progress'], ['ready', 'Ready'], ['due', 'Balance due'], ['delivered', 'Delivered'], ['all', 'All']].map(([k, l]) => `<a class="chip${k === filter ? ' on' : ''}" href="#/orders/${k}" style="text-decoration:none">${l}</a>`).join('')}</div>
     <div class="card" style="padding:4px 12px">${shown.map(o => { const p = pm[o.patient_id] || {}; return `<a class="list-item" href="#/order-detail/${o.id}"><div class="grow"><b>${esc(p.name || 'Unknown')}</b> <span class="muted">${esc(p.phone || '')}</span>
       <div class="muted">${esc(orderSummary(o))}${o.delivery_date ? ' · due ' + fmtDate(o.delivery_date) : ''}</div></div>
@@ -1601,6 +2183,7 @@ async function vOrderDetail(id) {
         <b>Glasses number:</b> ${hasRx(o.rx) ? esc(rxSummary(o.rx)) : 'not added yet'}${o.prescribed_by ? ' · Prescribed by ' + esc(o.prescribed_by) : ''}
         <div class="row" style="margin-top:8px">${o.card_path ? '<button class="btn" id="readCardNow" type="button">Read card with AI</button>' : ''}<button class="btn" id="editRx" type="button">${hasRx(o.rx) ? 'Edit' : 'Type it in'}</button></div>
         <div id="rxEdit"></div><p class="muted" id="rxNote" style="margin:6px 0 0"></p></div>
+      ${o.item_type !== 'Contact lenses' && o.lens_quality && o.lens_quality !== 'Not from stock' ? `<div class="demo" style="margin:6px 0"><b>Lenses: ${esc(o.lens_quality)}</b>${['R', 'L'].map(e => { const u = (o.lens_used || []).find(x => x.eye === e); const need = eyeLens(o.rx, e === 'R' ? 're' : 'le'); return need || u ? `<div>${e === 'R' ? 'Right' : 'Left'}: ${u ? 'taken from stock ✓ (' + esc(lensLabel(u)) + ')' : '<b style="color:var(--danger)">order from lab</b>'}</div>` : ''; }).join('')}</div>` : ''}
       <p class="muted">Ordered ${fmtDate(o.created_at)} by ${esc(o.created_by)}${o.delivery_date ? ' · Delivery ' + fmtDate(o.delivery_date) : ''}</p>
       <table class="rep"><tr><td>Total</td><td>${money(o.total)}</td></tr><tr><td>${o.payment ? 'Advance (' + esc(o.payment) + ')' : 'Paid'}</td><td>${money(o.advance)}</td></tr>
       ${num(o.balance_collected) > 0 ? `<tr><td>Balance collected (${esc(o.balance_payment)})</td><td>${money(o.balance_collected)}</td></tr>` : ''}
@@ -2100,7 +2683,7 @@ async function vLogin() {
 }
 
 /* ---------- Router ---------- */
-const ROUTES = { home: vHome, staff: vSettings, 'patient-form': vPatientForm, patient: vPatient, checkup: vCheckup, sale: vSale, medicines: vMedicines, order: vOrder, orders: vOrders, 'order-detail': vOrderDetail, reports: vReports, settings: vSettings, import: vImport, today: vToday, customers: vCustomers, items: vItemSale };
+const ROUTES = { frames: vFrames, docs: vDocs, lenses: vLenses, home: vHome, staff: vSettings, 'patient-form': vPatientForm, patient: vPatient, checkup: vCheckup, sale: vSale, medicines: vMedicines, order: vOrder, orders: vOrders, 'order-detail': vOrderDetail, reports: vReports, settings: vSettings, import: vImport, today: vToday, customers: vCustomers, items: vItemSale };
 const navStack = [];
 function goBack() { const prev = navStack[navStack.length - 2]; go(prev || '#/home'); }
 async function render() {
@@ -2112,7 +2695,7 @@ async function render() {
   $('#backBtn').style.display = session && r !== 'home' ? 'flex' : 'none';
   if (!session) return vLogin();
   $('#nav').style.display = '';
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === r || (r === 'order-detail' && a.dataset.r === 'orders')));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === r || (r === 'order-detail' && a.dataset.r === 'orders') || (r === 'lenses' && a.dataset.r === 'medicines')));
   try { await (ROUTES[r] || vHome)(...args); }
   catch (e) { if (!session) return; V(`<div class="card"><h2>Something went wrong</h2><p class="err">${esc(e.message)}</p><a class="btn" href="#/home">Back to home</a></div>`); }
 }
