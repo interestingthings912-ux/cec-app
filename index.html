@@ -1007,6 +1007,27 @@ function slipDetails(p, lastChk, visits, lastOrder) {
     sections: [{ h: 'Medical notes', body: p.notes }, { h: 'Latest diagnosis', body: lastChk?.diagnosis }] };
 }
 
+// Android app: ask which WhatsApp to use when both WhatsApp and WhatsApp Business are on the phone.
+// Resolves to "com.whatsapp", "com.whatsapp.w4b", "" (no choice needed / older app) or null (cancelled).
+function pickWa() {
+  let list = [];
+  try { list = String(window.AndroidWA?.apps?.() || '').split(',').filter(Boolean); } catch (e) {}
+  if (list.length < 2) return Promise.resolve(list[0] || '');
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'sheet-bg'; d.style.alignItems = 'center'; d.style.zIndex = 99;
+    d.innerHTML = `<div class="card sheet" style="border-radius:22px!important;margin:16px;max-width:420px">
+      <h2 style="margin:0 0 4px">Send with</h2><p class="muted" style="margin:0 0 12px">Which WhatsApp should open?</p>
+      <button class="big" type="button" data-pkg="com.whatsapp" style="width:100%;background:linear-gradient(180deg,#2fcf6e,#1f9e52);box-shadow:0 5px 0 #13703a">WhatsApp</button>
+      <button class="big" type="button" data-pkg="com.whatsapp.w4b" style="width:100%;margin-top:12px;background:linear-gradient(180deg,#1aa39a,#0b6b65);box-shadow:0 5px 0 #08514c">WhatsApp Business</button>
+      <button class="btn" type="button" data-pkg="x" style="width:100%;margin-top:14px">Cancel</button></div>`;
+    document.body.append(d);
+    const done = v => { d.remove(); res(v); };
+    d.querySelectorAll('[data-pkg]').forEach(b => b.onclick = () => done(b.dataset.pkg === 'x' ? null : b.dataset.pkg));
+    d.onclick = e => { if (e.target === d) done(null); };
+  });
+}
+const waVia = (pkg, b64, fname, n) => window.AndroidWA.shareImageVia ? AndroidWA.shareImageVia(b64, fname, n, pkg) : AndroidWA.shareImageTo(b64, fname, n);
+
 // Picture slips and frame cards. WhatsApp links can't carry a picture, so to reach one customer's chat directly the
 // picture is copied first, then their chat opens and staff paste it (press and hold the message box → Paste).
 async function shareSlip(spec, name, phone) {
@@ -1018,8 +1039,8 @@ async function shareSlip(spec, name, phone) {
   const pngBlob = () => new Promise(r => canvas.toBlob(r, 'image/png'));
   // City Eyecare Android app: the picture goes straight into this customer's WhatsApp chat.
   const direct = !!window.AndroidWA;
-  const sendDirect = n => { try { AndroidWA.shareImageTo(dataUrl.split(',')[1], fname, n); return true; } catch (e) { return false; } };
-  if (direct && waNumber(phone || '').length >= 11 && sendDirect(waNumber(phone))) return;
+  const sendDirect = async n => { const pkg = await pickWa(); if (pkg === null) return 'cancel'; try { waVia(pkg, dataUrl.split(',')[1], fname, n); return true; } catch (e) { return false; } };
+  if (direct && waNumber(phone || '').length >= 11) { const r = await sendDirect(waNumber(phone)); if (r) return; }
   const canCopy = !direct && !!(navigator.clipboard && window.ClipboardItem);
   const d = document.createElement('div'); d.className = 'sheet-bg'; d.style.alignItems = 'center';
   d.innerHTML = `<div class="card sheet" style="border-radius:22px!important;margin:12px;max-height:92vh;overflow:auto">
@@ -1043,7 +1064,7 @@ async function shareSlip(spec, name, phone) {
   if (direct) d.querySelector('#spDirect').onclick = () => {
     const n = waNumber(num_.value);
     if (n.length < 11) { err.textContent = 'Enter a full mobile number, e.g. 03001234567.'; return; }
-    if (sendDirect(n)) close(); else err.textContent = 'Could not open WhatsApp. Use "Share to any contact".';
+    sendDirect(n).then(r => { if (r === true) close(); else if (r === false) err.textContent = 'Could not open WhatsApp. Use "Share to any contact".'; });
   };
   if (canCopy) d.querySelector('#spCopy').onclick = async () => {
     const b = d.querySelector('#spCopy');
@@ -1111,7 +1132,15 @@ function waSheet(phone, options, start = 0) {
   num_.oninput = sync; text.oninput = sync;
   d.querySelector('#waClose').onclick = () => d.remove();
   d.onclick = e => { if (e.target === d) d.remove(); };
-  goBtn.addEventListener('click', () => setTimeout(() => d.remove(), 300));
+  goBtn.addEventListener('click', e => {
+    // Android app with both WhatsApps: ask which one, then open that customer's chat in it.
+    if (window.AndroidWA?.openChat && String(AndroidWA.apps?.() || '').includes(',')) {
+      e.preventDefault();
+      pickWa().then(pkg => { if (pkg === null) return; AndroidWA.openChat(waNumber(num_.value), text.value, pkg); d.remove(); });
+      return;
+    }
+    setTimeout(() => d.remove(), 300);
+  });
   choose(start);
 }
 let afterSave = null; // open the WhatsApp sheet right after saving a checkup or sale
@@ -1226,8 +1255,8 @@ async function vPatientForm(id, phone) {
       <div id="photoArea" style="margin-top:12px"></div>
     </div>
     <div class="err" id="err"></div>
-    <div class="row"><button class="btn primary" id="save">Save patient</button>
-      ${p.id ? '' : '<button class="btn" id="saveChk">Save and start checkup</button>'}
+    <div class="row"><button class="btn primary" id="save">${p.id ? 'Save patient' : 'Save customer only'}</button>
+      ${p.id ? '' : '<button class="btn" id="saveChk">Save and start checkup</button><button class="btn" id="saveOld">Save and add old card</button>'}
       <a class="btn" href="${p.id ? '#/patient/' + p.id : '#/home'}">Cancel</a></div>
     <p class="muted" id="slipHint" style="display:none">The slip's disease, medicines and prescription will be carried into the checkup.</p>`);
   bindCard(r => {
@@ -1273,12 +1302,13 @@ async function vPatientForm(id, phone) {
         saved = await DB.insert('patients', { id: uid(), code: 'CEC-' + String(max + 1).padStart(5, '0'), created_at: nowIso(), created_by: staff, ...data });
       }
       toast('Patient saved');
-      if (toChk) { pendingSlip = cardBlob ? { pid: saved.id, blob: cardBlob, scan: lastScan } : null; go('#/checkup/' + saved.id); }
+      if (toChk) { pendingSlip = cardBlob ? { pid: saved.id, blob: cardBlob, scan: lastScan } : null; go('#/checkup/' + saved.id + (toChk === 'old' ? '/old' : '')); }
       else go('#/patient/' + saved.id);
     } catch (e) { $('#err').textContent = e.message; $('#save').disabled = false; }
   };
   $('#save').onclick = () => save(false);
   if ($('#saveChk')) $('#saveChk').onclick = () => save(true);
+  if ($('#saveOld')) $('#saveOld').onclick = () => save('old');
 }
 
 /* ---------- Patient profile ---------- */
@@ -1319,6 +1349,7 @@ async function vPatient(id) {
       <a class="big" href="#/checkup/${p.id}">+ New visit (checkup)</a>
       <a class="big alt" href="#/sale/${p.id}">Sell medicine</a>
       <a class="big alt" href="#/order/${p.id}">Glasses order</a></div>
+    <div class="grid2" style="margin:2px 0 8px"><a class="btn" href="#/checkup/${p.id}/old" style="text-align:center;padding:12px">+ Add old prescription card</a><button class="btn" type="button" id="guideBtn" style="padding:12px">Send lens guide &amp; prices</button></div>
     <p class="muted" style="margin:4px 4px 14px">Each visit is saved as a new record. Old visits stay below in History; nothing is overwritten.</p>
     <div class="card"><h2>History</h2>${items.map(line).join('') || '<p class="muted">No visits yet.</p>'}</div>
     <div class="card"><h2>Delete patient</h2><p class="muted">Removes ${esc(p.name)} and all ${items.length} visit, medicine and order record${items.length === 1 ? '' : 's'}, plus their photos. This can't be undone.</p><button class="btn danger" id="delPatient">Delete this patient</button></div>`);
@@ -1358,6 +1389,8 @@ async function vPatient(id) {
     const o = myOrders.find(x => x.id === xid); return o && { label: (o.item_type || 'Glasses') + ' order · ' + fmtDate(o.created_at), text: msgOrder(p, o), slip: () => slipOrder(p, o) };
   };
   $('#waAll').onclick = () => waSheet(p.phone, opts);
+  // Lens guide with prices for this customer's latest glasses number
+  $('#guideBtn').onclick = () => { const withRx = [...myChk, ...myOrders].filter(x => x.rx && RXKEYS.some(k => x.rx[k])).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]; sendLensGuide({ rx: withRx ? withRx.rx : null, phone: p.phone }); };
   if ($('#waDue')) $('#waDue').onclick = () => waSheet(p.phone, opts, opts.findIndex(o => o.key === 'due'));
   const withCard = key => { const o = one(key); if (!o) return []; const [k, xid] = key.split(':'); const c = k === 'c' && myChk.find(x => x.id === xid), od = k === 'o' && myOrders.find(x => x.id === xid);
     return k === 's' ? [o] : [o, { label: 'Customer card (QR)', text: cardText(p, c || null, od || null), slip: () => cardSpec(p, c || null, od || null) }]; };
@@ -1384,29 +1417,33 @@ async function vPatient(id) {
 }
 
 /* ---------- Eye checkup ---------- */
-async function vCheckup(pid) {
+async function vCheckup(pid, mode) {
   const p = await DB.get('patients', pid);
+  const oldMode = mode === 'old';   // #/checkup/<id>/old: just add an old prescription card (no fee, no glasses order)
   const small = k => `<input id="${k}" autocomplete="off">`;
-  V(`<h1>Eye checkup</h1><p class="muted">${esc(p.name)} · ${esc(p.phone)} · by ${esc(staff)}</p>
-    <div class="card"><label>Complaint</label><input id="complaint" placeholder="e.g. blurry distance vision, headache">
+  V(`${oldMode ? `<h1>Add old prescription card</h1><p class="muted">${esc(p.name)} · ${esc(p.phone)}. Saved to their record only: no fee, no payment and no glasses order.</p>
+    ${cardBlock('Photo of the old card')}
+    <div class="card"><label>Date on the card</label><input id="old_date_top" type="date"><p class="muted" style="margin:6px 0 0">Leave empty if the card has no date.</p></div>` : `<h1>Eye checkup</h1><p class="muted">${esc(p.name)} · ${esc(p.phone)} · by ${esc(staff)}</p>`}
+    <div class="card"${oldMode ? ' style="display:none"' : ''}><label>Complaint</label><input id="complaint" placeholder="e.g. blurry distance vision, headache">
       <label>Vision</label><table class="rx"><tr><th></th><th>Unaided</th><th>With glasses</th><th>Near (NV)</th><th>IOP</th></tr>
       <tr><th>Right</th><td>${small('va_re_u')}</td><td>${small('va_re_a')}</td><td>${small('nv_re')}</td><td>${small('iop_re')}</td></tr>
       <tr><th>Left</th><td>${small('va_le_u')}</td><td>${small('va_le_a')}</td><td>${small('nv_le')}</td><td>${small('iop_le')}</td></tr></table></div>
-    ${cardBlock('Prescription card (optional)')}
+    ${oldMode ? '' : cardBlock('Prescription card (optional)')}
     <div class="card"><h2>Prescription</h2>${rxTable()}</div>
     <div class="card"><label>Diagnosis</label><input id="diagnosis">
       <label>Advice</label><textarea id="advice"></textarea>
       <label>Medicines prescribed</label><textarea id="medicines"></textarea>
       <label>Follow-up date</label><input id="follow_up" type="date"></div>
-    <div class="card"><h2>Fee</h2>
-      <label>What is this?</label>${chips('ctype', ['New checkup today', 'Old card (no fee)'], 'New checkup today')}
+    <div class="card"${oldMode ? ' style="display:none"' : ''}><h2>Fee</h2>
+      <label>What is this?</label>${chips('ctype', ['New checkup today', 'Old card (no fee)'], oldMode ? 'Old card (no fee)' : 'New checkup today')}
       <div id="feeBox"><div class="grid2"><div><label>Consultancy fee (Rs)</label><input id="fee" inputmode="numeric" value="${FEE}"></div></div>
         <label>Payment</label>${chips('payment', [...PAY, 'Not paid'], 'Cash')}</div>
       <div id="oldBox" style="display:none"><label>Date on the card</label><input id="old_date" type="date">
         <p class="muted" style="margin:6px 0 0">Saved with no fee and no payment, so it does not change today's money or reports.</p></div></div>
     <div class="err" id="err"></div>
-    <div class="row"><button class="btn primary" id="save">Save checkup</button><a class="btn" href="#/patient/${pid}">Cancel</a></div>`);
+    <div class="row"><button class="btn primary" id="save">${oldMode ? 'Save old card' : 'Save checkup'}</button><a class="btn" href="#/patient/${pid}">Cancel</a></div>`);
   bindCard();
+  if (oldMode) $('#old_date_top').oninput = () => { $('#old_date').value = val('old_date_top'); };
   if (pendingSlip && pendingSlip.pid === pid) {
     cardBlob = pendingSlip.blob; lastScan = pendingSlip.scan;
     $('#cardPrev').src = URL.createObjectURL(cardBlob); $('#cardPrev').style.display = 'block'; $('#aiBtn').disabled = false;
@@ -1423,10 +1460,11 @@ async function vCheckup(pid) {
       const old = isOld();
       // An old card keeps its own date (at midday, so it never slips into the day before)
       const when = old && val('old_date') ? new Date(val('old_date') + 'T12:00:00').toISOString() : nowIso();
+      if (oldMode && !cardBlob && !RXKEYS.some(k => val(k))) { $('#err').textContent = 'Add the card photo or type the glasses number.'; $('#save').disabled = false; return; }
       const notPaid = !old && chipVal('payment') === 'Not paid';
       const card_path = cardBlob ? await DB.putImage(cardBlob) : null;
       const cid = uid(); afterSave = { kind: 'c', id: cid };
-      await DB.insert('checkups', { id: cid, patient_id: pid, created_at: when, created_by: staff + (old ? ' (old card)' : ''), complaint: val('complaint'),
+      await DB.insert('checkups', { id: cid, patient_id: pid, created_at: when, created_by: staff + (old ? ' (old card)' : ''), complaint: val('complaint') || (old ? 'Old card' + (val('old_date') ? '' : ' (no date on card)') : ''),
         rx: readKeys([...RXKEYS, 'va_re_u', 'va_le_u', 'va_re_a', 'va_le_a', 'nv_re', 'nv_le', 'iop_re', 'iop_le']),
         diagnosis: val('diagnosis'), advice: val('advice'), medicines: val('medicines'), follow_up: val('follow_up') || null,
         fee: old || notPaid ? 0 : num(val('fee')), payment: old || notPaid ? '' : chipVal('payment'), unpaid_fee: notPaid ? num(val('fee')) : 0, card_path });
@@ -1882,6 +1920,323 @@ async function vDocs() {
   };
 }
 
+/* ---------- Lens guide for customers: what each lens is and who it suits ---------- */
+// [what it is, good for]. Kept short and plain so customers can read it on WhatsApp.
+const LENS_INFO = {
+  'CR39': ['Light plastic lens, the standard choice.', 'Everyday glasses on a budget.'],
+  'CR39 HC': ['Light plastic lens with a hard coat against scratches.', 'Everyday use; lasts longer than plain CR39.'],
+  'Glass': ['Mineral glass: very clear and hard to scratch, but heavier and can break if dropped.', 'People who want maximum scratch resistance; not for children.'],
+  'Polycarbonate': ['Thin, light and very strong (impact resistant).', 'Children, sports and safety glasses.'],
+  'Trivex': ['Like polycarbonate but with clearer vision; very light and strong.', 'Children and active people who want top clarity.'],
+  'ARC / MC': ['Anti-reflection (multi) coat that removes glare and reflections.', 'Night driving, screens and better-looking glasses.'],
+  'HMC': ['Hard multicoat: scratch coat plus anti-reflection.', 'Daily use, screens and driving at night.'],
+  'SHMC': ['HMC plus a water- and dust-repelling top coat.', 'Easy cleaning; dusty or rainy conditions.'],
+  'Bluecut': ['Filters part of the blue light from screens and LED lights.', 'Mobile, computer and TV users.'],
+  'Bluecut green': ['Blue-light filter lens with a green reflection.', 'Screen users who like the green shine.'],
+  'Bluecut blue': ['Blue-light filter lens with a blue reflection.', 'Screen users who like the blue shine.'],
+  'Photogray': ['Clear indoors and turns grey in sunlight (photochromic).', 'Going in and out a lot: one pair for indoors and sun.'],
+  'Photobrown': ['Clear indoors and turns brown in sunlight; brown adds contrast.', 'Outdoor work, travel and people who like a warm tint.'],
+  'Photogray bluecut green': ['Turns grey in the sun, plus a blue-light filter (green shine).', 'Screen users who also go outdoors often.'],
+  'Photogray bluecut blue': ['Turns grey in the sun, plus a blue-light filter (blue shine).', 'Screen users who also go outdoors often.'],
+  'Photogray HMC': ['Turns grey in the sun, with anti-reflection coat.', 'Outdoors and night driving in one pair.'],
+  'Photobrown HMC': ['Turns brown in the sun, with anti-reflection coat.', 'Outdoors and night driving in one pair.'],
+  'Transitions': ['Premium photochromic: darkens fast in sun and clears quickly indoors.', 'People who want the best sun-to-indoor lens.'],
+  'HMC 1.56': ['Standard thickness lens with hard multicoat.', 'Low and medium numbers.'],
+  '1.61': ['Thinner, lighter lens (high index).', 'Numbers above about 3, for a slimmer look.'],
+  '1.67': ['Extra thin and light lens.', 'High numbers (about 5 and above).'],
+  '1.74': ['The thinnest lens available.', 'Very high numbers (about 7 and above).'],
+  '1.61 Bluecut': ['Thin lens with blue-light filter.', 'Higher numbers plus screen use.'],
+  '1.67 Bluecut': ['Extra thin lens with blue-light filter.', 'High numbers plus screen use.'],
+  '1.61 Photogray': ['Thin lens that turns grey in sunlight.', 'Higher numbers, indoors and outdoors.'],
+  '1.67 Photogray': ['Extra thin lens that turns grey in sunlight.', 'High numbers, indoors and outdoors.'],
+  '1.61 Photobrown': ['Thin lens that turns brown in sunlight.', 'Higher numbers, indoors and outdoors.'],
+  'Tinted grey': ['Fixed grey tint; colours look natural.', 'Sunglasses for everyday sun.'],
+  'Tinted brown': ['Fixed brown tint; adds contrast.', 'Sunglasses for driving and outdoors.'],
+  'Tinted green': ['Fixed green tint; soft and natural.', 'Sunglasses and fashion.'],
+  'Gradient tint': ['Dark at the top, lighter at the bottom.', 'Fashion and driving sunglasses.'],
+  'Polarized': ['Sun lens that blocks glare from roads, water and car glass.', 'Driving in the day, fishing and outdoor sports.'],
+  'Yellow night drive': ['Yellow tint that adds contrast in haze and fog.', 'Hazy or foggy days. For night driving an anti-reflection lens is usually better.'],
+  'Mirror coat': ['Mirror finish on a sun lens.', 'Fashion sunglasses and bright sun.'],
+  'Bifocal KT': ['Two powers in one lens: distance on top, reading below, with a visible line.', 'People over 40 who need far and near in one pair.'],
+  'Kryptok': ['Bifocal with a small round reading area.', 'Far and near in one pair, low cost.'],
+  'Progressive': ['One lens for far, middle and near, with no line.', 'People over 40 who want a smooth, modern look.']
+};
+const lensInfo = q => LENS_INFO[q] || LENS_INFO[Object.keys(LENS_INFO).find(k => k.toLowerCase() === String(q).toLowerCase())] || ['Lens available at our shop.', 'Ask us which suits you best.'];
+// Small picture of a lens that shows what makes it different (tint, reflection, thickness, reading area…).
+function lensLook(q) {
+  const s = String(q).toLowerCase(), photo = /photo|transitions/.test(s);
+  return {
+    tint: /tinted grey|polarized/.test(s) ? '#4b5563' : /tinted brown/.test(s) ? '#7c4a21' : /tinted green/.test(s) ? '#3f6b4a' : /yellow/.test(s) ? '#facc15' : /mirror/.test(s) ? 'mirror' : /gradient/.test(s) ? 'gradient' : '',
+    photo: photo ? (/brown/.test(s) ? '#7c4a21' : '#4b5563') : '',
+    sheen: /bluecut green|bc green/.test(s) ? '#22c55e' : /bluecut|blue cut/.test(s) ? '#3b82f6' : /arc|hmc|shmc|mc\b/.test(s) ? '#a855f7' : '',
+    glass: /^glass$/.test(s), thin: /1\.6|1\.7/.test(s) ? (s.includes('1.74') ? 3 : s.includes('1.67') ? 5 : 7) : 0,
+    drops: /shmc/.test(s), shield: /\bhc\b/.test(s), tough: /poly|trivex/.test(s), lines: /polarized/.test(s),
+    seg: /bifocal|kt/.test(s) ? 'kt' : /kryptok/.test(s) ? 'round' : /progressive/.test(s) ? 'prog' : ''
+  };
+}
+function drawLensIcon(g, q, x, y, size) {
+  const L = lensLook(q), cx = x + size / 2, cy = y + size / 2, rx = size * .44, ry = size * .36;
+  const oval = () => { g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); };
+  g.save();
+  // soft background tile
+  g.fillStyle = '#f1f5f9'; g.beginPath(); g.roundRect ? g.roundRect(x, y, size, size, size * .18) : g.rect(x, y, size, size); g.fill();
+  oval(); g.save(); g.clip();
+  g.fillStyle = '#eaf6fb'; g.fillRect(x, y, size, size);
+  if (L.tint === 'mirror') { const gr = g.createLinearGradient(x, y, x + size, y + size); gr.addColorStop(0, '#93c5fd'); gr.addColorStop(.5, '#e0e7ff'); gr.addColorStop(1, '#6366f1'); g.fillStyle = gr; g.fillRect(x, y, size, size); }
+  else if (L.tint === 'gradient') { const gr = g.createLinearGradient(0, cy - ry, 0, cy + ry); gr.addColorStop(0, 'rgba(55,65,81,.9)'); gr.addColorStop(1, 'rgba(55,65,81,.05)'); g.fillStyle = gr; g.fillRect(x, y, size, size); }
+  else if (L.tint) { g.fillStyle = L.tint; g.globalAlpha = L.tint === '#facc15' ? .55 : .78; g.fillRect(x, y, size, size); g.globalAlpha = 1; }
+  if (L.photo) { const gr = g.createLinearGradient(cx - rx, 0, cx + rx, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.45, 'rgba(255,255,255,0)'); gr.addColorStop(.55, L.photo); gr.addColorStop(1, L.photo); g.globalAlpha = .8; g.fillStyle = gr; g.fillRect(x, y, size, size); g.globalAlpha = 1; }
+  if (L.sheen) { const gr = g.createRadialGradient(cx + rx * .35, cy - ry * .35, 2, cx + rx * .35, cy - ry * .35, rx * 1.1); gr.addColorStop(0, L.sheen); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.globalAlpha = .55; g.fillStyle = gr; g.fillRect(x, y, size, size); g.globalAlpha = 1; }
+  if (L.lines) { g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; for (let k = -ry; k < ry; k += 9) { g.beginPath(); g.moveTo(cx - rx, cy + k); g.lineTo(cx + rx, cy + k); g.stroke(); } }
+  if (L.seg === 'kt') { g.fillStyle = 'rgba(14,116,144,.22)'; g.strokeStyle = 'rgba(14,116,144,.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - rx * .42, cy + ry * .18); g.lineTo(cx + rx * .42, cy + ry * .18); g.arc(cx, cy + ry * .18, rx * .42, 0, Math.PI); g.closePath(); g.fill(); g.stroke(); }
+  if (L.seg === 'round') { g.fillStyle = 'rgba(14,116,144,.22)'; g.strokeStyle = 'rgba(14,116,144,.7)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy + ry * .45, rx * .28, 0, Math.PI * 2); g.fill(); g.stroke(); }
+  if (L.seg === 'prog') { const gr = g.createLinearGradient(0, cy - ry, 0, cy + ry); gr.addColorStop(0, 'rgba(14,116,144,0)'); gr.addColorStop(.45, 'rgba(14,116,144,.12)'); gr.addColorStop(1, 'rgba(14,116,144,.35)'); g.fillStyle = gr; g.beginPath(); g.moveTo(cx - rx * .12, cy - ry * .1); g.lineTo(cx + rx * .12, cy - ry * .1); g.lineTo(cx + rx * .5, cy + ry); g.lineTo(cx - rx * .5, cy + ry); g.closePath(); g.fill(); }
+  // shine
+  g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(cx - rx * .45, cy - ry * .45, rx * .22, ry * .1, -.6, 0, Math.PI * 2); g.fill();
+  g.restore();
+  // rim: glass is thicker, high index thinner
+  oval(); g.strokeStyle = '#64748b'; g.lineWidth = L.glass ? 9 : L.thin ? Math.max(2, L.thin - 2) : 5; g.stroke();
+  if (L.glass) { oval(); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.stroke(); }
+  // badges
+  const badge = (t, bx, by, bg) => { g.font = `800 ${Math.round(size * .13)}px "Segoe UI",Roboto,Arial,sans-serif`; const w = g.measureText(t).width + size * .12, h = size * .2; g.fillStyle = bg; g.beginPath(); g.roundRect ? g.roundRect(bx - w / 2, by - h / 2, w, h, h / 2) : g.rect(bx - w / 2, by - h / 2, w, h); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, bx, by + h * .3); g.textAlign = 'left'; };
+  if (L.photo) { g.fillStyle = '#f59e0b'; g.beginPath(); g.arc(x + size * .84, y + size * .16, size * .09, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#f59e0b'; g.lineWidth = 2; for (let a = 0; a < 8; a++) { const t = a * Math.PI / 4; g.beginPath(); g.moveTo(x + size * .84 + Math.cos(t) * size * .12, y + size * .16 + Math.sin(t) * size * .12); g.lineTo(x + size * .84 + Math.cos(t) * size * .16, y + size * .16 + Math.sin(t) * size * .16); g.stroke(); } }
+  if (L.thin) badge('THIN', cx, y + size * .9, '#0e7490');
+  if (L.shield && !L.thin) badge('HC', x + size * .18, y + size * .86, '#475569');
+  if (L.tough) badge('STRONG', cx, y + size * .9, '#b45309');
+  if (L.drops) { g.fillStyle = '#38bdf8'; [[.72, .78], [.82, .66], [.62, .88]].forEach(([a, b]) => { g.beginPath(); g.arc(x + size * a, y + size * b, size * .035, 0, Math.PI * 2); g.fill(); }); }
+  g.restore();
+}
+async function drawLensGuide(quals, priceRows, rx) {
+  const W = 1080, P = 56, C = schemeColors(), F = '"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+  const cv = document.createElement('canvas'); cv.width = W; const g = cv.getContext('2d');
+  const font = (s, w) => g.font = `${w} ${s}px ${F}`;
+  const wrap = (t, max, s, w) => { font(s, w); const out = []; let line = ''; String(t).split(' ').forEach(word => { const tryL = line ? line + ' ' + word : word; if (g.measureText(tryL).width > max && line) { out.push(line); line = word; } else line = tryL; }); if (line) out.push(line); return out; };
+  const from = q => { const ps = priceRows.filter(r => r.quality === q).map(r => num(r.price)).filter(Boolean); return ps.length ? Math.min(...ps) : 0; };
+  const IC = 150, TX = P + 32 + IC + 24, innerW = W - P - 32 - TX;
+  // Prices to show on each card: the one matching the customer's number, or every range.
+  const pricesFor = q => { if (!priceRows.length) return []; if (rx) { const m = lensPriceFor(priceRows, q, rx); return m ? [m] : []; } return priceRows.filter(r => r.quality === q).sort(lpSort); };
+  const blocks = quals.map(q => { const [what, good] = lensInfo(q); const a = wrap(what, innerW, 27, 400), b = wrap(good, innerW - 130, 27, 600), pr = pricesFor(q);
+    const noMatch = rx && priceRows.some(r => r.quality === q) && !pr.length;
+    return { q, a, b, pr, noMatch, h: Math.max(IC + 40, 90 + a.length * 38 + 14 + b.length * 38 + 26 + (pr.length || noMatch ? 22 + (pr.length || 1) * 44 : 0)) }; });
+  const H = 360 + blocks.reduce((h, b) => h + b.h + 24, 0) + 130;
+  cv.height = H;
+  const text = (t, x, y, s, w, c, al) => { font(s, w); g.fillStyle = c; g.textAlign = al || 'left'; g.fillText(t, x, y); g.textAlign = 'left'; };
+  const box = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  g.fillStyle = '#f4f8f7'; g.fillRect(0, 0, W, H);
+  const grad = g.createLinearGradient(0, 0, W, 240); grad.addColorStop(0, C.a2); grad.addColorStop(.5, C.a); grad.addColorStop(1, C.deep);
+  g.fillStyle = grad; g.fillRect(0, 0, W, 232);
+  g.fillStyle = 'rgba(255,255,255,.18)'; box(P, 54, 124, 124, 30); g.fill(); drawLogo(g, P + 10, 62, 104);
+  text(CLINIC_NAME, P + 156, 112, 56, 800, '#fff'); text(CLINIC_ADDR, P + 158, 158, 29, 400, 'rgba(255,255,255,.92)');
+  text('Optical shop · Frames and lenses', P + 158, 198, 23, 400, 'rgba(255,255,255,.78)');
+  g.fillStyle = C.a2; g.fillRect(0, 232, W, 8);
+  text('WHICH LENS IS RIGHT FOR YOU?', P, 312, 40, 800, C.deep);
+  const pal = [['#ede9fe', '#6d28d9'], ['#dbeafe', '#1d4ed8'], ['#fce7f3', '#be185d'], ['#dcfce7', '#15803d'], ['#ffedd5', '#c2410c'], ['#e0f2fe', '#0369a1'], ['#fef3c7', '#a16207']];
+  let y = 350;
+  blocks.forEach((b, i) => {
+    const [bg, fg] = pal[i % pal.length], price = 0;
+    g.save(); g.shadowColor = 'rgba(16,24,40,.10)'; g.shadowBlur = 20; g.shadowOffsetY = 5; g.fillStyle = '#fff'; box(P, y, W - 2 * P, b.h, 24); g.fill(); g.restore();
+    g.fillStyle = fg; box(P, y, 12, b.h, 6); g.fill();
+    drawLensIcon(g, b.q, P + 32, y + (b.h - IC) / 2, IC);
+    text(b.q, TX, y + 52, 34, 800, fg);
+    if (price) { const t = 'from ' + money(price); font(26, 800); const w = g.measureText(t).width + 32; g.fillStyle = bg; box(W - P - 24 - w, y + 22, w, 42, 21); g.fill(); text(t, W - P - 40, y + 52, 26, 800, fg, 'right'); }
+    let ty = y + 98; b.a.forEach(l => { text(l, TX, ty, 27, 400, '#33403e'); ty += 38; });
+    ty += 14; g.fillStyle = bg; box(TX - 4, ty - 30, 118, 40, 20); g.fill(); text('Good for', TX + 55, ty - 2, 22, 800, fg, 'center');
+    b.b.forEach((l, k) => { text(l, TX + 128, ty + k * 38, 27, 600, '#1f2a28'); });
+    let py = ty + b.b.length * 38 + 10;
+    if (b.pr.length || b.noMatch) { g.fillStyle = '#e5e7eb'; g.fillRect(TX, py - 22, W - P - 32 - TX, 2); }
+    b.pr.forEach(r => {
+      // fixed columns: range | lens price | with-frame price
+      py += 20; const RF = W - P - 32, RL = RF;   // lens price only (no frame price in the guide)
+      let lab = rx ? 'Your number' : lpLabel(r), fs = 22; font(fs, 600); while (g.measureText(lab).width > RL - 175 - TX && fs > 16) { fs--; font(fs, 600); }
+      text(lab, TX, py, fs, 600, '#5f6b6a');
+      font(26, 800); const lw = g.measureText(money(r.price)).width;
+      text(money(r.price), RL, py, 26, 800, C.a, 'right'); text('lens', RL - lw - 8, py, 19, 600, C.a, 'right');
+      py += 24;
+    });
+    if (b.noMatch) { py += 20; text('Your number: please ask us for this lens price', TX, py, 24, 600, '#5f6b6a'); }
+    y += b.h + 24;
+  });
+  g.fillStyle = C.soft; g.fillRect(0, H - 110, W, 110);
+  text('Not sure? Visit us and we will help you choose.', W / 2, H - 62, 28, 700, C.deep, 'center');
+  text(priceRows.length ? (rx ? `Lens prices for your number (${[lensNum(rx.re_sph), num(rx.re_cyl) ? 'CYL ' + lensNum(rx.re_cyl) : ''].filter(Boolean).join(' ')}), per pair. Frame price is separate.` : 'Lens prices are per pair · Frame price is separate') : 'Ask us for prices.', W / 2, H - 26, 22, 500, '#5f6b6a', 'center');
+  return cv;
+}
+const guideText = (quals, priceRows, rx) => [`*${CLINIC_NAME}*`, '*Which lens is right for you?*', ...quals.map(q => { const [a, b] = lensInfo(q);
+    const pr = !priceRows.length ? [] : rx ? [lensPriceFor(priceRows, q, rx)].filter(Boolean) : priceRows.filter(r => r.quality === q).sort(lpSort);
+    return `\n*${q}*\n${a}\nGood for: ${b}` + pr.map(r => `\n${rx ? 'Your number' : lpLabel(r)}: Lens ${money(r.price)}`).join(''); }),
+  priceRows.length ? '\nLens prices are per pair. Frame price is separate.' : '', 'Not sure? Visit us and we will help you choose.'].join('\n');
+// Sheet: tick the lenses to explain for this customer, then send as a picture or text.
+async function sendLensGuide(opts) {
+  const [stock, priceRows] = await Promise.all([DB.list('lens_stock').catch(() => []), DB.list('lens_prices').catch(() => [])]);
+  const have = new Set([...stock.filter(l => num(l.stock) > 0).map(l => l.quality), ...priceRows.map(r => r.quality)]);
+  const own = [...have].filter(q => !LENS_Q.includes(q));
+  const groups = [...LENS_GROUPS, ...(own.length ? [['Your own', own]] : [])];
+  const d = document.createElement('div'); d.className = 'sheet-bg'; d.style.alignItems = 'center';
+  d.innerHTML = `<div class="card sheet" style="border-radius:22px!important;margin:12px;max-width:480px;max-height:92vh;overflow:auto">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Send lens guide</h2><button class="btn" type="button" id="lgX">Close</button></div>
+    <p class="muted" style="margin:6px 0 8px">Tick the lenses to explain to this customer. Ticked now: the ones you stock or have prices for.</p>
+    <div class="row" style="gap:6px;margin-bottom:6px"><button class="btn" type="button" id="lgMine">Only what we have</button><button class="btn" type="button" id="lgNone">Untick all</button></div>
+    ${groups.map(([gname, qs]) => `<div style="margin-top:8px"><b style="font-size:13px;color:var(--muted)">${esc(gname)}</b>${qs.map(q => `<label style="display:flex;gap:8px;align-items:center;padding:5px 0"><input type="checkbox" class="lgq" value="${esc(q)}" ${have.has(q) ? 'checked' : ''} style="width:auto">${esc(q)}${have.has(q) ? ' <span class="badge ready" style="font-size:10px">in shop</span>' : ''}</label>`).join('')}</div>`).join('')}
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="lgPrice" ${priceRows.length ? 'checked' : 'disabled'} style="width:auto">Show lens prices${priceRows.length ? '' : ' (add prices in Lens prices first)'}</label>
+    <div id="lgRxBox"${priceRows.length ? '' : ' style="display:none"'}><label>Customer's glasses number (optional, stronger eye)</label>
+      <div class="grid2"><div>${sphSelect('lgSph', 'SPH: show all prices')}</div><div>${cylSelect('lgCyl')}</div></div>
+      <p class="muted" style="margin:4px 0 0">With a number, each lens shows only the price for that number.</p></div>
+    <label>Customer's WhatsApp number (optional)</label><input id="lgNum" type="tel" placeholder="03XX XXXXXXX">
+    <div class="err" id="lgErr"></div>
+    <button class="big" type="button" id="lgPic" style="width:100%;margin-top:12px">Send as picture</button>
+    <button class="big" type="button" id="lgTxt" style="width:100%;margin-top:10px;background:linear-gradient(180deg,#2fcf6e,#1f9e52);box-shadow:0 5px 0 #13703a">Send as text message</button></div>`;
+  document.body.append(d);
+  const picked = () => [...d.querySelectorAll('.lgq:checked')].map(c => c.value);
+  const prices = () => d.querySelector('#lgPrice').checked ? priceRows : [];
+  const rxOf = () => val('lgSph') ? { re_sph: val('lgSph'), re_cyl: val('lgCyl') || '0.00', le_sph: '', le_cyl: '' } : null;
+  if (opts && opts.rx) { const r = opts.rx, big = vs => vs.map(v => lensNum(v) || '0.00').sort((a, b) => Math.abs(num(b)) - Math.abs(num(a)))[0], sph = big([r.re_sph, r.le_sph]), cyl = big([r.re_cyl, r.le_cyl]);
+    if (num(sph) || num(cyl)) { setPower('lgSph', sph); if (num(cyl)) setPower('lgCyl', cyl); } }
+  if (opts && opts.phone) d.querySelector('#lgNum').value = opts.phone;
+  d.querySelector('#lgX').onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); };
+  d.querySelector('#lgMine').onclick = () => d.querySelectorAll('.lgq').forEach(c => c.checked = have.has(c.value));
+  d.querySelector('#lgNone').onclick = () => d.querySelectorAll('.lgq').forEach(c => c.checked = false);
+  const check = () => { const q = picked(); if (!q.length) { d.querySelector('#lgErr').textContent = 'Tick at least one lens.'; return null; } if (q.length > 14) { d.querySelector('#lgErr').textContent = 'Please tick 14 or fewer, so the picture stays easy to read.'; return null; } return q; };
+  d.querySelector('#lgPic').onclick = () => { const q = check(); if (!q) return; const pr = prices(), n = val('lgNum'), rx = pr.length ? rxOf() : null; d.remove(); shareSlip({ kind: 'canvas', draw: () => drawLensGuide(q, pr, rx) }, 'Lens guide', n); };
+  d.querySelector('#lgTxt').onclick = async () => {
+    const q = check(); if (!q) return; const n = waNumber(val('lgNum')), t = guideText(q, prices(), prices().length ? rxOf() : null);
+    if (window.AndroidWA?.openChat && n.length >= 11) { const pkg = await pickWa(); if (pkg === null) return; AndroidWA.openChat(n, t, pkg); d.remove(); return; }
+    window.open((n.length >= 11 ? 'https://wa.me/' + n : 'https://wa.me/') + '?text=' + encodeURIComponent(t), '_blank'); d.remove();
+  };
+}
+
+/* ---------- Lens price list (price per pair by quality and power range) ---------- */
+const magOpts = (max, sel) => Array.from({ length: Math.round(max / 0.25) + 1 }, (_, i) => (i * 0.25).toFixed(2)).map(v => `<option value="${v}"${Number(v) === Number(sel) ? ' selected' : ''}>${v}</option>`).join('');
+const rng = (a, b) => `${Number(a) ? Number(a).toFixed(2).replace(/\.00$/, '') : '0'} to ${Number(b).toFixed(2).replace(/\.00$/, '')}`;
+const lpLabel = r => `SPH ${rng(r.sph_from, r.sph_to)}${Number(r.cyl_to) > 0 ? ' · CYL ' + rng(r.cyl_from, r.cyl_to) : ' · no CYL'}`;
+const lpSort = (a, b) => (LENS_Q.indexOf(a.quality) + 1 || 999) - (LENS_Q.indexOf(b.quality) + 1 || 999) || String(a.quality).localeCompare(String(b.quality)) || num(a.cyl_from) - num(b.cyl_from) || num(a.sph_from) - num(b.sph_from);
+// "Lens Rs 1,200 · With frame Rs 2,500" (with-frame part only when set)
+const lpPrices = r => `Lens ${money(r.price)}${num(r.price_frame) ? ' · With frame ' + money(r.price_frame) : ''}`;
+// Price per pair for a prescription: uses the stronger eye.
+function lensPriceFor(rows, quality, rx) {
+  if (!quality || !rx) return null;
+  const s = Math.max(...['re', 'le'].map(e => Math.abs(num(lensNum(rx[e + '_sph']) || 0)))), c = Math.max(...['re', 'le'].map(e => Math.abs(num(lensNum(rx[e + '_cyl']) || 0))));
+  return rows.find(r => r.quality === quality && s >= num(r.sph_from) - 1e-6 && s <= num(r.sph_to) + 1e-6 && c >= num(r.cyl_from) - 1e-6 && c <= num(r.cyl_to) + 1e-6) || null;
+}
+function lpText(rows) {
+  const qs = [...new Set(rows.map(r => r.quality))];
+  return [`*${CLINIC_NAME}*`, '*Lens prices* (per pair)', CLINIC_ADDR, ...qs.map(q => `\n*${q}*\n` + rows.filter(r => r.quality === q).map(r => `${lpLabel(r)}: ${lpPrices(r)}${r.notes ? ' (' + r.notes + ')' : ''}`).join('\n')),
+    '\n"Lens" = lenses only (fitted in your own frame). "With frame" = complete glasses with our standard frame. Higher numbers: please ask.'].join('\n');
+}
+async function drawPriceList(rows) {
+  const W = 1080, P = 56, C = schemeColors(), F = '"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+  const qs = [...new Set(rows.map(r => r.quality))], rowH = 58, head = 250, gap = 26;
+  const H = head + 110 + qs.reduce((h, q) => h + 96 + rows.filter(r => r.quality === q).length * rowH + gap, 0) + 120;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const text = (t, x, y, s, w, c, al) => { g.font = `${w} ${s}px ${F}`; g.fillStyle = c; g.textAlign = al || 'left'; g.fillText(t, x, y); g.textAlign = 'left'; };
+  const box = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  g.fillStyle = '#f4f8f7'; g.fillRect(0, 0, W, H);
+  const grad = g.createLinearGradient(0, 0, W, 240); grad.addColorStop(0, C.a2); grad.addColorStop(.5, C.a); grad.addColorStop(1, C.deep);
+  g.fillStyle = grad; g.fillRect(0, 0, W, 232);
+  g.fillStyle = 'rgba(255,255,255,.18)'; box(P, 54, 124, 124, 30); g.fill(); drawLogo(g, P + 10, 62, 104);
+  text(CLINIC_NAME, P + 156, 112, 56, 800, '#fff'); text(CLINIC_ADDR, P + 158, 158, 29, 400, 'rgba(255,255,255,.92)');
+  text('Optical shop · Frames and lenses', P + 158, 198, 23, 400, 'rgba(255,255,255,.78)');
+  g.fillStyle = C.a2; g.fillRect(0, 232, W, 8);
+  const twoCol = rows.some(r => num(r.price_frame));
+  text('LENS PRICES', P, 310, 40, 800, C.deep);
+  if (twoCol) { text('Lens only', W - P - 230, 310, 24, 700, '#5f6b6a', 'right'); text('With frame', W - P - 28, 310, 24, 700, '#5f6b6a', 'right'); }
+  else text('Price per pair', W - P, 310, 26, 600, '#5f6b6a', 'right');
+  const pal = [['#ede9fe', '#6d28d9'], ['#dbeafe', '#1d4ed8'], ['#fce7f3', '#be185d'], ['#dcfce7', '#15803d'], ['#ffedd5', '#c2410c'], ['#e0f2fe', '#0369a1'], ['#fef3c7', '#a16207']];
+  let y = 350;
+  qs.forEach((q, qi) => {
+    const list = rows.filter(r => r.quality === q), h = 96 + list.length * rowH, [bg, fg] = pal[qi % pal.length];
+    g.save(); g.shadowColor = 'rgba(16,24,40,.10)'; g.shadowBlur = 20; g.shadowOffsetY = 5; g.fillStyle = '#fff'; box(P, y, W - 2 * P, h, 24); g.fill(); g.restore();
+    g.fillStyle = bg; box(P, y, W - 2 * P, 74, 24); g.fill(); g.fillRect(P, y + 50, W - 2 * P, 24);
+    text(q, P + 28, y + 50, 34, 800, fg);
+    list.forEach((r, i) => {
+      const ry = y + 74 + i * rowH;
+      if (i % 2) { g.fillStyle = '#f8fafb'; g.fillRect(P + 1, ry, W - 2 * P - 2, rowH); }
+      text(lpLabel(r) + (r.notes && !twoCol ? '  ·  ' + r.notes : ''), P + 28, ry + 38, twoCol ? 25 : 27, 500, '#33403e');
+      if (twoCol) { text(money(r.price), W - P - 230, ry + 39, 28, 800, C.a, 'right'); text(num(r.price_frame) ? money(r.price_frame) : '–', W - P - 28, ry + 39, 28, 800, '#b45309', 'right'); }
+      else text(money(r.price), W - P - 28, ry + 39, 30, 800, C.a, 'right');
+    });
+    y += h + gap;
+  });
+  g.fillStyle = C.soft; g.fillRect(0, H - 100, W, 100);
+  text(twoCol ? 'With frame = complete glasses with our standard frame' : 'Frame price is separate · Higher numbers on request', W / 2, H - 42, 26, 700, C.deep, 'center');
+  return cv;
+}
+function sendPriceList(rows) {
+  if (!rows.length) return toast('Add some prices first');
+  const d = document.createElement('div'); d.className = 'sheet-bg'; d.style.alignItems = 'center';
+  d.innerHTML = `<div class="card sheet" style="border-radius:22px!important;margin:12px;max-width:460px">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Send lens prices</h2><button class="btn" type="button" id="lpClose">Close</button></div>
+    <p class="muted" style="margin:6px 0 0">${rows.length} price${rows.length === 1 ? '' : 's'} in ${new Set(rows.map(r => r.quality)).size} qualit${new Set(rows.map(r => r.quality)).size === 1 ? 'y' : 'ies'}.</p>
+    <label>Customer's WhatsApp number (optional)</label><input id="lpNum" type="tel" placeholder="03XX XXXXXXX">
+    <button class="big" type="button" id="lpPic" style="width:100%;margin-top:12px">Send as picture</button>
+    <button class="big" type="button" id="lpTxt" style="width:100%;margin-top:10px;background:linear-gradient(180deg,#2fcf6e,#1f9e52);box-shadow:0 5px 0 #13703a">Send as text message</button></div>`;
+  document.body.append(d);
+  d.querySelector('#lpClose').onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); };
+  d.querySelector('#lpPic').onclick = () => { const n = val('lpNum'); d.remove(); shareSlip({ kind: 'canvas', draw: () => drawPriceList(rows) }, 'Lens prices', n); };
+  d.querySelector('#lpTxt').onclick = async () => {
+    const n = waNumber(val('lpNum')), t = lpText(rows);
+    if (window.AndroidWA?.openChat && n.length >= 11) { const pkg = await pickWa(); if (pkg === null) return; AndroidWA.openChat(n, t, pkg); d.remove(); return; }
+    window.open((n.length >= 11 ? 'https://wa.me/' + n : 'https://wa.me/') + '?text=' + encodeURIComponent(t), '_blank'); d.remove();
+  };
+}
+async function vLensPrices() {
+  const rows = (await DB.list('lens_prices')).sort(lpSort);
+  const quals = [...new Set([...LENS_Q, ...rows.map(r => r.quality).filter(Boolean)])];
+  let editing = null, pick = new Set(rows.map(r => r.quality));
+  V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Lens prices</h1><a class="btn" href="#/lenses">Lens stock</a></div>
+    <p class="muted" style="margin-top:-6px">Price per pair for each lens quality and number range: lens only, and with frame (complete glasses). Send the whole list to a customer in one tap, and glasses orders show the list price.</p>
+    <button class="big" type="button" id="lpSend" style="width:100%;margin-bottom:10px">Send price list on WhatsApp</button>
+    <button class="big alt" type="button" id="lpGuide" style="width:100%;margin-bottom:12px">Send lens guide (what each lens is for)</button>
+    <div class="card"><h2 id="lpTitle">Add a price</h2>
+      <label>Lens quality *</label>${qualitySelect('lpq', 'CR39', quals, '', '<option value="Other">Other (type a new one)</option>')}
+      <div id="lpqOther" style="display:none"><label>Quality name</label><input id="lpqname"></div>
+      <label>SPH (power, + or −)</label><div class="grid2"><div><select id="lps1">${magOpts(20, 0)}</select></div><div><select id="lps2">${magOpts(20, 2)}</select></div></div>
+      <label>CYL</label><div class="grid2"><div><select id="lpc1">${magOpts(6, 0)}</select></div><div><select id="lpc2">${magOpts(6, 2)}</select></div></div>
+      <p class="muted" style="margin:4px 0 0">From – to. Works for both plus and minus numbers, e.g. SPH 0 to 2 covers −2.00 to +2.00. Set CYL 0 to 0 for lenses with no CYL.</p>
+      <div class="grid2"><div><label>Lens only, per pair (Rs) *</label><input id="lpprice" inputmode="numeric"></div><div><label>With frame (Rs)</label><input id="lpframe" inputmode="numeric" placeholder="complete glasses"></div></div>
+      <label>Note (optional)</label><input id="lpnote" placeholder="e.g. 3 days delivery">
+      <div class="err" id="lperr"></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="lpSave">Add price</button><button class="btn" id="lpCancel" style="display:none">Cancel edit</button><button class="btn" id="lpDel" style="display:none;color:var(--danger)">Delete</button></div></div>
+    <div id="lpList"></div>`);
+  const qName = () => val('lpq') === 'Other' ? val('lpqname').trim() : val('lpq');
+  $('#lpq').onchange = () => { $('#lpqOther').style.display = val('lpq') === 'Other' ? '' : 'none'; };
+  const list = () => {
+    const qs = [...new Set(rows.map(r => r.quality))];
+    $('#lpList').innerHTML = qs.map(q => `<div class="card" style="padding:4px 12px"><div class="row" style="justify-content:space-between;align-items:center;margin:10px 0 4px">
+        <h2 style="margin:0">${esc(q)}</h2><label class="muted" style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" data-lpq="${esc(q)}" ${pick.has(q) ? 'checked' : ''} style="width:auto"> In list</label></div>
+      ${rows.filter(r => r.quality === q).map(r => `<div class="list-item" data-lpe="${r.id}" style="cursor:pointer"><div class="grow"><b>${esc(lpLabel(r))}</b>${r.notes ? `<div class="muted">${esc(r.notes)}</div>` : ''}</div><div style="text-align:right"><span class="fprice">${money(r.price)}</span>${num(r.price_frame) ? `<div class="muted" style="font-size:12px;margin-top:3px">With frame <b style="color:#b45309">${money(r.price_frame)}</b></div>` : ''}</div></div>`).join('')}</div>`).join('')
+      || '<div class="card"><p class="muted">No prices yet. Add your first one above, e.g. CR39, SPH 0 to 2, CYL 0 to 2, Rs 1,200.</p></div>';
+    document.querySelectorAll('[data-lpq]').forEach(c => c.onchange = () => { c.checked ? pick.add(c.dataset.lpq) : pick.delete(c.dataset.lpq); });
+    document.querySelectorAll('[data-lpq]').forEach(c => c.onclick = e => e.stopPropagation());
+    document.querySelectorAll('[data-lpe]').forEach(el => el.onclick = () => {
+      editing = rows.find(r => r.id === el.dataset.lpe);
+      $('#lpq').value = quals.includes(editing.quality) ? editing.quality : 'Other'; if ($('#lpq').value === 'Other') { $('#lpqname').value = editing.quality; $('#lpqOther').style.display = ''; }
+      $('#lps1').value = num(editing.sph_from).toFixed(2); $('#lps2').value = num(editing.sph_to).toFixed(2); $('#lpc1').value = num(editing.cyl_from).toFixed(2); $('#lpc2').value = num(editing.cyl_to).toFixed(2);
+      $('#lpprice').value = num(editing.price) || ''; $('#lpframe').value = num(editing.price_frame) || ''; $('#lpnote').value = editing.notes || '';
+      $('#lpTitle').textContent = 'Edit price'; $('#lpSave').textContent = 'Save changes'; $('#lpCancel').style.display = ''; $('#lpDel').style.display = ''; window.scrollTo(0, 0);
+    });
+  };
+  $('#lpSend').onclick = () => sendPriceList(rows.filter(r => pick.has(r.quality)));
+  $('#lpGuide').onclick = () => sendLensGuide();
+  $('#lpCancel').onclick = () => vLensPrices();
+  $('#lpDel').onclick = async () => {
+    if (!editing || !(await confirmBox('Delete this price?', esc(editing.quality + ' · ' + lpLabel(editing))))) return;
+    try { await DB.call('remove', 'lens_prices', editing.id); DB.drop('lens_prices'); toast('Deleted'); vLensPrices(); } catch (e) { errorBox(e.message); }
+  };
+  $('#lpSave').onclick = async () => {
+    const quality = qName(), s1 = num(val('lps1')), s2 = num(val('lps2')), c1 = num(val('lpc1')), c2 = num(val('lpc2')), price = num(val('lpprice'));
+    if (!quality) { $('#lperr').textContent = 'Choose the lens quality.'; return; }
+    if (!price) { $('#lperr').textContent = 'Type the price per pair.'; return; }
+    if (s2 < s1 || c2 < c1) { $('#lperr').textContent = 'The "to" number must be the same or bigger than the "from" number.'; return; }
+    $('#lpSave').disabled = true; $('#lperr').textContent = '';
+    const data = { quality, sph_from: s1.toFixed(2), sph_to: s2.toFixed(2), cyl_from: c1.toFixed(2), cyl_to: c2.toFixed(2), price, price_frame: num(val('lpframe')) || '', notes: val('lpnote') };
+    try {
+      if (editing) await DB.update('lens_prices', editing.id, data); else await DB.insert('lens_prices', { id: uid(), created_at: nowIso(), ...data });
+      DB.drop('lens_prices'); toast(editing ? 'Saved' : 'Price added'); vLensPrices();
+    } catch (e) { $('#lperr').textContent = e.message; $('#lpSave').disabled = false; }
+  };
+  list();
+}
+
 /* ---------- AI: read a lens stock list, bill or delivery paper ---------- */
 const LENS_PROMPT = () => 'This is a photo of a lens stock list, supplier bill or delivery paper from an optical shop in Pakistan (it may be handwritten). '
   + 'Read every lens line. Return JSON {"lines": "...", "count_unit": "single" or "pair", "note": "..."} where "lines" is ONE string with one lens per line, '
@@ -1973,7 +2328,7 @@ async function vLenses(filter) {
   filter = filter && quals.includes(decodeURIComponent(filter)) ? decodeURIComponent(filter) : '';
   const total = stock.reduce((s, l) => s + num(l.stock), 0);
   let editing = null;
-  V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Lens stock</h1><a class="btn" href="#/medicines">Medicines</a></div>
+  V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Lens stock</h1><div class="row" style="gap:8px"><a class="btn primary" href="#/prices">Lens prices</a><a class="btn" href="#/medicines">Medicines</a></div></div>
     <p class="muted" style="margin-top:-6px">Counted as single lenses: one pair of glasses uses 2. ${total} lens${total === 1 ? '' : 'es'} in stock. When a glasses order is saved, its lenses are taken from here.</p>
     <div class="card"><h2>Read a stock list or bill with AI</h2>
       <p class="muted" style="margin-top:-4px">Take a photo of the supplier's bill or your stock list. AI reads the quality, numbers and quantities, and you check them before adding.</p>
@@ -1991,6 +2346,7 @@ async function vLenses(filter) {
       <div class="err" id="err"></div>
       <div class="row" style="margin-top:10px"><button class="btn primary" id="lsave">Add to stock</button><button class="btn" id="lcancel" style="display:none">Cancel edit</button><button class="btn" id="ldel" style="display:none;color:var(--danger)">Delete this number</button></div></div>
     <div class="chips" style="margin-bottom:10px">${['', ...quals.filter(q => q === filter || stock.some(l => l.quality === q))].map(q => `<a class="chip${q === filter ? ' on' : ''}" href="#/lenses/${encodeURIComponent(q)}" style="text-decoration:none">${q ? esc(q) : 'All'}</a>`).join('')}</div>
+    ${filter ? `<div class="row" style="margin:-2px 0 10px;align-items:center;gap:8px"><span class="muted">${stock.filter(l => l.quality === filter).length} numbers in ${esc(filter)}</span><button class="btn" type="button" id="lren">Rename this quality</button></div>` : '<p class="muted" style="margin:-2px 0 10px">Tap a quality above to rename it. Tap any line below to change its number or quantity.</p>'}
     <div style="display:flex;gap:8px;margin-bottom:10px"><input class="search" id="lfind" placeholder="Find a number, e.g. -1.50" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="llow" type="button">Low stock</button></div>
     <div id="llist"></div>`);
   let low = false;
@@ -2035,6 +2391,36 @@ async function vLenses(filter) {
       $('#lsave').textContent = 'Save'; $('#lcancel').style.display = ''; $('#ldel').style.display = '';
       drawForm(); window.scrollTo(0, 0);
     });
+  };
+  // Rename a whole quality (e.g. "Bluecut" → "Bluecut blue"). Same numbers already in the new name are merged.
+  if ($('#lren')) $('#lren').onclick = () => {
+    const d = document.createElement('div'); d.className = 'sheet-bg'; d.style.alignItems = 'center';
+    d.innerHTML = `<div class="card sheet" style="border-radius:22px!important;margin:16px;max-width:440px">
+      <h2 style="margin:0 0 4px">Rename "${esc(filter)}"</h2><p class="muted" style="margin:0 0 6px">Changes the name on all ${stock.filter(l => l.quality === filter).length} numbers, and in Lens prices.</p>
+      <label>New name</label>${qualitySelect('rnq', '', quals.filter(q => q !== filter), '<option value="">Choose…</option>', '<option value="Other">Other (type a new name)</option>')}
+      <div id="rnOther" style="display:none"><label>Type the name</label><input id="rnname" value="${esc(filter)}"></div>
+      <div class="err" id="rnerr"></div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="rnGo">Rename</button><button class="btn" type="button" id="rnX">Cancel</button></div></div>`;
+    document.body.append(d);
+    d.querySelector('#rnq').onchange = () => { d.querySelector('#rnOther').style.display = val('rnq') === 'Other' ? '' : 'none'; };
+    d.querySelector('#rnX').onclick = () => d.remove();
+    d.querySelector('#rnGo').onclick = async () => {
+      const to = (val('rnq') === 'Other' ? val('rnname') : val('rnq')).trim();
+      if (!to || to === filter) { d.querySelector('#rnerr').textContent = 'Choose or type a different name.'; return; }
+      d.querySelector('#rnGo').disabled = true; d.querySelector('#rnerr').textContent = 'Renaming…';
+      try {
+        let merged = 0;
+        for (const l of stock.filter(x => x.quality === filter)) {
+          const same = stock.find(x => x.quality === to && lensNum(x.sph) === lensNum(l.sph) && (lensNum(x.cyl) || '0.00') === (lensNum(l.cyl) || '0.00'));
+          if (same) { await DB.update('lens_stock', same.id, { stock: num(same.stock) + num(l.stock), sold: num(same.sold) + num(l.sold) }); same.stock = String(num(same.stock) + num(l.stock)); await DB.call('remove', 'lens_stock', l.id); merged++; }
+          else await DB.update('lens_stock', l.id, { quality: to });
+        }
+        const prices = await DB.list('lens_prices').catch(() => []);
+        for (const r of prices.filter(x => x.quality === filter)) await DB.update('lens_prices', r.id, { quality: to });
+        DB.drop('lens_stock'); DB.drop('lens_prices'); d.remove();
+        toast(`Renamed to ${to}${merged ? ' · ' + merged + ' merged' : ''}`); go('#/lenses/' + encodeURIComponent(to));
+      } catch (e) { d.querySelector('#rnerr').textContent = e.message; d.querySelector('#rnGo').disabled = false; }
+    };
   };
   $('#lfind').oninput = list;
   $('#llow').onclick = () => { low = !low; $('#llow').classList.toggle('primary', low); list(); };
@@ -2094,6 +2480,7 @@ async function vOrder(pid, checkupId) {
   const base = (checkupId && chk.find(c => c.id === checkupId)) || chk[0];
   const outside = walkIn || !base;
   const lensStock = await DB.list('lens_stock').catch(() => []);
+  const priceRows = await DB.list('lens_prices').catch(() => []);
   const frameList = (await DB.list('frames').catch(() => [])).filter(f => num(f.stock) > 0).sort((a, b) => frameName(a).localeCompare(frameName(b)));
   const lensQuals = [...new Set([...LENS_Q, ...lensStock.map(l => l.quality).filter(Boolean)])];
   V(`<h1>New glasses order</h1><p class="muted">${walkIn ? 'Customer with a prescription from another doctor' : esc(p.name) + ' · ' + esc(p.phone)} · by ${esc(staff)}</p>
@@ -2151,7 +2538,17 @@ async function vOrder(pid, checkupId) {
   draw();
   if ($('#framePick')) $('#framePick').onchange = () => { const f = frameList.find(x => x.id === val('framePick')); if (!f) return; $('#frame').value = [frameName(f), f.color].filter(Boolean).join(' · '); if (num(f.price)) $('#frame_price').value = num(f.price); draw(); };
   const lq = () => { const q = val('lens_quality'); return q === 'Not from stock' ? '' : q; };
-  const drawLens = () => { const q = val('lens_quality'); $('#lensCheck').innerHTML = q === 'Not from stock' ? '<span class="muted">Lenses will not be taken from stock.</span>' : lensPlanHtml(lensPlan(lensStock, q, readKeys(RXKEYS)), q); };
+  let autoLens = false;
+  const drawLens = () => {
+    const q = val('lens_quality'), rx = readKeys(RXKEYS);
+    $('#lensCheck').innerHTML = q === 'Not from stock' ? '<span class="muted">Lenses will not be taken from stock.</span>' : lensPlanHtml(lensPlan(lensStock, q, rx), q);
+    const lp = q && q !== 'Not from stock' ? lensPriceFor(priceRows, q, rx) : null;
+    if (lp) {
+      $('#lensCheck').innerHTML += `<div style="margin-top:4px">List price: <b>${money(lp.price)}</b> <span class="muted">(${esc(lpLabel(lp))})</span></div>`;
+      if (!val('lens_price') || autoLens) { $('#lens_price').value = num(lp.price); autoLens = true; $('#lens_price').dispatchEvent(new Event('input')); }
+    }
+  };
+  $('#lens_price').addEventListener('input', e => { if (e.isTrusted) autoLens = false; });
   $('#lens_quality').addEventListener('change', drawLens);
   RXKEYS.forEach(k => { const i = $('#' + k); if (i) i.addEventListener('input', drawLens); });
   drawLens();
@@ -2197,7 +2594,7 @@ async function vOrders(filter) {
   filter = filter || 'active';
   const [ords, pm] = await Promise.all([DB.list('optical_orders'), patientMap()]);
   const shown = ords.filter(o => filter === 'all' ? true : filter === 'delivered' ? o.status === 'delivered' : filter === 'ready' ? o.status === 'ready' : filter === 'due' ? num(o.balance) > 0 : o.status !== 'delivered');
-  V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Glasses orders</h1><div class="row" style="gap:8px"><a class="btn" href="#/lenses">Lens stock</a><a class="btn primary" href="#/order/new">+ New order</a></div></div>
+  V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Glasses orders</h1><div class="row" style="gap:8px"><button class="btn" type="button" onclick="sendLensGuide()">Lens guide</button><a class="btn" href="#/prices">Lens prices</a><a class="btn" href="#/lenses">Lens stock</a><a class="btn primary" href="#/order/new">+ New order</a></div></div>
     <div class="chips" style="margin-bottom:12px">${[['active', 'In progress'], ['ready', 'Ready'], ['due', 'Balance due'], ['delivered', 'Delivered'], ['all', 'All']].map(([k, l]) => `<a class="chip${k === filter ? ' on' : ''}" href="#/orders/${k}" style="text-decoration:none">${l}</a>`).join('')}</div>
     <div class="card" style="padding:4px 12px">${shown.map(o => { const p = pm[o.patient_id] || {}; return `<a class="list-item" href="#/order-detail/${o.id}"><div class="grow"><b>${esc(p.name || 'Unknown')}</b> <span class="muted">${esc(p.phone || '')}</span>
       <div class="muted">${esc(orderSummary(o))}${o.delivery_date ? ' · due ' + fmtDate(o.delivery_date) : ''}</div></div>
@@ -2714,7 +3111,7 @@ async function vLogin() {
 }
 
 /* ---------- Router ---------- */
-const ROUTES = { frames: vFrames, docs: vDocs, lenses: vLenses, home: vHome, staff: vSettings, 'patient-form': vPatientForm, patient: vPatient, checkup: vCheckup, sale: vSale, medicines: vMedicines, order: vOrder, orders: vOrders, 'order-detail': vOrderDetail, reports: vReports, settings: vSettings, import: vImport, today: vToday, customers: vCustomers, items: vItemSale };
+const ROUTES = { prices: vLensPrices, frames: vFrames, docs: vDocs, lenses: vLenses, home: vHome, staff: vSettings, 'patient-form': vPatientForm, patient: vPatient, checkup: vCheckup, sale: vSale, medicines: vMedicines, order: vOrder, orders: vOrders, 'order-detail': vOrderDetail, reports: vReports, settings: vSettings, import: vImport, today: vToday, customers: vCustomers, items: vItemSale };
 const navStack = [];
 function goBack() { const prev = navStack[navStack.length - 2]; go(prev || '#/home'); }
 async function render() {
