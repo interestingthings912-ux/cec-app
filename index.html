@@ -147,6 +147,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 /* ---------- Basics ---------- */
 const STAFF = ['Samra Khan', 'Aamir Abbas', 'Ahmer Irshad'];
 const PAY = ['Cash', 'Easypaisa', 'Bank'];
+// Payments added to a glasses order after it was saved (e.g. an advance that was forgotten): [{amt, pay, at, by}]
+const orderPays = o => Array.isArray(o && o.payments) ? o.payments : [];
+const orderPaid = o => num(o.advance) + orderPays(o).reduce((a, p) => a + num(p.amt), 0) + num(o.balance_collected);
 const FEE = 700;
 const TABLES = ['patients', 'checkups', 'medicines', 'medicine_sales', 'optical_orders'];
 const ICON = {
@@ -682,22 +685,33 @@ function msgSale(p, s) {
     (num(s.discount) ? 'Discount: ' + money(s.discount) + '\n' : '') + `*Total: ${money(s.total)}*${s.payment ? ' (paid by ' + s.payment + ')' : ''}`].join('\n\n');
 }
 // Frame and lens shown on slips: [['Frame', …], ['Lens quality', …]] (only what was filled in).
+// Reading glasses from a full card: SPH + ADD for each eye (CYL and AXIS stay), ADD removed. null if the card has no ADD.
+function readingRx(rx) {
+  rx = rx || {}; if (!['re', 'le'].some(e => num(lensNum(rx[e + '_add'])))) return null;
+  const out = Object.assign({}, rx);
+  ['re', 'le'].forEach(e => { const add = num(lensNum(rx[e + '_add'])); if (!add && !rx[e + '_sph'] && !rx[e + '_cyl']) return;
+    out[e + '_sph'] = lensNum(num(lensNum(rx[e + '_sph']) || 0) + add) || '0.00'; out[e + '_add'] = ''; });
+  return out;
+}
+// Distance glasses only: the card without ADD.
+const distanceRx = rx => { const out = Object.assign({}, rx || {}); out.re_add = ''; out.le_add = ''; return out; };
+const USE_FOR = ['Full number (as on card)', 'Reading only', 'Distance only'];
 function orderItems(o) {
   if (!o || o.item_type === 'Contact lenses') return o && o.contact_lens ? [['Contact lenses', o.contact_lens]] : [];
   const q = o.lens_quality && o.lens_quality !== 'Not from stock' ? o.lens_quality : [o.lens_material, (o.coatings || []).join(', ')].filter(Boolean).join(' · ');
-  return [['Frame', o.frame], ['Lens quality', [q, o.lens_type && o.lens_type !== 'Single vision' ? o.lens_type : ''].filter(Boolean).join(' · ')]].filter(x => x[1]);
+  return [...(o.use_for && o.use_for !== USE_FOR[0] ? [['Glasses for', o.use_for === 'Reading only' ? 'Reading (near)' : 'Distance']] : []), ['Frame', o.frame], ['Lens quality', [q, o.lens_type && o.lens_type !== 'Single vision' ? o.lens_type : ''].filter(Boolean).join(' · ')]].filter(x => x[1]);
 }
 const itemsText = o => orderItems(o).map(([k, v]) => k + ': ' + v).join('\n');
 function msgOrder(p, o) {
   return [waHead(p), `*${o.item_type || 'Glasses'} order* · ${fmtDate(o.created_at)}\nStatus: ${STATUS[o.status] || ''}${o.delivery_date ? '\nDelivery: ' + fmtDate(o.delivery_date) : ''}`,
     itemsText(o), rxBlock(o.rx) + (o.prescribed_by ? '\nPrescribed by: ' + o.prescribed_by : ''),
-    `Total: ${money(o.total)}\nPaid: ${money(num(o.advance) + num(o.balance_collected))}\n*Balance: ${money(o.balance)}*`].filter(Boolean).join('\n\n');
+    `Total: ${money(o.total)}\nPaid: ${money(orderPaid(o))}\n*Balance: ${money(o.balance)}*`].filter(Boolean).join('\n\n');
 }
 function msgPending(p, orders) {
   const due = orders.filter(o => num(o.balance) > 0);
   const total = due.reduce((a, o) => a + num(o.balance), 0);
   return [waHead(p), '*Pending payment slip* · ' + fmtDate(new Date()),
-    due.map(o => `• ${o.item_type || 'Glasses'} (${fmtDate(o.created_at)}): total ${money(o.total)}, paid ${money(num(o.advance) + num(o.balance_collected))}, *due ${money(o.balance)}*`).join('\n'),
+    due.map(o => `• ${o.item_type || 'Glasses'} (${fmtDate(o.created_at)}): total ${money(o.total)}, paid ${money(orderPaid(o))}, *due ${money(o.balance)}*`).join('\n'),
     `*Total due: ${money(total)}*`, `Please pay at the shop or by *Easypaisa: ${EASYPAISA}* (${CLINIC_NAME}), and send us the payment screenshot. Thank you!`].join('\n\n');
 }
 function msgReady(p, o) {
@@ -986,7 +1000,7 @@ function slipSale(p, s) {
     totals: [...(num(s.discount) ? [['Discount', money(s.discount)]] : []), ['Total', money(s.total), 'big'], ['Paid by', s.payment || 'Cash']] };
 }
 function slipOrder(p, o) {
-  const paid = num(o.advance) + num(o.balance_collected), c = o.item_type === 'Contact lenses';
+  const paid = orderPaid(o), c = o.item_type === 'Contact lenses';
   return { title: c ? 'Contact lens order' : 'Glasses order receipt', date: fmtDate(o.created_at),
     fields: pFields(p, [...orderItems(o), ['Status', STATUS[o.status]], ['Delivery date', o.delivery_date ? fmtDate(o.delivery_date) : '-']]),
     rx: o.rx, rxNote: o.prescribed_by && o.prescribed_by !== CLINIC_NAME ? 'Prescription by ' + o.prescribed_by : '',
@@ -1200,6 +1214,7 @@ async function vHome() {
     + sales.filter(s => isToday(s.created_at)).reduce((a, s) => a + num(s.total), 0)
     + ords.filter(o => isToday(o.created_at)).reduce((a, o) => a + num(o.advance), 0)
     + ords.filter(o => isToday(o.delivered_at)).reduce((a, o) => a + num(o.balance_collected), 0)
+    + ords.reduce((a, o) => a + orderPays(o).filter(p => isToday(p.at)).reduce((b, p) => b + num(p.amt), 0), 0)
     + isales.filter(x => isToday(x.created_at)).reduce((a, x) => a + num(x.total), 0);
   const ready = ords.filter(o => o.status === 'ready').length;
   const hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
@@ -2471,7 +2486,7 @@ async function vLenses(filter) {
 /* ---------- Glasses and contact lens orders ---------- */
 function orderSummary(o) {
   if (o.item_type === 'Contact lenses') return 'Contact lenses' + (o.contact_lens ? ': ' + o.contact_lens : '');
-  return [o.frame, o.lens_type, o.lens_quality && o.lens_quality !== 'Not from stock' ? o.lens_quality : '', (o.coatings || []).join(', ')].filter(Boolean).join(' · ') || 'Glasses';
+  return [o.use_for === 'Reading only' ? 'Reading glasses' : o.use_for === 'Distance only' ? 'Distance glasses' : '', o.frame, o.lens_type, o.lens_quality && o.lens_quality !== 'Not from stock' ? o.lens_quality : '', (o.coatings || []).join(', ')].filter(Boolean).join(' · ') || 'Glasses';
 }
 async function vOrder(pid, checkupId) {
   const walkIn = !pid || pid === 'new';
@@ -2502,6 +2517,8 @@ async function vOrder(pid, checkupId) {
       <div id="gfields">
         ${frameList.length ? `<label>Pick frame from catalog</label><select id="framePick"><option value="">Not from catalog (type below)</option>${frameList.map(f => `<option value="${f.id}">${esc(frameName(f) + (f.color ? ' · ' + f.color : '') + (num(f.price) ? ' · ' + money(f.price) : '') + ' · ' + f.stock + ' in stock')}</option>`).join('')}</select>` : ''}
         <div class="grid2"><div><label>Frame (brand or code)</label><input id="frame"></div><div><label>Frame price (Rs)</label><input id="frame_price" inputmode="numeric" class="calc"></div></div>
+        <label>Glasses for</label>${chips('use_for', USE_FOR, USE_FOR[0])}
+        <div class="demo" id="useNote" style="display:none;margin:8px 0 4px"></div>
         <label>Lens type</label>${chips('lens_type', ['Single vision', 'Bifocal', 'Progressive'], 'Single vision')}
         <label>Lens quality</label>${qualitySelect('lens_quality', '', lensQuals, '<option value="">Choose lens quality</option>', '<option value="Not from stock">Not from stock (order from lab)</option>')}
         <div class="demo" id="lensCheck" style="margin:8px 0 4px"></div>
@@ -2538,9 +2555,25 @@ async function vOrder(pid, checkupId) {
   draw();
   if ($('#framePick')) $('#framePick').onchange = () => { const f = frameList.find(x => x.id === val('framePick')); if (!f) return; $('#frame').value = [frameName(f), f.color].filter(Boolean).join(' · '); if (num(f.price)) $('#frame_price').value = num(f.price); draw(); };
   const lq = () => { const q = val('lens_quality'); return q === 'Not from stock' ? '' : q; };
+  // The number the lenses are made in: full card, reading (SPH + ADD) or distance (no ADD).
+  const useFor = () => chipVal('use_for') || USE_FOR[0];
+  const orderRx = () => { const rx = readKeys(RXKEYS), u = useFor(); return u === 'Reading only' ? (readingRx(rx) || rx) : u === 'Distance only' ? distanceRx(rx) : rx; };
+  const eyeTxt = (rx, e) => [lensNum(rx[e + '_sph']) || '0.00', num(lensNum(rx[e + '_cyl'])) ? lensNum(rx[e + '_cyl']) + (rx[e + '_axis'] ? ' × ' + rx[e + '_axis'] : '') : ''].filter(Boolean).join(' / ');
+  const drawUse = () => {
+    const u = useFor(), rx = readKeys(RXKEYS), box = $('#useNote');
+    if (u === USE_FOR[0]) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    if (u === 'Reading only') {
+      const r = readingRx(rx);
+      box.innerHTML = r ? `<b>Reading number</b> (SPH + ADD), used for these lenses:<div>Right: <b>${esc(eyeTxt(r, 're'))}</b></div><div>Left: <b>${esc(eyeTxt(r, 'le'))}</b></div><div class="muted">The full card number is kept with the order.</div>`
+        : '<span class="err">This number has no ADD (reading) value. Type the ADD in the table above, or choose another option.</span>';
+      document.querySelectorAll('[data-group="lens_type"] .chip').forEach(c => c.classList.toggle('on', c.dataset.v === 'Single vision'));
+    } else box.innerHTML = `<b>Distance number</b> (ADD left out):<div>Right: <b>${esc(eyeTxt(rx, 're'))}</b></div><div>Left: <b>${esc(eyeTxt(rx, 'le'))}</b></div>`;
+  };
   let autoLens = false;
   const drawLens = () => {
-    const q = val('lens_quality'), rx = readKeys(RXKEYS);
+    drawUse();
+    const q = val('lens_quality'), rx = orderRx();
     $('#lensCheck').innerHTML = q === 'Not from stock' ? '<span class="muted">Lenses will not be taken from stock.</span>' : lensPlanHtml(lensPlan(lensStock, q, rx), q);
     const lp = q && q !== 'Not from stock' ? lensPriceFor(priceRows, q, rx) : null;
     if (lp) {
@@ -2550,12 +2583,14 @@ async function vOrder(pid, checkupId) {
   };
   $('#lens_price').addEventListener('input', e => { if (e.isTrusted) autoLens = false; });
   $('#lens_quality').addEventListener('change', drawLens);
+  document.querySelector('[data-group="use_for"]').addEventListener('change', drawLens);
   RXKEYS.forEach(k => { const i = $('#' + k); if (i) i.addEventListener('input', drawLens); });
   drawLens();
   $('#save').onclick = async () => {
     const { t, bal } = totals();
     if (walkIn && (!val('name') || !val('phone'))) { $('#err').textContent = 'Enter the customer\'s name and mobile number.'; return; }
     if (!t) { $('#err').textContent = 'Enter a price.'; return; }
+    if (!isC() && useFor() === 'Reading only' && !readingRx(readKeys(RXKEYS))) { $('#err').textContent = 'This number has no ADD (reading) value. Type the ADD, or choose "Full number (as on card)".'; return; }
     $('#save').disabled = true;
     try {
       let patientId = pid;
@@ -2574,10 +2609,11 @@ async function vOrder(pid, checkupId) {
       }
       const card_path = cardBlob ? await DB.putImage(cardBlob) : null;
       const c = isC();
-      const rxNow = readKeys(RXKEYS);
+      const rxCard = readKeys(RXKEYS), rxNow = c ? rxCard : orderRx();
       const lens_used = c || !lq() ? [] : lensPlan(lensStock, lq(), rxNow).filter(x => x.ok).map(x => ({ eye: x.eye, id: x.lens.id, quality: x.lens.quality, sph: lensNum(x.lens.sph), cyl: lensNum(x.lens.cyl) }));
       const pickedFrame = !c && val('framePick') && frameList.find(x => x.id === val('framePick'));
-      const o = await DB.insert('optical_orders', { lens_quality: c ? '' : val('lens_quality'), lens_used, frame_id: pickedFrame ? pickedFrame.id : '', id: uid(), patient_id: patientId, checkup_id: outside ? null : base.id, prescribed_by: outside ? val('prescribed_by') : 'City Eyecare Center', created_at: nowIso(), created_by: staff, rx: readKeys(RXKEYS), card_path,
+      const o = await DB.insert('optical_orders', { lens_quality: c ? '' : val('lens_quality'), lens_used, frame_id: pickedFrame ? pickedFrame.id : '', id: uid(), patient_id: patientId, checkup_id: outside ? null : base.id, prescribed_by: outside ? val('prescribed_by') : 'City Eyecare Center', created_at: nowIso(), created_by: staff, rx: rxNow, card_path,
+        use_for: c ? '' : useFor(), rx_card: !c && useFor() !== USE_FOR[0] ? rxCard : '',
         item_type: c ? 'Contact lenses' : 'Glasses',
         frame: c ? '' : val('frame'), frame_price: c ? 0 : num(val('frame_price')), lens_type: c ? '' : chipVal('lens_type'), lens_material: c ? '' : chipVal('lens_material'),
         coatings: c ? [] : chipVal('coatings'), lens_price: c ? 0 : num(val('lens_price')), contact_lens: c ? val('contact_lens') : '', contact_price: c ? num(val('contact_price')) : 0,
@@ -2608,14 +2644,20 @@ async function vOrderDetail(id) {
     <div class="card"><a href="#/patient/${p.id}"><b>${esc(p.name)}</b></a> <span class="muted">${esc(p.phone)}</span>
       <p style="margin:8px 0">${esc(orderSummary(o))}${o.lens_material ? ' · ' + esc(o.lens_material) : ''}</p>
       <div class="demo" style="margin:6px 0;${hasRx(o.rx) ? 'background:var(--accent-soft);border-color:var(--accent)' : ''}">
-        <b>Glasses number:</b> ${hasRx(o.rx) ? esc(rxSummary(o.rx)) : 'not added yet'}${o.prescribed_by ? ' · Prescribed by ' + esc(o.prescribed_by) : ''}
+        ${o.use_for && o.use_for !== USE_FOR[0] ? `<div style="margin-bottom:4px"><span class="badge ready">${o.use_for === 'Reading only' ? 'Reading glasses' : 'Distance glasses'}</span></div>` : ''}<b>${o.use_for === 'Reading only' ? 'Reading number (made in):' : 'Glasses number:'}</b> ${hasRx(o.rx) ? esc(rxSummary(o.rx)) : 'not added yet'}${o.prescribed_by ? ' · Prescribed by ' + esc(o.prescribed_by) : ''}
+        ${o.rx_card && hasRx(o.rx_card) ? `<div class="muted" style="margin-top:4px">Full card number: ${esc(rxSummary(o.rx_card))}</div>` : ''}
         <div class="row" style="margin-top:8px">${o.card_path ? '<button class="btn" id="readCardNow" type="button">Read card with AI</button>' : ''}<button class="btn" id="editRx" type="button">${hasRx(o.rx) ? 'Edit' : 'Type it in'}</button></div>
         <div id="rxEdit"></div><p class="muted" id="rxNote" style="margin:6px 0 0"></p></div>
       ${o.item_type !== 'Contact lenses' && o.lens_quality && o.lens_quality !== 'Not from stock' ? `<div class="demo" style="margin:6px 0"><b>Lenses: ${esc(o.lens_quality)}</b>${['R', 'L'].map(e => { const u = (o.lens_used || []).find(x => x.eye === e); const need = eyeLens(o.rx, e === 'R' ? 're' : 'le'); return need || u ? `<div>${e === 'R' ? 'Right' : 'Left'}: ${u ? 'taken from stock ✓ (' + esc(lensLabel(u)) + ')' : '<b style="color:var(--danger)">order from lab</b>'}</div>` : ''; }).join('')}</div>` : ''}
       <p class="muted">Ordered ${fmtDate(o.created_at)} by ${esc(o.created_by)}${o.delivery_date ? ' · Delivery ' + fmtDate(o.delivery_date) : ''}</p>
       <table class="rep"><tr><td>Total</td><td>${money(o.total)}</td></tr><tr><td>${o.payment ? 'Advance (' + esc(o.payment) + ')' : 'Paid'}</td><td>${money(o.advance)}</td></tr>
+      ${orderPays(o).map((p, i) => `<tr><td>Payment (${esc(p.pay || 'Cash')}) · ${fmtDate(p.at)} <a href="#" data-unpay="${i}" style="font-size:12px;color:var(--danger)">remove</a></td><td>${money(p.amt)}</td></tr>`).join('')}
       ${num(o.balance_collected) > 0 ? `<tr><td>Balance collected (${esc(o.balance_payment)})</td><td>${money(o.balance_collected)}</td></tr>` : ''}
-      <tr><td>Balance due</td><td style="color:${num(o.balance) > 0 ? 'var(--danger)' : 'inherit'}">${money(o.balance)}</td></tr></table></div>
+      <tr><td>Balance due</td><td style="color:${num(o.balance) > 0 ? 'var(--danger)' : 'inherit'}">${money(o.balance)}</td></tr></table>
+      ${num(o.balance) > 0 && o.status !== 'delivered' ? `<button class="btn" type="button" id="addPay" style="width:100%;margin-top:10px">+ Add payment received</button>
+      <div id="payBox" style="display:none;margin-top:10px"><div class="grid2"><div><label>Amount received (Rs)</label><input id="payAmt" inputmode="numeric" value="${num(o.balance)}"></div><div><label>Received on</label>${chips('payWhen', ['Today', 'Order day'], 'Today')}</div></div>
+        <label>Paid by</label>${chips('payBy', PAY, 'Cash')}<div class="err" id="payErr"></div>
+        <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="paySave">Save payment</button><button class="btn" type="button" id="payX">Cancel</button></div></div>` : ''}</div>
     <div class="card"><h2>Status: ${STATUS[o.status]}</h2>
       <div class="chips" style="margin-bottom:12px">${Object.keys(STATUS).map(s => `<span class="chip${s === o.status ? ' on' : ''}" style="cursor:default">${STATUS[s]}</span>`).join('')}</div>
       <div id="deliverBox"></div>
@@ -2644,6 +2686,29 @@ async function vOrderDetail(id) {
       catch (e) { $('#rxNote').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
     };
   };
+  // Add a payment received after the order was saved (e.g. a forgotten advance)
+  if ($('#addPay')) {
+    $('#addPay').onclick = () => { $('#payBox').style.display = ''; $('#addPay').style.display = 'none'; $('#payAmt').focus(); };
+    $('#payX').onclick = () => { $('#payBox').style.display = 'none'; $('#addPay').style.display = ''; };
+    $('#paySave').onclick = async () => {
+      const amt = Math.round(num(val('payAmt')));
+      if (amt <= 0) { $('#payErr').textContent = 'Type the amount received.'; return; }
+      if (amt > num(o.balance)) { $('#payErr').textContent = `That is more than the balance due (${money(o.balance)}).`; return; }
+      $('#paySave').disabled = true;
+      const at = chipVal('payWhen') === 'Order day' ? o.created_at : nowIso();
+      try {
+        await DB.update('optical_orders', id, { payments: [...orderPays(o), { amt, pay: chipVal('payBy') || 'Cash', at, by: staff }], balance: num(o.balance) - amt });
+        DB.drop('optical_orders'); toast('Payment saved'); vOrderDetail(id);
+      } catch (e) { $('#payErr').textContent = e.message; $('#paySave').disabled = false; }
+    };
+  }
+  document.querySelectorAll('[data-unpay]').forEach(a => a.onclick = async ev => {
+    ev.preventDefault();
+    const i = +a.dataset.unpay, pay = orderPays(o)[i];
+    if (!pay || !(await confirmBox('Remove this payment?', `${money(pay.amt)} (${esc(pay.pay || 'Cash')}, ${fmtDate(pay.at)}) will be removed and added back to the balance.`))) return;
+    try { await DB.update('optical_orders', id, { payments: orderPays(o).filter((_, k) => k !== i), balance: num(o.balance) + num(pay.amt) }); DB.drop('optical_orders'); toast('Payment removed'); vOrderDetail(id); }
+    catch (e) { errorBox(e.message); }
+  });
   $('#waOrder').onclick = async () => {
     const all = (await DB.list('optical_orders')).filter(x => x.patient_id === o.patient_id);
     const opts = [];
@@ -2681,9 +2746,10 @@ async function vReports(range) {
   const s = sales.filter(x => inR(x.created_at)); s.forEach(x => add(x.payment, num(x.total)));
   const oNew = ords.filter(x => inR(x.created_at)); oNew.forEach(x => add(x.payment, num(x.advance)));
   const oDel = ords.filter(x => inR(x.delivered_at)); oDel.forEach(x => add(x.balance_payment, num(x.balance_collected)));
+  const oPay = ords.flatMap(x => orderPays(x)).filter(p => inR(p.at)); oPay.forEach(p => add(p.pay, num(p.amt)));
   const it = isales.filter(x => inR(x.created_at)); it.forEach(x => add(x.payment, num(x.total)));
   const fees = c.reduce((a, x) => a + num(x.fee), 0), med = s.reduce((a, x) => a + num(x.total), 0), oth = it.reduce((a, x) => a + num(x.total), 0);
-  const adv = oNew.reduce((a, x) => a + num(x.advance), 0), bal = oDel.reduce((a, x) => a + num(x.balance_collected), 0);
+  const adv = oNew.reduce((a, x) => a + num(x.advance), 0) + oPay.reduce((a, p) => a + num(p.amt), 0), bal = oDel.reduce((a, x) => a + num(x.balance_collected), 0);
   const pending = ords.filter(x => x.status !== 'delivered').reduce((a, x) => a + num(x.balance), 0);
   V(`<h1>Reports</h1>
     <div class="chips" style="margin-bottom:12px">${[['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Last 7 days'], ['month', 'This month']].map(([k, l]) => `<a class="chip${k === range ? ' on' : ''}" href="#/reports/${k}" style="text-decoration:none">${l}</a>`).join('')}</div>
@@ -2820,6 +2886,7 @@ async function vToday(kind, day) {
     ...isales.filter(s => inDay(s.created_at)).map(s => ({ at: s.created_at, who: null, what: 'Other items: ' + (s.items || []).map(i => i.name + ' × ' + i.qty).join(', '), amt: num(s.total), pay: s.payment, by: s.created_by, href: '#/items' })),
     ...sales.filter(s => inDay(s.created_at)).map(s => ({ at: s.created_at, who: s.patient_id, what: 'Medicines: ' + (s.items || []).map(i => i.name + ' × ' + i.qty).join(', '), amt: num(s.total), pay: s.payment, by: s.created_by })),
     ...ords.filter(o => inDay(o.created_at) && num(o.advance)).map(o => ({ at: o.created_at, who: o.patient_id, what: (o.item_type || 'Glasses') + ' advance', amt: num(o.advance), pay: o.payment, by: o.created_by, href: '#/order-detail/' + o.id })),
+    ...ords.flatMap(o => orderPays(o).filter(p => inDay(p.at) && num(p.amt)).map(p => ({ at: p.at, who: o.patient_id, what: (o.item_type || 'Glasses') + ' payment', amt: num(p.amt), pay: p.pay, by: p.by, href: '#/order-detail/' + o.id }))),
     ...ords.filter(o => inDay(o.delivered_at) && num(o.balance_collected)).map(o => ({ at: o.delivered_at, who: o.patient_id, what: (o.item_type || 'Glasses') + ' balance on delivery', amt: num(o.balance_collected), pay: o.balance_payment, by: '', href: '#/order-detail/' + o.id }))
   ].sort((a, b) => String(b.at).localeCompare(String(a.at)));
   const total = rows.reduce((a, r) => a + r.amt, 0), by = {};
