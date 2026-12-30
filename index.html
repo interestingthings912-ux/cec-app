@@ -2740,7 +2740,7 @@ async function vReports(range) {
   if (range === 'month') start.setDate(1);
   const end = range === 'yesterday' ? new Date(now.getFullYear(), now.getMonth(), now.getDate()) : new Date(8.64e15);
   const inR = d => d && new Date(d) >= start && new Date(d) < end;
-  const [chk, sales, ords, isales] = await Promise.all(['checkups', 'medicine_sales', 'optical_orders', 'item_sales'].map(t => DB.list(t)));
+  const [chk, sales, ords, isales, invs] = await Promise.all(['checkups', 'medicine_sales', 'optical_orders', 'item_sales', 'investors'].map(t => DB.list(t).catch(() => [])));
   const by = {}; const add = (m, a) => { if (a) by[m || 'Cash'] = (by[m || 'Cash'] || 0) + a; };
   const c = chk.filter(x => inR(x.created_at)); c.forEach(x => add(x.payment, num(x.fee)));
   const s = sales.filter(x => inR(x.created_at)); s.forEach(x => add(x.payment, num(x.total)));
@@ -2761,12 +2761,193 @@ async function vReports(range) {
       <tr><td>Glasses and lens advances (${oNew.length} new orders)</td><td>${money(adv)}</td></tr>
       <tr><td>Balances collected on delivery (${oDel.length})</td><td>${money(bal)}</td></tr></table></div>
     <div class="card"><h2>By payment method</h2><table class="rep">${PAY.map(m => `<tr><td>${m}</td><td>${money(by[m] || 0)}</td></tr>`).join('')}</table></div>
+    <div class="card"><h2>Investor share</h2>${invs.map(inv => { const all = invLines(inv, ords), p = all.filter(x => !x.off && inR(x.o.created_at)), t = invTotals(inv, all);
+      return `<a class="list-item" href="#/investor/${inv.id}" style="padding:8px 2px"><div class="grow"><b>${esc(inv.name)}</b><div class="muted">${p.reduce((a, x) => a + x.f, 0)} frames · ${pairTxt(p.reduce((a, x) => a + x.l, 0))} · add to wallet ${money(t.wallet)}</div></div><b>${money(p.reduce((a, x) => a + x.cut, 0))}</b></a>`; }).join('') || '<p class="muted">No investor accounts.</p>'}
+      <a class="btn" href="#/investors" style="margin-top:6px">${invs.length ? 'Investor accounts' : '+ Add investor account'}</a></div>
     <a class="card" href="#/orders/due" style="display:block;text-decoration:none;color:inherit"><div class="muted">Balances still to collect (tap to see who owes)</div><div class="stat" style="color:var(--danger)">${money(pending)}</div></a>
     <button class="big alt" id="repPic" type="button" style="width:100%">Share report as picture</button>`);
   const label = { today: 'Today', yesterday: 'Yesterday', week: 'Last 7 days', month: 'This month' }[range];
   $('#repPic').onclick = () => shareSlip({ title: 'Sales report · ' + label, date: fmtDate(new Date()), fields: [['Period', label + (range === 'today' || range === 'yesterday' ? ' (' + fmtDate(start) + ')' : ' (from ' + fmtDate(start) + ')')], ['Prepared by', staff]],
     table: { cols: [{ h: 'Section', w: 700 }, { h: 'Amount', w: 252, align: 'right' }], rows: [[`Eye checkups (${c.length})`, money(fees)], [`Medicine sales (${s.length})`, money(med)], [`Other items (${it.length})`, money(oth)], [`Glasses advances (${oNew.length} new orders)`, money(adv)], [`Balances collected (${oDel.length})`, money(bal)]] },
     totals: [...PAY.map(m => [m, money(by[m] || 0)]), ['Total collected', money(fees + med + adv + bal + oth), 'big'], ['Still to collect', money(pending), 'due']] }, 'report-' + range);
+}
+
+/* ---------- Investor accounts: profit on every frame and lens sale ---------- */
+// A glasses order earns the investor the frame rate if it has a frame, and the lens rate if it has lenses (one pair per order).
+// Worked out live from the orders, so a deleted order drops off by itself. Staff can untick an order that should not count.
+const INV_COUNT = ['All glasses sales', 'Only frames and lenses from stock'];
+const invFrame = (o, inv) => inv.count === INV_COUNT[1] ? !!o.frame_id
+  : !!(o.frame_id || num(o.frame_price) > 0 || (String(o.frame || '').trim() && !/own|customer|purana|apna/i.test(o.frame)));
+const invLens = (o, inv) => inv.count === INV_COUNT[1] ? (o.lens_used || []).length > 0
+  : !!((o.lens_used || []).length || num(o.lens_price) > 0 || (o.lens_quality && o.lens_quality !== 'Not from stock') || !(num(o.frame_price) > 0));
+function invLines(inv, ords) {
+  const from = inv.start_date ? new Date(inv.start_date + 'T00:00:00') : new Date(0);
+  const to = inv.end_date ? new Date(inv.end_date + 'T23:59:59') : new Date(8.64e15);
+  const skip = new Set(inv.skip || []);
+  return ords.filter(o => o.item_type !== 'Contact lenses' && o.created_at && new Date(o.created_at) >= from && new Date(o.created_at) <= to)
+    .map(o => {
+      const f = invFrame(o, inv) ? 1 : 0, l = invLens(o, inv) ? 1 : 0;
+      return { o, f, l, off: skip.has(o.id), cut: f * num(inv.frame_rate) + l * num(inv.lens_rate) };
+    }).filter(x => x.f || x.l)
+    .sort((a, b) => String(a.o.created_at).localeCompare(String(b.o.created_at)))
+
+    .reduce((acc, x) => {   // stop counting once the frames / lenses bought with his money are sold
+      const fl = num(inv.frame_limit), ll = num(inv.lens_limit) / 2;
+      if (!x.off) {
+        if (x.f && fl && acc.f >= fl) { x.f = 0; x.over = 1; }
+        if (x.l && ll && acc.l >= ll) { x.l = 0; x.over = 1; }
+        acc.f += x.f; acc.l += x.l;
+      }
+      x.cut = x.f * num(inv.frame_rate) + x.l * num(inv.lens_rate);
+      // Short-term deal: profit stops once the agreed profit (e.g. Rs 7,000) is reached
+      const cap = num(inv.profit_cap);
+      if (!x.off && cap) {
+        const left = Math.max(0, cap - acc.cut);
+        if (x.cut > left) { x.part = x.cut; x.cut = left; x.capped = 1; }
+        acc.cut += x.cut;
+      }
+      acc.list.push(x); return acc;
+    }, { f: 0, l: 0, cut: 0, list: [] }).list
+    .sort((a, b) => String(b.o.created_at).localeCompare(String(a.o.created_at)));
+}
+const PAYOUT_KIND = ['Profit', 'Money back (capital)'];
+function invTotals(inv, lines) {
+  const on = lines.filter(x => !x.off), pays = inv.payouts || [];
+  const profit = on.reduce((a, x) => a + x.cut, 0), paid = pays.reduce((a, p) => a + num(p.amt), 0);
+  const capBack = pays.filter(p => p.kind === PAYOUT_KIND[1]).reduce((a, p) => a + num(p.amt), 0), profitPaid = paid - capBack;
+  return { frames: on.reduce((a, x) => a + x.f, 0), pairs: on.reduce((a, x) => a + x.l, 0), profit, paid, profitPaid, capBack,
+    wallet: profit - profitPaid, capLeft: num(inv.capital) - capBack, capital: num(inv.capital), owed: num(inv.capital) + profit - paid,
+    cap: num(inv.profit_cap), target: num(inv.profit_cap) ? num(inv.capital) + num(inv.profit_cap) : 0,
+    done: num(inv.profit_cap) > 0 && profit >= num(inv.profit_cap) && paid >= num(inv.capital) + num(inv.profit_cap) };
+}
+const pairTxt = n => `${n} lens pair${n === 1 ? '' : 's'} (${n * 2} lenses)`;
+const invWhat = x => [x.f && 'Frame', x.l && 'Lens pair (2 lenses)'].filter(Boolean).join(' + ') + (x.over ? ' · over his stock, not counted' : '') + (x.capped ? (x.cut ? ' · agreed profit reached' : ' · after agreed profit, not counted') : '');
+const bar = (a, b) => `<div style="height:10px;border-radius:6px;background:#e4ecea;overflow:hidden;margin:6px 0 2px"><div style="height:100%;width:${b ? Math.min(100, Math.round(a / b * 100)) : 0}%;background:var(--accent,#0f766e)"></div></div>`;
+
+async function vInvestors() {
+  const [invs, ords] = await Promise.all([DB.list('investors'), DB.list('optical_orders')]);
+  V(`<h1>Investor accounts</h1>
+    <p class="muted" style="margin-top:-6px">Each frame and lens sale adds the investor's share to their account. The balance is their money plus profit, less what has been paid back.</p>
+    ${invs.map(inv => { const t = invTotals(inv, invLines(inv, ords)); return `<a class="card" href="#/investor/${inv.id}" style="display:block;text-decoration:none;color:inherit">
+      <div class="row" style="justify-content:space-between"><b style="font-size:1.1em">${esc(inv.name)}</b>${inv.end_date ? '<span class="muted">Closed</span>' : ''}</div>
+      <div class="muted">${t.frames} frames · ${pairTxt(t.pairs)} · profit ${money(t.profit)}</div>
+      ${t.target ? `<div class="muted">Deal: profit ${money(t.profit)} of ${money(t.cap)} · paid ${money(t.paid)} of ${money(t.target)}${t.done ? ' · complete ✓' : ''}</div>` : ''}
+      <div class="muted">Add to his wallet (profit due)</div><div class="stat">${money(t.wallet)}</div></a>`; }).join('') || '<div class="card"><p class="muted">No investor accounts yet.</p></div>'}
+    <a class="big alt" href="#/investor/new" style="display:block;text-align:center;text-decoration:none">+ Add investor account</a>`);
+}
+
+async function vInvestor(id, range) {
+  if (id === 'new' || range === 'edit') return vInvestorForm(id === 'new' ? null : id);
+  const [inv, ords, pm] = await Promise.all([DB.get('investors', id), DB.list('optical_orders'), patientMap()]);
+  if (!inv) return V('<h1>Investor not found</h1><a class="btn" href="#/investors">Back</a>');
+  range = range || 'month';
+  const lines = invLines(inv, ords), t = invTotals(inv, lines);
+  const now = new Date(), s0 = new Date(now.getFullYear(), now.getMonth(), 1), s1 = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const inRange = d => range === 'all' || (range === 'month' ? new Date(d) >= s0 : new Date(d) >= s1 && new Date(d) < s0);
+  const shown = lines.filter(x => inRange(x.o.created_at)), pt = invTotals({ ...inv, payouts: [] }, shown);
+  const label = { month: 'This month', last: 'Last month', all: 'Since ' + (inv.start_date ? fmtDate(inv.start_date) : 'start') }[range];
+  const payouts = (inv.payouts || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  V(`<h1>${esc(inv.name)}</h1>
+    <p class="muted" style="margin-top:-6px">${inv.phone ? esc(inv.phone) + ' · ' : ''}${money(inv.frame_rate)} per frame · ${money(inv.lens_rate)} per lens pair · from ${inv.start_date ? fmtDate(inv.start_date) : 'the start'}${inv.count === INV_COUNT[1] ? ' · stock items only' : ''}</p>
+    ${t.target ? `<div class="card"><h2>${t.done ? 'Contract complete ✓' : 'Short-term deal'}</h2>
+      <p class="muted" style="margin:0">${money(t.capital)} investment + ${money(t.cap)} profit = <b>${money(t.target)}</b>. The deal ends when this is paid back.</p>
+      <div style="margin-top:10px">Profit earned: <b>${money(t.profit)}</b> of ${money(t.cap)}</div>${bar(t.profit, t.cap)}
+      <div class="muted">${t.profit >= t.cap ? 'Agreed profit reached. New sales no longer add profit.' : money(t.cap - t.profit) + ' more profit to earn'}</div>
+      <div style="margin-top:10px">Paid to ${esc(inv.name)}: <b>${money(t.paid)}</b> of ${money(t.target)}</div>${bar(t.paid, t.target)}
+      <div class="muted">${t.paid >= t.target ? 'Fully paid.' : money(t.target - t.paid) + ' left to pay to finish the deal'}</div></div>` : ''}
+    <div class="card" style="border:2px solid var(--accent, #0f766e)"><div class="muted">Add to ${esc(inv.name)}'s wallet (profit due now)</div><div class="stat">${money(t.wallet)}</div>
+      <table class="rep" style="margin-top:6px">
+      <tr><td>Frames sold: ${t.frames}${num(inv.frame_limit) ? ' of ' + num(inv.frame_limit) : ''} × ${money(inv.frame_rate)}</td><td>${money(t.frames * num(inv.frame_rate))}</td></tr>
+      <tr><td>Lenses sold: ${pairTxt(t.pairs)}${num(inv.lens_limit) ? ' of ' + num(inv.lens_limit) + ' lenses' : ''} × ${money(inv.lens_rate)} a pair</td><td>${money(t.pairs * num(inv.lens_rate))}</td></tr>
+      ${t.frames * num(inv.frame_rate) + t.pairs * num(inv.lens_rate) > t.profit ? `<tr><td>Over the agreed profit (not added)</td><td>− ${money(t.frames * num(inv.frame_rate) + t.pairs * num(inv.lens_rate) - t.profit)}</td></tr>` : ''}
+      <tr><td><b>Profit earned</b></td><td><b>${money(t.profit)}</b></td></tr>
+      <tr><td>Profit already paid</td><td>− ${money(t.profitPaid)}</td></tr></table></div>
+    <div class="card"><table class="rep">
+      <tr><td>Money invested</td><td>${money(t.capital)}</td></tr>
+      <tr><td>Money given back</td><td>− ${money(t.capBack)}</td></tr>
+      <tr><td>Investment still with us</td><td>${money(t.capLeft)}</td></tr></table>
+      <div class="muted" style="margin-top:8px">Total to settle if he exits (investment + profit due)</div><div class="stat">${money(t.owed)}</div></div>
+    <div class="row"><button class="btn primary" id="payBtn" type="button">+ Record payment to investor</button><button class="btn" id="invPic" type="button">Share statement</button><a class="btn" href="#/investor/${id}/edit">Edit</a></div>
+    <div id="payBox"></div>
+    <div class="chips" style="margin:14px 0 8px">${[['month', 'This month'], ['last', 'Last month'], ['all', 'All']].map(([k, l]) => `<a class="chip${k === range ? ' on' : ''}" href="#/investor/${id}/${k}">${l}</a>`).join('')}</div>
+    <div class="card"><h2>Sales · ${esc(label)}</h2>
+      <p class="muted">${pt.frames} frames × ${money(inv.frame_rate)} + ${pairTxt(pt.pairs)} × ${money(inv.lens_rate)} = <b>${money(pt.profit)}</b>. Untick an order that should not count.</p>
+      ${shown.map(x => `<div class="cart-row" style="${x.off ? 'opacity:.5' : ''}">
+        <input type="checkbox" data-sk="${x.o.id}" ${x.off ? '' : 'checked'} aria-label="Counts for investor" style="width:22px;height:22px">
+        <a class="grow" href="#/order-detail/${x.o.id}" style="color:inherit;text-decoration:none"><b>${esc(pm[x.o.patient_id]?.name || 'Walk-in')}</b>
+        <div class="muted">${fmtDate(x.o.created_at)} · ${invWhat(x)}${x.o.frame ? ' · ' + esc(x.o.frame) : ''}${x.o.lens_quality ? ' · ' + esc(x.o.lens_quality) : ''}</div></a>
+        <b>${x.off ? '<s>' + money(x.cut) + '</s>' : money(x.cut)}</b></div>`).join('') || '<p class="muted">No frame or lens sales in this period.</p>'}</div>
+    <div class="card"><h2>Payments to investor</h2>
+      ${payouts.map(p => `<div class="cart-row"><div class="grow"><b>${money(p.amt)}</b> · ${esc(p.kind || PAYOUT_KIND[0])}<div class="muted">${fmtDate(p.at)} · ${esc(p.pay || '')}${p.note ? ' · ' + esc(p.note) : ''} · ${esc(p.by || '')}</div></div>
+        <button class="btn danger" type="button" data-pd="${p.id}" aria-label="Delete payment">×</button></div>`).join('') || '<p class="muted">Nothing paid back yet.</p>'}</div>`);
+  const save = async patch => { await DB.update('investors', id, patch); vInvestor(id, range); };
+  document.querySelectorAll('[data-sk]').forEach(cb => cb.onchange = () => {
+    const sk = new Set(inv.skip || []); cb.checked ? sk.delete(cb.dataset.sk) : sk.add(cb.dataset.sk); save({ skip: [...sk] });
+  });
+  document.querySelectorAll('[data-pd]').forEach(b => b.onclick = async () => {
+    if (!(await confirmBox('Delete this payment?', 'The balance to pay will go up again.'))) return;
+    save({ payouts: (inv.payouts || []).filter(p => p.id !== b.dataset.pd) });
+  });
+  $('#payBtn').onclick = () => {
+    $('#payBox').innerHTML = `<div class="card"><h2>Payment to ${esc(inv.name)}</h2>
+      <label>What is this payment?</label>${chips('pkind', PAYOUT_KIND, PAYOUT_KIND[0])}
+      <div class="grid2"><div><label>Amount (Rs)</label><input id="pamt" inputmode="numeric" value="${Math.max(0, Math.round(t.wallet))}"></div><div><label>Date</label><input id="pdate" type="date" value="${ymd(new Date())}"></div></div>
+      <label>Paid by</label>${chips('ppay', PAY, 'Cash')}<label>Note (optional)</label><input id="pnote" placeholder="e.g. monthly profit, part of capital">
+      <div class="err" id="perr"></div><button class="btn primary" id="psave" type="button">Save payment</button></div>`;
+    $('#psave').onclick = async () => {
+      const amt = num(val('pamt')); if (amt <= 0) { $('#perr').textContent = 'Enter the amount paid.'; return; }
+      $('#psave').disabled = true;
+      await save({ payouts: [...(inv.payouts || []), { id: uid(), kind: chipVal('pkind'), amt, at: new Date((val('pdate') || ymd(new Date())) + 'T12:00:00').toISOString(), pay: chipVal('ppay'), note: val('pnote'), by: staff }] });
+      toast('Payment saved');
+    };
+  };
+  $('#invPic').onclick = () => {
+    const rows = shown.filter(x => !x.off);
+    shareSlip({ title: 'Investor statement', date: fmtDate(new Date()),
+      fields: [['Investor', inv.name], ['Period', label], ['Share', money(inv.frame_rate) + ' per frame · ' + money(inv.lens_rate) + ' per lens pair'], ['Prepared by', staff]],
+      table: { cols: [{ h: 'Sale', w: 620 }, { h: 'Date', w: 160 }, { h: 'Share', w: 172, align: 'right' }],
+        rows: rows.slice(0, 40).map(x => [(pm[x.o.patient_id]?.name || 'Walk-in') + ' · ' + invWhat(x), new Date(x.o.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), money(x.cut)])
+          .concat(rows.length > 40 ? [[`…and ${rows.length - 40} more sales`, '', '']] : []) },
+      totals: [[`Profit this period (${pt.frames} frames, ${pt.pairs} pairs)`, money(pt.profit)], ['Total profit to date', money(t.profit)], ['Profit already paid', money(t.profitPaid)], ['Add to wallet (profit due)', money(t.wallet), 'big'], ['Investment still with us', money(t.capLeft)], ...(t.target ? [['Deal total (investment + agreed profit)', money(t.target)], ['Left to pay to finish', money(Math.max(0, t.target - t.paid)), 'due']] : [['Total to settle on exit', money(t.owed)]])] },
+      'investor-' + inv.name, inv.phone);
+  };
+}
+
+async function vInvestorForm(id) {
+  const inv = id ? await DB.get('investors', id) : { name: 'Muhammad Hammad', capital: 50000, start_date: '2026-12-25', frame_rate: 30, lens_rate: 25, profit_cap: 7000, frame_limit: '', lens_limit: '', count: INV_COUNT[0] };
+  V(`<h1>${id ? 'Edit investor' : 'Add investor account'}</h1>
+    <div class="card"><label>Investor name</label><input id="iname" value="${esc(inv.name || '')}">
+      <label>Mobile number</label><input id="iphone" type="tel" value="${esc(inv.phone || '')}" placeholder="03XX XXXXXXX">
+      <div class="grid2"><div><label>Money invested (Rs)</label><input id="icap" inputmode="numeric" value="${esc(inv.capital ?? '')}"></div>
+        <div><label>Counting from</label><input id="istart" type="date" value="${esc(inv.start_date || '')}"></div></div>
+      <div class="grid2"><div><label>Share per frame sold (Rs)</label><input id="ifr" inputmode="numeric" value="${esc(inv.frame_rate ?? '')}"></div>
+        <div><label>Share per lens pair sold (Rs)</label><input id="ilr" inputmode="numeric" value="${esc(inv.lens_rate ?? '')}"></div></div>
+      <label>Agreed profit (Rs): the deal ends at investment + this</label><input id="icap2" inputmode="numeric" value="${esc(inv.profit_cap ?? '')}" placeholder="blank = no end">
+      <p class="muted" style="margin:4px 0 0">Each sale adds the shares below until this profit is reached.</p>
+      <div class="grid2"><div><label>Frames bought with his money</label><input id="iflim" inputmode="numeric" value="${esc(inv.frame_limit ?? '')}" placeholder="blank = no limit"></div>
+        <div><label>Lenses bought with his money</label><input id="illim" inputmode="numeric" value="${esc(inv.lens_limit ?? '')}" placeholder="blank = no limit"></div></div>
+      <p class="muted" style="margin:4px 0 0">Optional. Profit stops once this many are sold (2 lenses = 1 pair). Leave blank to count every sale.</p>
+      <label>Which sales count</label>${chips('icount', INV_COUNT, inv.count || INV_COUNT[0])}
+      <p class="muted" style="margin:4px 0 0">"Only from stock" counts frames picked from the frame list and lenses taken from lens stock.</p>
+      <label>Stop counting after (optional, when the deal ends)</label><input id="iend" type="date" value="${esc(inv.end_date || '')}">
+      <label>Notes</label><textarea id="inotes" rows="2" placeholder="e.g. agreement of 25 Dec 2026, 15 days notice to exit">${esc(inv.notes || '')}</textarea></div>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn primary" id="save">Save</button><a class="btn" href="${id ? '#/investor/' + id : '#/investors'}">Cancel</a>
+    ${id ? '<button class="btn danger" id="del" type="button">Delete account</button>' : ''}</div>`);
+  $('#save').onclick = async () => {
+    if (!val('iname')) { $('#err').textContent = 'Enter the investor\'s name.'; return; }
+    const o = { name: val('iname'), phone: val('iphone'), capital: num(val('icap')), start_date: val('istart'), end_date: val('iend'), frame_rate: num(val('ifr')), lens_rate: num(val('ilr')), profit_cap: val('icap2') ? num(val('icap2')) : '', frame_limit: val('iflim') ? num(val('iflim')) : '', lens_limit: val('illim') ? num(val('illim')) : '', count: chipVal('icount'), notes: val('inotes') };
+    $('#save').disabled = true;
+    try {
+      if (id) await DB.update('investors', id, o);
+      else { id = uid(); await DB.insert('investors', { id, ...o, payouts: [], skip: [], created_by: staff, created_at: nowIso() }); }
+      toast('Saved'); go('#/investor/' + id);
+    } catch (e) { $('#err').textContent = e.message; $('#save').disabled = false; }
+  };
+  if ($('#del')) $('#del').onclick = async () => {
+    if (!(await confirmBox('Delete ' + inv.name + '\'s account?', 'Its payments list is removed. Sales are not changed.'))) return;
+    await DB.remove('investors', id); toast('Deleted'); go('#/investors');
+  };
 }
 
 /* ---------- Other items sale (no customer details needed) ---------- */
@@ -3178,7 +3359,7 @@ async function vLogin() {
 }
 
 /* ---------- Router ---------- */
-const ROUTES = { prices: vLensPrices, frames: vFrames, docs: vDocs, lenses: vLenses, home: vHome, staff: vSettings, 'patient-form': vPatientForm, patient: vPatient, checkup: vCheckup, sale: vSale, medicines: vMedicines, order: vOrder, orders: vOrders, 'order-detail': vOrderDetail, reports: vReports, settings: vSettings, import: vImport, today: vToday, customers: vCustomers, items: vItemSale };
+const ROUTES = { prices: vLensPrices, frames: vFrames, docs: vDocs, lenses: vLenses, home: vHome, staff: vSettings, 'patient-form': vPatientForm, patient: vPatient, checkup: vCheckup, sale: vSale, medicines: vMedicines, order: vOrder, orders: vOrders, 'order-detail': vOrderDetail, reports: vReports, investors: vInvestors, investor: vInvestor, settings: vSettings, import: vImport, today: vToday, customers: vCustomers, items: vItemSale };
 const navStack = [];
 function goBack() { const prev = navStack[navStack.length - 2]; go(prev || '#/home'); }
 async function render() {
