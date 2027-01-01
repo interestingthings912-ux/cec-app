@@ -696,10 +696,22 @@ function readingRx(rx) {
 // Distance glasses only: the card without ADD.
 const distanceRx = rx => { const out = Object.assign({}, rx || {}); out.re_add = ''; out.le_add = ''; return out; };
 const USE_FOR = ['Full number (as on card)', 'Reading only', 'Distance only'];
+// What the customer is buying. Older orders (saved before this option) are worked out from their frame and lens prices.
+const ORDER_KIND = ['Frame + lenses', 'Lenses only', 'Half lens', 'Frame only'];
+function orderKind(o) {
+  if (!o || o.item_type === 'Contact lenses') return 'Contact lenses';
+  if (o.order_kind) return o.order_kind;
+  const fr = !!(o.frame_id || num(o.frame_price) > 0 || (String(o.frame || '').trim() && !/own|customer|purana|apna/i.test(o.frame)));
+  const ln = !!((o.lens_used || []).length || num(o.lens_price) > 0 || (o.lens_quality && o.lens_quality !== 'Not from stock') || !fr);
+  return fr && ln ? ORDER_KIND[0] : fr ? ORDER_KIND[3] : ORDER_KIND[1];
+}
+const framesIn = o => orderKind(o) === ORDER_KIND[0] || orderKind(o) === ORDER_KIND[3] ? 1 : 0;
+const pairsIn = o => ({ 'Frame + lenses': 1, 'Lenses only': 1, 'Half lens': 0.5 })[orderKind(o)] || 0;
+const kindLabel = o => orderKind(o) === ORDER_KIND[2] ? 'Half lens (' + (o.half_eye === 'L' ? 'left' : 'right') + ' eye only)' : orderKind(o);
 function orderItems(o) {
   if (!o || o.item_type === 'Contact lenses') return o && o.contact_lens ? [['Contact lenses', o.contact_lens]] : [];
   const q = o.lens_quality && o.lens_quality !== 'Not from stock' ? o.lens_quality : [o.lens_material, (o.coatings || []).join(', ')].filter(Boolean).join(' · ');
-  return [...(o.use_for && o.use_for !== USE_FOR[0] ? [['Glasses for', o.use_for === 'Reading only' ? 'Reading (near)' : 'Distance']] : []), ['Frame', o.frame], ['Lens quality', [q, o.lens_type && o.lens_type !== 'Single vision' ? o.lens_type : ''].filter(Boolean).join(' · ')]].filter(x => x[1]);
+  return [...(orderKind(o) !== ORDER_KIND[0] ? [['Order', kindLabel(o)]] : []), ...(o.use_for && o.use_for !== USE_FOR[0] ? [['Glasses for', o.use_for === 'Reading only' ? 'Reading (near)' : 'Distance']] : []), ['Frame', o.frame], ['Lens quality', [q, o.lens_type && o.lens_type !== 'Single vision' ? o.lens_type : ''].filter(Boolean).join(' · ')]].filter(x => x[1]);
 }
 const itemsText = o => orderItems(o).map(([k, v]) => k + ': ' + v).join('\n');
 function msgOrder(p, o) {
@@ -2486,7 +2498,7 @@ async function vLenses(filter) {
 /* ---------- Glasses and contact lens orders ---------- */
 function orderSummary(o) {
   if (o.item_type === 'Contact lenses') return 'Contact lenses' + (o.contact_lens ? ': ' + o.contact_lens : '');
-  return [o.use_for === 'Reading only' ? 'Reading glasses' : o.use_for === 'Distance only' ? 'Distance glasses' : '', o.frame, o.lens_type, o.lens_quality && o.lens_quality !== 'Not from stock' ? o.lens_quality : '', (o.coatings || []).join(', ')].filter(Boolean).join(' · ') || 'Glasses';
+  return [orderKind(o) !== ORDER_KIND[0] ? kindLabel(o) : '', o.use_for === 'Reading only' ? 'Reading glasses' : o.use_for === 'Distance only' ? 'Distance glasses' : '', o.frame, o.lens_type, o.lens_quality && o.lens_quality !== 'Not from stock' ? o.lens_quality : '', (o.coatings || []).join(', ')].filter(Boolean).join(' · ') || 'Glasses';
 }
 async function vOrder(pid, checkupId) {
   const walkIn = !pid || pid === 'new';
@@ -2515,8 +2527,13 @@ async function vOrder(pid, checkupId) {
     ${walkIn ? '' : cardBlock('Prescription from another doctor (optional)')}
     <div class="card"><h2>What are they buying?</h2>${chips('itype', ['Glasses', 'Contact lenses'], 'Glasses')}
       <div id="gfields">
+        <label>Order type</label>${chips('okind', ORDER_KIND, ORDER_KIND[0])}
+        <div class="demo" id="kindNote" style="display:none;margin:8px 0 4px"></div>
+        <div id="halfBox" style="display:none"><label>Which eye needs the lens?</label>${chips('half_eye', ['Right eye', 'Left eye'], 'Right eye')}</div>
+        <div id="frameBox">
         ${frameList.length ? `<label>Pick frame from catalog</label><select id="framePick"><option value="">Not from catalog (type below)</option>${frameList.map(f => `<option value="${f.id}">${esc(frameName(f) + (f.color ? ' · ' + f.color : '') + (num(f.price) ? ' · ' + money(f.price) : '') + ' · ' + f.stock + ' in stock')}</option>`).join('')}</select>` : ''}
         <div class="grid2"><div><label>Frame (brand or code)</label><input id="frame"></div><div><label>Frame price (Rs)</label><input id="frame_price" inputmode="numeric" class="calc"></div></div>
+        </div><div id="lensBox">
         <label>Glasses for</label>${chips('use_for', USE_FOR, USE_FOR[0])}
         <div class="demo" id="useNote" style="display:none;margin:8px 0 4px"></div>
         <label>Lens type</label>${chips('lens_type', ['Single vision', 'Bifocal', 'Progressive'], 'Single vision')}
@@ -2524,8 +2541,8 @@ async function vOrder(pid, checkupId) {
         <div class="demo" id="lensCheck" style="margin:8px 0 4px"></div>
         <label>Lens material</label>${chips('lens_material', ['Plastic (CR-39)', 'Polycarbonate', 'High index', 'Glass'], 'Plastic (CR-39)')}
         <label>Coatings</label>${chips('coatings', ['Blue cut', 'Anti-glare', 'Photochromic', 'Hard coat'], [], true)}
-        <div class="grid2"><div><label>Lens price (Rs)</label><input id="lens_price" inputmode="numeric" class="calc"></div></div>
-      </div>
+        <div class="grid2"><div><label id="lensPriceLbl">Lens price (Rs)</label><input id="lens_price" inputmode="numeric" class="calc"></div></div>
+      </div></div>
       <div id="cfields" style="display:none"><div class="grid2"><div><label>Contact lens brand and type</label><input id="contact_lens" placeholder="e.g. monthly, toric"></div><div><label>Price (Rs)</label><input id="contact_price" inputmode="numeric" class="calc"></div></div></div></div>
     <div class="card"><h2>Payment</h2>
       <div class="grid3"><div><label>Discount (Rs)</label><input id="discount" inputmode="numeric" class="calc" value="0"></div><div><label>Advance paid (Rs)</label><input id="advance" inputmode="numeric" class="calc" value="0"></div><div><label>Delivery date</label><input id="delivery_date" type="date"></div></div>
@@ -2548,16 +2565,30 @@ async function vOrder(pid, checkupId) {
     bindCard(r => { setTimeout(lookup, 0); return 0; }, ORDER_PROMPT_LATE());
   } else bindCard();
   const isC = () => chipVal('itype') === 'Contact lenses';
-  const totals = () => { const sub = isC() ? num(val('contact_price')) : num(val('frame_price')) + num(val('lens_price')); const t = Math.max(0, sub - num(val('discount'))); return { t, bal: Math.max(0, t - num(val('advance'))) }; };
-  const draw = () => { $('#gfields').style.display = isC() ? 'none' : ''; $('#cfields').style.display = isC() ? '' : 'none'; const { t, bal } = totals(); $('#ototal').textContent = money(t); $('#obal').textContent = money(bal); };
+  const kind = () => chipVal('okind') || ORDER_KIND[0];
+  const hasFrame = () => kind() === ORDER_KIND[0] || kind() === ORDER_KIND[3], hasLens = () => kind() !== ORDER_KIND[3];
+  const halfEye = () => kind() === ORDER_KIND[2] ? (chipVal('half_eye') === 'Left eye' ? 'L' : 'R') : '';
+  const totals = () => { const sub = isC() ? num(val('contact_price')) : (hasFrame() ? num(val('frame_price')) : 0) + (hasLens() ? num(val('lens_price')) : 0); const t = Math.max(0, sub - num(val('discount'))); return { t, bal: Math.max(0, t - num(val('advance'))) }; };
+  const draw = () => { $('#gfields').style.display = isC() ? 'none' : ''; $('#cfields').style.display = isC() ? '' : 'none';
+    $('#frameBox').style.display = hasFrame() ? '' : 'none'; $('#lensBox').style.display = hasLens() ? '' : 'none'; $('#halfBox').style.display = halfEye() ? '' : 'none';
+    $('#lensPriceLbl').textContent = halfEye() ? 'Price of the one lens (Rs)' : 'Lens price (Rs)';
+    const k = kind(), note = k === ORDER_KIND[1] ? 'Lenses will be fitted in the customer\'s own frame.' : k === ORDER_KIND[2] ? 'One lens only, for the eye chosen below. The other eye\'s number is not used.' : k === ORDER_KIND[3] ? 'Frame only: no lenses are made or taken from stock.' : '';
+    $('#kindNote').style.display = note ? '' : 'none'; $('#kindNote').textContent = note; const { t, bal } = totals(); $('#ototal').textContent = money(t); $('#obal').textContent = money(bal); };
   document.querySelectorAll('.calc').forEach(i => i.addEventListener('input', draw));
   document.querySelector('[data-group="itype"]').addEventListener('change', draw);
+  ['okind', 'half_eye'].forEach(gp => document.querySelector(`[data-group="${gp}"]`).addEventListener('change', () => { draw(); drawLens(); }));
   draw();
   if ($('#framePick')) $('#framePick').onchange = () => { const f = frameList.find(x => x.id === val('framePick')); if (!f) return; $('#frame').value = [frameName(f), f.color].filter(Boolean).join(' · '); if (num(f.price)) $('#frame_price').value = num(f.price); draw(); };
   const lq = () => { const q = val('lens_quality'); return q === 'Not from stock' ? '' : q; };
   // The number the lenses are made in: full card, reading (SPH + ADD) or distance (no ADD).
   const useFor = () => chipVal('use_for') || USE_FOR[0];
-  const orderRx = () => { const rx = readKeys(RXKEYS), u = useFor(); return u === 'Reading only' ? (readingRx(rx) || rx) : u === 'Distance only' ? distanceRx(rx) : rx; };
+  const orderRx = () => {
+    const rx = readKeys(RXKEYS), u = useFor(), r = u === 'Reading only' ? (readingRx(rx) || rx) : u === 'Distance only' ? distanceRx(rx) : rx;
+    if (!halfEye()) return r;
+    const drop = halfEye() === 'L' ? 're_' : 'le_', out = {};   // half lens: keep only the chosen eye
+    Object.keys(r).forEach(k => { if (!k.startsWith(drop)) out[k] = r[k]; });
+    return out;
+  };
   const eyeTxt = (rx, e) => [lensNum(rx[e + '_sph']) || '0.00', num(lensNum(rx[e + '_cyl'])) ? lensNum(rx[e + '_cyl']) + (rx[e + '_axis'] ? ' × ' + rx[e + '_axis'] : '') : ''].filter(Boolean).join(' / ');
   const drawUse = () => {
     const u = useFor(), rx = readKeys(RXKEYS), box = $('#useNote');
@@ -2590,7 +2621,7 @@ async function vOrder(pid, checkupId) {
     const { t, bal } = totals();
     if (walkIn && (!val('name') || !val('phone'))) { $('#err').textContent = 'Enter the customer\'s name and mobile number.'; return; }
     if (!t) { $('#err').textContent = 'Enter a price.'; return; }
-    if (!isC() && useFor() === 'Reading only' && !readingRx(readKeys(RXKEYS))) { $('#err').textContent = 'This number has no ADD (reading) value. Type the ADD, or choose "Full number (as on card)".'; return; }
+    if (!isC() && hasLens() && useFor() === 'Reading only' && !readingRx(readKeys(RXKEYS))) { $('#err').textContent = 'This number has no ADD (reading) value. Type the ADD, or choose "Full number (as on card)".'; return; }
     $('#save').disabled = true;
     try {
       let patientId = pid;
@@ -2610,13 +2641,14 @@ async function vOrder(pid, checkupId) {
       const card_path = cardBlob ? await DB.putImage(cardBlob) : null;
       const c = isC();
       const rxCard = readKeys(RXKEYS), rxNow = c ? rxCard : orderRx();
-      const lens_used = c || !lq() ? [] : lensPlan(lensStock, lq(), rxNow).filter(x => x.ok).map(x => ({ eye: x.eye, id: x.lens.id, quality: x.lens.quality, sph: lensNum(x.lens.sph), cyl: lensNum(x.lens.cyl) }));
-      const pickedFrame = !c && val('framePick') && frameList.find(x => x.id === val('framePick'));
-      const o = await DB.insert('optical_orders', { lens_quality: c ? '' : val('lens_quality'), lens_used, frame_id: pickedFrame ? pickedFrame.id : '', id: uid(), patient_id: patientId, checkup_id: outside ? null : base.id, prescribed_by: outside ? val('prescribed_by') : 'City Eyecare Center', created_at: nowIso(), created_by: staff, rx: rxNow, card_path,
-        use_for: c ? '' : useFor(), rx_card: !c && useFor() !== USE_FOR[0] ? rxCard : '',
+      const lens_used = c || !lq() || !hasLens() ? [] : lensPlan(lensStock, lq(), rxNow).filter(x => x.ok).map(x => ({ eye: x.eye, id: x.lens.id, quality: x.lens.quality, sph: lensNum(x.lens.sph), cyl: lensNum(x.lens.cyl) }));
+      const pickedFrame = !c && hasFrame() && val('framePick') && frameList.find(x => x.id === val('framePick'));
+      const noLens = c || !hasLens(), noFrame = c || !hasFrame();
+      const o = await DB.insert('optical_orders', { order_kind: c ? '' : kind(), half_eye: c ? '' : halfEye(), lens_quality: noLens ? '' : val('lens_quality'), lens_used, frame_id: pickedFrame ? pickedFrame.id : '', id: uid(), patient_id: patientId, checkup_id: outside ? null : base.id, prescribed_by: outside ? val('prescribed_by') : 'City Eyecare Center', created_at: nowIso(), created_by: staff, rx: rxNow, card_path,
+        use_for: noLens ? '' : useFor(), rx_card: !c && (useFor() !== USE_FOR[0] || halfEye()) ? rxCard : '',
         item_type: c ? 'Contact lenses' : 'Glasses',
-        frame: c ? '' : val('frame'), frame_price: c ? 0 : num(val('frame_price')), lens_type: c ? '' : chipVal('lens_type'), lens_material: c ? '' : chipVal('lens_material'),
-        coatings: c ? [] : chipVal('coatings'), lens_price: c ? 0 : num(val('lens_price')), contact_lens: c ? val('contact_lens') : '', contact_price: c ? num(val('contact_price')) : 0,
+        frame: noFrame ? '' : val('frame'), frame_price: noFrame ? 0 : num(val('frame_price')), lens_type: noLens ? '' : chipVal('lens_type'), lens_material: noLens ? '' : chipVal('lens_material'),
+        coatings: noLens ? [] : chipVal('coatings'), lens_price: noLens ? 0 : num(val('lens_price')), contact_lens: c ? val('contact_lens') : '', contact_price: c ? num(val('contact_price')) : 0,
         discount: num(val('discount')), total: t, advance: num(val('advance')), payment: chipVal('payment'), balance: bal, balance_collected: 0,
         status: 'ordered', delivery_date: val('delivery_date') || null });
       for (const u of lens_used) await DB.call('adjustStock', u.id, -1, 'lens_stock');
@@ -2644,7 +2676,7 @@ async function vOrderDetail(id) {
     <div class="card"><a href="#/patient/${p.id}"><b>${esc(p.name)}</b></a> <span class="muted">${esc(p.phone)}</span>
       <p style="margin:8px 0">${esc(orderSummary(o))}${o.lens_material ? ' · ' + esc(o.lens_material) : ''}</p>
       <div class="demo" style="margin:6px 0;${hasRx(o.rx) ? 'background:var(--accent-soft);border-color:var(--accent)' : ''}">
-        ${o.use_for && o.use_for !== USE_FOR[0] ? `<div style="margin-bottom:4px"><span class="badge ready">${o.use_for === 'Reading only' ? 'Reading glasses' : 'Distance glasses'}</span></div>` : ''}<b>${o.use_for === 'Reading only' ? 'Reading number (made in):' : 'Glasses number:'}</b> ${hasRx(o.rx) ? esc(rxSummary(o.rx)) : 'not added yet'}${o.prescribed_by ? ' · Prescribed by ' + esc(o.prescribed_by) : ''}
+        ${o.item_type !== 'Contact lenses' ? `<div style="margin-bottom:4px"><span class="badge">${esc(kindLabel(o))}</span></div>` : ''}${o.use_for && o.use_for !== USE_FOR[0] ? `<div style="margin-bottom:4px"><span class="badge ready">${o.use_for === 'Reading only' ? 'Reading glasses' : 'Distance glasses'}</span></div>` : ''}<b>${o.use_for === 'Reading only' ? 'Reading number (made in):' : 'Glasses number:'}</b> ${hasRx(o.rx) ? esc(rxSummary(o.rx)) : 'not added yet'}${o.prescribed_by ? ' · Prescribed by ' + esc(o.prescribed_by) : ''}
         ${o.rx_card && hasRx(o.rx_card) ? `<div class="muted" style="margin-top:4px">Full card number: ${esc(rxSummary(o.rx_card))}</div>` : ''}
         <div class="row" style="margin-top:8px">${o.card_path ? '<button class="btn" id="readCardNow" type="button">Read card with AI</button>' : ''}<button class="btn" id="editRx" type="button">${hasRx(o.rx) ? 'Edit' : 'Type it in'}</button></div>
         <div id="rxEdit"></div><p class="muted" id="rxNote" style="margin:6px 0 0"></p></div>
@@ -2732,61 +2764,193 @@ async function vOrderDetail(id) {
 }
 
 /* ---------- Reports ---------- */
-async function vReports(range) {
-  range = range || 'today';
-  const now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (range === 'yesterday') start.setDate(start.getDate() - 1);
-  if (range === 'week') start.setDate(start.getDate() - 6);
-  if (range === 'month') start.setDate(1);
-  const end = range === 'yesterday' ? new Date(now.getFullYear(), now.getMonth(), now.getDate()) : new Date(8.64e15);
-  const inR = d => d && new Date(d) >= start && new Date(d) < end;
+async function vReports(range, off, view) {
+  // Old links (today / yesterday / week / month) still work
+  if (range === 'today' || !range) { range = 'day'; off = off || 0; }
+  if (range === 'yesterday') { range = 'day'; off = -1; }
+  off = parseInt(off) || 0; view = view === 'optical' ? 'optical' : 'sales';
+  const P = repPeriod(range, off), Pp = repPeriod(range, off - 1);
+  if (off === 0) {   // a period still running is compared with the same stretch of the one before
+    const run = Date.now() - P.s, h = Pp.has; Pp.has = d => h(d) && new Date(d) - Pp.s < run;
+    Pp.prevName = { day: 'same time yesterday', week: 'same days last week', month: 'same days last month', year: 'same time last year' }[P.range];
+  }
   const [chk, sales, ords, isales, invs] = await Promise.all(['checkups', 'medicine_sales', 'optical_orders', 'item_sales', 'investors'].map(t => DB.list(t).catch(() => [])));
-  const by = {}; const add = (m, a) => { if (a) by[m || 'Cash'] = (by[m || 'Cash'] || 0) + a; };
-  const c = chk.filter(x => inR(x.created_at)); c.forEach(x => add(x.payment, num(x.fee)));
-  const s = sales.filter(x => inR(x.created_at)); s.forEach(x => add(x.payment, num(x.total)));
-  const oNew = ords.filter(x => inR(x.created_at)); oNew.forEach(x => add(x.payment, num(x.advance)));
-  const oDel = ords.filter(x => inR(x.delivered_at)); oDel.forEach(x => add(x.balance_payment, num(x.balance_collected)));
-  const oPay = ords.flatMap(x => orderPays(x)).filter(p => inR(p.at)); oPay.forEach(p => add(p.pay, num(p.amt)));
-  const it = isales.filter(x => inR(x.created_at)); it.forEach(x => add(x.payment, num(x.total)));
-  const fees = c.reduce((a, x) => a + num(x.fee), 0), med = s.reduce((a, x) => a + num(x.total), 0), oth = it.reduce((a, x) => a + num(x.total), 0);
-  const adv = oNew.reduce((a, x) => a + num(x.advance), 0) + oPay.reduce((a, p) => a + num(p.amt), 0), bal = oDel.reduce((a, x) => a + num(x.balance_collected), 0);
+  const link = (r, o, v) => `#/reports/${r}/${o}/${v || view}`;
+  const head = `<h1>Reports</h1>
+    <div class="chips" style="margin-bottom:8px">${[['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly'], ['year', 'Yearly']].map(([k, l]) => `<a class="chip${k === range ? ' on' : ''}" href="${link(k, 0)}" style="text-decoration:none">${l}</a>`).join('')}</div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+      <a class="btn" href="${link(range, off - 1)}" aria-label="Previous period">‹</a>
+      <b style="font-size:1.05em;text-align:center">${esc(P.label)}</b>
+      ${off < 0 ? `<a class="btn" href="${link(range, off + 1)}" aria-label="Next period">›</a>` : '<span class="btn" style="visibility:hidden">›</span>'}</div>
+    <div class="chips" style="margin-bottom:12px">${[['sales', 'All sales'], ['optical', 'Frames & lenses']].map(([k, l]) => `<a class="chip${k === view ? ' on' : ''}" href="${link(range, off, k)}" style="text-decoration:none">${l}</a>`).join('')}</div>`;
+  if (view === 'optical') return repOptical(head, P, Pp, ords);
+
+  const ev = moneyEvents(chk, sales, ords, isales), inP = ev.filter(e => P.has(e.at)), inPrev = ev.filter(e => Pp.has(e.at));
+  const sum = (list, cat) => list.filter(e => !cat || e.cat === cat).reduce((a, e) => a + e.amt, 0);
+  const total = sum(inP), prev = sum(inPrev);
+  const count = cat => new Set(inP.filter(e => e.cat === cat).map(e => e.ref)).size;
+  const by = {}; inP.forEach(e => { by[e.pay || 'Cash'] = (by[e.pay || 'Cash'] || 0) + e.amt; });
+  const series = REP_CATS.map((c, i) => ({ name: c, color: REP_COLORS[i], vals: P.buckets.map((_, b) => sum(inP.filter(e => P.idx(e.at) === b), c)) }));
   const pending = ords.filter(x => x.status !== 'delivered').reduce((a, x) => a + num(x.balance), 0);
-  V(`<h1>Reports</h1>
-    <div class="chips" style="margin-bottom:12px">${[['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Last 7 days'], ['month', 'This month']].map(([k, l]) => `<a class="chip${k === range ? ' on' : ''}" href="#/reports/${k}" style="text-decoration:none">${l}</a>`).join('')}</div>
-    <div class="card"><div class="muted">Total collected</div><div class="stat">${money(fees + med + adv + bal + oth)}</div></div>
+  const oNew = ords.filter(x => P.has(x.created_at));
+  V(`${head}
+    <div class="card"><div class="muted">Total collected</div><div class="stat">${money(total)}</div>${repChange(total, prev, Pp.prevName)}</div>
+    <div class="card"><h2>Sales ${P.chartTitle}</h2>${repChart(P, series)}</div>
     <div class="card"><table class="rep">
-      <tr><td>Eye checkups (${c.length})</td><td>${money(fees)}</td></tr>
-      <tr><td>Medicine sales (${s.length})</td><td>${money(med)}</td></tr>
-      <tr><td>Other items (${it.length})</td><td>${money(oth)}</td></tr>
-      <tr><td>Glasses and lens advances (${oNew.length} new orders)</td><td>${money(adv)}</td></tr>
-      <tr><td>Balances collected on delivery (${oDel.length})</td><td>${money(bal)}</td></tr></table></div>
+      ${REP_CATS.map(c => `<tr><td>${c} (${count(c)})</td><td>${money(sum(inP, c))}</td></tr>`).join('')}
+      <tr><td><b>Total collected</b></td><td><b>${money(total)}</b></td></tr></table>
+      <p class="muted" style="margin:8px 0 0">Glasses & lenses = advances, later payments and balances collected. ${oNew.length} new glasses orders worth ${money(oNew.reduce((a, o) => a + num(o.total), 0))} were booked.</p></div>
     <div class="card"><h2>By payment method</h2><table class="rep">${PAY.map(m => `<tr><td>${m}</td><td>${money(by[m] || 0)}</td></tr>`).join('')}</table></div>
-    <div class="card"><h2>Investor share</h2>${invs.map(inv => { const all = invLines(inv, ords), p = all.filter(x => !x.off && inR(x.o.created_at)), t = invTotals(inv, all);
+    <div class="card"><h2>Investor share</h2>${invs.map(inv => { const all = invLines(inv, ords), p = all.filter(x => !x.off && P.has(x.o.created_at)), t = invTotals(inv, all);
       return `<a class="list-item" href="#/investor/${inv.id}" style="padding:8px 2px"><div class="grow"><b>${esc(inv.name)}</b><div class="muted">${p.reduce((a, x) => a + x.f, 0)} frames · ${pairTxt(p.reduce((a, x) => a + x.l, 0))} · add to wallet ${money(t.wallet)}</div></div><b>${money(p.reduce((a, x) => a + x.cut, 0))}</b></a>`; }).join('') || '<p class="muted">No investor accounts.</p>'}
       <a class="btn" href="#/investors" style="margin-top:6px">${invs.length ? 'Investor accounts' : '+ Add investor account'}</a></div>
     <a class="card" href="#/orders/due" style="display:block;text-decoration:none;color:inherit"><div class="muted">Balances still to collect (tap to see who owes)</div><div class="stat" style="color:var(--danger)">${money(pending)}</div></a>
     <button class="big alt" id="repPic" type="button" style="width:100%">Share report as picture</button>`);
-  const label = { today: 'Today', yesterday: 'Yesterday', week: 'Last 7 days', month: 'This month' }[range];
-  $('#repPic').onclick = () => shareSlip({ title: 'Sales report · ' + label, date: fmtDate(new Date()), fields: [['Period', label + (range === 'today' || range === 'yesterday' ? ' (' + fmtDate(start) + ')' : ' (from ' + fmtDate(start) + ')')], ['Prepared by', staff]],
-    table: { cols: [{ h: 'Section', w: 700 }, { h: 'Amount', w: 252, align: 'right' }], rows: [[`Eye checkups (${c.length})`, money(fees)], [`Medicine sales (${s.length})`, money(med)], [`Other items (${it.length})`, money(oth)], [`Glasses advances (${oNew.length} new orders)`, money(adv)], [`Balances collected (${oDel.length})`, money(bal)]] },
-    totals: [...PAY.map(m => [m, money(by[m] || 0)]), ['Total collected', money(fees + med + adv + bal + oth), 'big'], ['Still to collect', money(pending), 'due']] }, 'report-' + range);
+  repChartBind();
+  $('#repPic').onclick = () => shareSlip({ title: 'Sales report', date: fmtDate(new Date()), fields: [['Period', P.label], ['Prepared by', staff]],
+    table: { cols: [{ h: 'Section', w: 700 }, { h: 'Amount', w: 252, align: 'right' }], rows: REP_CATS.map(c => [`${c} (${count(c)})`, money(sum(inP, c))]) },
+    totals: [...PAY.map(m => [m, money(by[m] || 0)]), ['Total collected', money(total), 'big'], [Pp.prevName.replace(/^./, c => c.toUpperCase()), money(prev)], ['Still to collect', money(pending), 'due']] }, 'report-' + range);
+}
+
+function repOptical(head, P, Pp, ords) {
+  const g = ords.filter(o => P.has(o.created_at) && o.item_type !== 'Contact lenses'), gp = ords.filter(o => Pp.has(o.created_at) && o.item_type !== 'Contact lenses');
+  const cl = ords.filter(o => P.has(o.created_at) && o.item_type === 'Contact lenses');
+  const fAmt = o => framesIn(o) ? num(o.frame_price) : 0, lAmt = o => pairsIn(o) ? num(o.lens_price) : 0;
+  const S = (list, f) => list.reduce((a, o) => a + f(o), 0);
+  const frames = S(g, framesIn), pairs = S(g, pairsIn), fMoney = S(g, fAmt), lMoney = S(g, lAmt);
+  const series = [{ name: 'Frames', color: REP_COLORS[0], vals: P.buckets.map((_, b) => S(g.filter(o => P.idx(o.created_at) === b), fAmt)) },
+    { name: 'Lenses', color: REP_COLORS[1], vals: P.buckets.map((_, b) => S(g.filter(o => P.idx(o.created_at) === b), lAmt)) }];
+  const group = (list, key, val) => { const m = {}; list.forEach(o => { const k = key(o); if (!k) return; m[k] = m[k] || { n: 0, amt: 0 }; m[k].n += val(o); m[k].amt += o._amt(o); }); return Object.entries(m).sort((a, b) => b[1].amt - a[1].amt || b[1].n - a[1].n); };
+  const kinds = ORDER_KIND.map(k => { const l = g.filter(o => orderKind(o) === k); return [k, l.length, S(l, o => num(o.total))]; });
+  const lensRows = group(g.filter(o => pairsIn(o)).map(o => Object.assign(Object.create(o), { _amt: lAmt })), o => (o.lens_quality && o.lens_quality !== 'Not from stock' ? o.lens_quality : 'Quality not chosen') + (o.lens_type && o.lens_type !== 'Single vision' ? ' · ' + o.lens_type : ''), pairsIn);
+  const frameRows = group(g.filter(o => framesIn(o)).map(o => Object.assign(Object.create(o), { _amt: fAmt })), o => o.frame || 'Frame (no name)', framesIn).slice(0, 10);
+  const fromStock = S(g, o => (o.lens_used || []).length), lensesAll = pairs * 2;
+  const tile = (t, v, sub) => `<div class="card" style="margin:0"><div class="muted">${t}</div><div class="stat">${v}</div><div class="muted">${sub}</div></div>`;
+  V(`${head}
+    <div class="grid2" style="gap:10px;margin-bottom:12px">
+      ${tile('Frames sold', frames, money(fMoney) + repChange(frames, S(gp, framesIn), Pp.prevName, true))}
+      ${tile('Lenses sold', pairs + ' pair' + (pairs === 1 ? '' : 's'), (pairs * 2) + ' lenses · ' + money(lMoney) + repChange(pairs, S(gp, pairsIn), Pp.prevName, true))}</div>
+    <div class="card"><h2>Frame and lens sales ${P.chartTitle}</h2>${repChart(P, series)}
+      <p class="muted" style="margin:6px 0 0">Based on the frame price and lens price written on each order, on the day it was booked.</p></div>
+    <div class="card"><h2>Orders by type</h2><table class="rep">${kinds.map(([k, n, a]) => `<tr><td>${k} (${n})</td><td>${money(a)}</td></tr>`).join('')}
+      <tr><td>Contact lenses (${cl.length})</td><td>${money(S(cl, o => num(o.total)))}</td></tr>
+      <tr><td>Discounts given</td><td>− ${money(S(g.concat(cl), o => num(o.discount)))}</td></tr></table></div>
+    <div class="card"><h2>Lenses</h2><table class="rep">${lensRows.map(([k, v]) => `<tr><td>${esc(k)} · ${pairTxt(v.n)}</td><td>${money(v.amt)}</td></tr>`).join('') || '<tr><td class="muted">No lenses sold in this period.</td><td></td></tr>'}</table>
+      ${lensesAll ? `<p class="muted" style="margin:8px 0 0">${fromStock} of ${lensesAll} lenses were taken from lens stock; the rest were ordered from the lab.</p>` : ''}</div>
+    <div class="card"><h2>Frames${frameRows.length === 10 ? ' (top 10)' : ''}</h2><table class="rep">${frameRows.map(([k, v]) => `<tr><td>${esc(k)}${v.n > 1 ? ' × ' + v.n : ''}</td><td>${money(v.amt)}</td></tr>`).join('') || '<tr><td class="muted">No frames sold in this period.</td><td></td></tr>'}</table></div>
+    <button class="big alt" id="repPic" type="button" style="width:100%">Share frames & lenses report as picture</button>`);
+  repChartBind();
+  $('#repPic').onclick = () => shareSlip({ title: 'Frames & lenses report', date: fmtDate(new Date()), fields: [['Period', P.label], ['Prepared by', staff]],
+    table: { cols: [{ h: 'Item', w: 700 }, { h: 'Amount', w: 252, align: 'right' }],
+      rows: [[`Frames sold (${frames})`, money(fMoney)], [`Lenses sold (${pairTxt(pairs)})`, money(lMoney)], ...kinds.map(([k, n, a]) => [`${k} orders (${n})`, money(a)]), [`Contact lenses (${cl.length})`, money(S(cl, o => num(o.total)))]] },
+    totals: [['Frames + lenses', money(fMoney + lMoney), 'big']] }, 'frames-lenses-' + P.key);
+}
+
+/* ---------- Report helpers: periods, money events, bar chart ---------- */
+const REP_CATS = ['Eye checkups', 'Medicines', 'Glasses & lenses', 'Other items'];
+const REP_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WKD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+function repPeriod(range, off) {
+  const n = new Date(), D = (y, m, d) => new Date(y, m, d);
+  const today = D(n.getFullYear(), n.getMonth(), n.getDate());
+  let s, e, buckets, idx, label, chartTitle, prevName;
+  const dayIdx = d => Math.floor((new Date(d) - s) / 864e5);
+  const dm = d => d.getDate() + ' ' + MON[d.getMonth()];
+  if (range === 'week') {
+    s = D(today.getFullYear(), today.getMonth(), today.getDate() - (today.getDay() + 6) % 7 + off * 7); e = D(s.getFullYear(), s.getMonth(), s.getDate() + 7);
+    buckets = WKD.map((w, i) => { const d = D(s.getFullYear(), s.getMonth(), s.getDate() + i); return w + ' ' + d.getDate(); }); idx = dayIdx;
+    const last = D(e.getFullYear(), e.getMonth(), e.getDate() - 1);
+    label = (off === 0 ? 'This week · ' : off === -1 ? 'Last week · ' : '') + dm(s) + ' – ' + dm(last) + ' ' + last.getFullYear(); chartTitle = 'by day'; prevName = 'Week before';
+  } else if (range === 'month') {
+    s = D(n.getFullYear(), n.getMonth() + off, 1); e = D(s.getFullYear(), s.getMonth() + 1, 1);
+    const days = Math.round((e - s) / 864e5); buckets = Array.from({ length: days }, (_, i) => String(i + 1)); idx = dayIdx;
+    label = s.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); chartTitle = 'by day'; prevName = 'Month before';
+  } else if (range === 'year') {
+    s = D(n.getFullYear() + off, 0, 1); e = D(s.getFullYear() + 1, 0, 1);
+    buckets = MON.slice(); idx = d => new Date(d).getMonth();
+    label = String(s.getFullYear()); chartTitle = 'by month'; prevName = 'Year before';
+  } else {
+    range = 'day'; s = D(today.getFullYear(), today.getMonth(), today.getDate() + off); e = D(s.getFullYear(), s.getMonth(), s.getDate() + 1);
+    buckets = Array.from({ length: 24 }, (_, h) => (h % 12 || 12) + (h < 12 ? 'am' : 'pm')); idx = d => new Date(d).getHours();
+    label = (off === 0 ? 'Today · ' : off === -1 ? 'Yesterday · ' : '') + s.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); chartTitle = 'by hour'; prevName = 'Day before';
+  }
+  return { range, s, e, buckets, idx, label, chartTitle, prevName, key: range + '-' + ymd(s), has: d => !!d && new Date(d) >= s && new Date(d) < e };
+}
+function moneyEvents(chk, sales, ords, isales) {
+  const ev = [];
+  chk.forEach(x => num(x.fee) && ev.push({ at: x.created_at, cat: REP_CATS[0], amt: num(x.fee), pay: x.payment, ref: x.id }));
+  sales.forEach(x => num(x.total) && ev.push({ at: x.created_at, cat: REP_CATS[1], amt: num(x.total), pay: x.payment, ref: x.id }));
+  ords.forEach(o => {
+    if (num(o.advance)) ev.push({ at: o.created_at, cat: REP_CATS[2], amt: num(o.advance), pay: o.payment, ref: o.id });
+    orderPays(o).forEach(p => num(p.amt) && ev.push({ at: p.at, cat: REP_CATS[2], amt: num(p.amt), pay: p.pay, ref: o.id }));
+    if (num(o.balance_collected) && o.delivered_at) ev.push({ at: o.delivered_at, cat: REP_CATS[2], amt: num(o.balance_collected), pay: o.balance_payment, ref: o.id });
+  });
+  isales.forEach(x => num(x.total) && ev.push({ at: x.created_at, cat: REP_CATS[3], amt: num(x.total), pay: x.payment, ref: x.id }));
+  return ev;
+}
+function repChange(now, before, name, small) {
+  if (!before && !now) return '';
+  const txt = !before ? 'none in the ' + name.toLowerCase() : (now >= before ? '▲ ' : '▼ ') + Math.abs(Math.round((now - before) / before * 100)) + '% vs ' + name.toLowerCase();
+  return small ? `<br><span style="font-size:.9em">${txt}</span>` : `<div class="muted" style="margin-top:2px">${txt} (${money(before)})</div>`;
+}
+const kRs = v => v >= 1e5 ? (v / 1e5).toFixed(v >= 1e6 ? 0 : 1).replace('.0', '') + ' lac' : v >= 1000 ? Math.round(v / 100) / 10 + 'k' : String(Math.round(v));
+function repChart(P, series) {
+  let first = 0, last = P.buckets.length - 1;
+  if (P.range === 'day') {   // clinic hours only, widened if a sale falls outside them
+    const used = P.buckets.map((_, b) => series.some(s => s.vals[b]));
+    first = Math.min(9, used.indexOf(true) < 0 ? 9 : used.indexOf(true)); last = Math.max(21, used.lastIndexOf(true));
+  }
+  const idx = P.buckets.map((_, i) => i).slice(first, last + 1), n = idx.length;
+  const tot = idx.map(b => series.reduce((a, s) => a + s.vals[b], 0)), max = Math.max(...tot, 0);
+  const W = 640, H = 230, L = 46, R = 8, T = 10, B = 28, pw = W - L - R, ph = H - T - B, slot = pw / n, bw = Math.max(3, Math.min(34, slot * 0.66));
+  const step = max <= 0 ? 1 : (() => { const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw); })();
+  const top = Math.max(step * 4, step * Math.ceil(max / step)), y = v => T + ph - v / top * ph;
+  const every = n > 16 ? Math.ceil(n / 8) : 1;
+  let g = '';
+  for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity="${v ? .12 : .35}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".6">${kRs(v)}</text>`;
+  idx.forEach((b, i) => {
+    const cx = L + slot * i + slot / 2, x = cx - bw / 2;
+    let base = 0;
+    const segs = series.map(s => ({ s, v: s.vals[b] })).filter(z => z.v > 0);
+    segs.forEach((z, k) => {
+      const y0 = y(base), y1 = y(base + z.v), h = Math.max(0, y0 - y1 - (k ? 2 : 0)), yt = y1;
+      const r = k === segs.length - 1 ? Math.min(4, h, bw / 2) : 0;
+      g += r ? `<path d="M${x},${yt + h} V${yt + r} Q${x},${yt} ${x + r},${yt} H${x + bw - r} Q${x + bw},${yt} ${x + bw},${yt + r} V${yt + h} Z" fill="${z.s.color}"/>` : `<rect x="${x}" y="${yt}" width="${bw}" height="${h}" fill="${z.s.color}"/>`;
+      base += z.v;
+    });
+    if (i % every === 0 || i === n - 1 && n <= 16) g += `<text x="${cx}" y="${H - 9}" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".65">${esc(P.buckets[b].replace(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) /, n > 7 ? '' : '$1 '))}</text>`;
+    const info = `${P.buckets[b]}: ${money(tot[i])}` + (series.length > 1 ? ' — ' + series.map(s => `${s.name} ${money(s.vals[b])}`).join(', ') : '');
+    g += `<rect class="bar-hit" x="${L + slot * i}" y="${T}" width="${slot}" height="${ph}" fill="transparent" data-info="${esc(info)}"><title>${esc(info)}</title></rect>`;
+  });
+  const legend = series.length > 1 ? `<div class="row" style="gap:12px;flex-wrap:wrap;margin-bottom:6px">${series.map(s => `<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:12px;height:12px;border-radius:3px;background:${s.color};display:inline-block"></i>${esc(s.name)}</span>`).join('')}</div>` : '';
+  const rows = idx.filter((b, i) => tot[i]);
+  return `${legend}<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Bar chart of sales ${esc(P.chartTitle)}" style="display:block;color:var(--text, #1f2937)">${g}</svg>
+    <div class="muted" id="chartInfo" style="min-height:1.4em;margin-top:4px">${max ? 'Tap a bar to see its amounts.' : 'No sales in this period.'}</div>
+    ${rows.length ? `<details style="margin-top:6px"><summary class="muted" style="cursor:pointer">Show as table</summary><table class="rep" style="margin-top:6px">
+      <tr><td><b>${P.range === 'day' ? 'Hour' : P.range === 'year' ? 'Month' : 'Day'}</b></td>${series.length > 1 ? series.map(s => `<td><b>${esc(s.name)}</b></td>`).join('') : ''}<td><b>Total</b></td></tr>
+      ${rows.map(b => `<tr><td>${esc(P.buckets[b])}</td>${series.length > 1 ? series.map(s => `<td>${money(s.vals[b])}</td>`).join('') : ''}<td>${money(series.reduce((a, s) => a + s.vals[b], 0))}</td></tr>`).join('')}</table></details>` : ''}`;
+}
+function repChartBind() {
+  document.querySelectorAll('.bar-hit').forEach(r => r.addEventListener('click', () => {
+    document.querySelectorAll('.bar-hit').forEach(x => x.setAttribute('fill', 'transparent'));
+    r.setAttribute('fill', 'rgba(0,0,0,.06)'); $('#chartInfo').textContent = r.dataset.info;
+  }));
 }
 
 /* ---------- Investor accounts: profit on every frame and lens sale ---------- */
 // A glasses order earns the investor the frame rate if it has a frame, and the lens rate if it has lenses (one pair per order).
 // Worked out live from the orders, so a deleted order drops off by itself. Staff can untick an order that should not count.
 const INV_COUNT = ['All glasses sales', 'Only frames and lenses from stock'];
-const invFrame = (o, inv) => inv.count === INV_COUNT[1] ? !!o.frame_id
-  : !!(o.frame_id || num(o.frame_price) > 0 || (String(o.frame || '').trim() && !/own|customer|purana|apna/i.test(o.frame)));
-const invLens = (o, inv) => inv.count === INV_COUNT[1] ? (o.lens_used || []).length > 0
-  : !!((o.lens_used || []).length || num(o.lens_price) > 0 || (o.lens_quality && o.lens_quality !== 'Not from stock') || !(num(o.frame_price) > 0));
+const invFrame = (o, inv) => inv.count === INV_COUNT[1] ? (o.frame_id && framesIn(o) ? 1 : 0) : framesIn(o);
+const invLens = (o, inv) => inv.count === INV_COUNT[1] ? (o.lens_used || []).length / 2 : pairsIn(o);   // half lens = half a pair
 function invLines(inv, ords) {
   const from = inv.start_date ? new Date(inv.start_date + 'T00:00:00') : new Date(0);
   const to = inv.end_date ? new Date(inv.end_date + 'T23:59:59') : new Date(8.64e15);
   const skip = new Set(inv.skip || []);
   return ords.filter(o => o.item_type !== 'Contact lenses' && o.created_at && new Date(o.created_at) >= from && new Date(o.created_at) <= to)
     .map(o => {
-      const f = invFrame(o, inv) ? 1 : 0, l = invLens(o, inv) ? 1 : 0;
+      const f = invFrame(o, inv), l = invLens(o, inv);
       return { o, f, l, off: skip.has(o.id), cut: f * num(inv.frame_rate) + l * num(inv.lens_rate) };
     }).filter(x => x.f || x.l)
     .sort((a, b) => String(a.o.created_at).localeCompare(String(b.o.created_at)))
@@ -2820,8 +2984,8 @@ function invTotals(inv, lines) {
     cap: num(inv.profit_cap), target: num(inv.profit_cap) ? num(inv.capital) + num(inv.profit_cap) : 0,
     done: num(inv.profit_cap) > 0 && profit >= num(inv.profit_cap) && paid >= num(inv.capital) + num(inv.profit_cap) };
 }
-const pairTxt = n => `${n} lens pair${n === 1 ? '' : 's'} (${n * 2} lenses)`;
-const invWhat = x => [x.f && 'Frame', x.l && 'Lens pair (2 lenses)'].filter(Boolean).join(' + ') + (x.over ? ' · over his stock, not counted' : '') + (x.capped ? (x.cut ? ' · agreed profit reached' : ' · after agreed profit, not counted') : '');
+const pairTxt = n => `${n} lens pair${n === 1 ? '' : 's'} (${n * 2} lens${n * 2 === 1 ? '' : 'es'})`;
+const invWhat = x => [x.f && 'Frame', x.l && (x.l === 0.5 ? 'Half lens (1 lens)' : 'Lens pair (2 lenses)')].filter(Boolean).join(' + ') + (x.over ? ' · over his stock, not counted' : '') + (x.capped ? (x.cut ? ' · agreed profit reached' : ' · after agreed profit, not counted') : '');
 const bar = (a, b) => `<div style="height:10px;border-radius:6px;background:#e4ecea;overflow:hidden;margin:6px 0 2px"><div style="height:100%;width:${b ? Math.min(100, Math.round(a / b * 100)) : 0}%;background:var(--accent,#0f766e)"></div></div>`;
 
 async function vInvestors() {
