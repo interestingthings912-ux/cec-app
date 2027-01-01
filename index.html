@@ -97,6 +97,12 @@ table.rx input{text-align:center;padding:9px 4px}
 .cart-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .qty{display:flex;align-items:center;gap:6px}.qty button{width:34px;height:34px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,#fff,#eef3f3);font-size:18px;cursor:pointer;box-shadow:0 2px 0 #d3dddc}
 table.rep{width:100%;border-collapse:collapse}table.rep td{padding:9px 4px;border-bottom:1px solid var(--line)}table.rep td:last-child{text-align:right;font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}.slot{position:relative;aspect-ratio:1;border-radius:14px;background:#f1f6f5;border:1px solid var(--line);overflow:hidden;display:grid;place-items:center;margin:0}
+.slot img{width:100%;height:100%;object-fit:contain}.slot.add{border:2px dashed var(--accent);color:var(--accent);cursor:pointer;text-align:center;font-size:12px;align-content:center;font-weight:600}.slot.add b{font-size:26px;line-height:1}.slot.add small{color:var(--muted);font-weight:400}
+.slot-b{position:absolute;left:4px;right:4px;bottom:4px;border:0;border-radius:8px;background:rgba(255,255,255,.94);color:var(--ink);font:600 11px/1 inherit;font-size:11px;padding:7px 2px;text-align:center;cursor:pointer}.slot-b.on{background:var(--accent);color:#fff}
+.slot-x{position:absolute;top:3px;right:3px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(20,30,30,.72);color:#fff;font-size:18px;line-height:1;cursor:pointer}@media(max-width:480px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.slot{aspect-ratio:4/3}}
+.slider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;border-radius:18px}.slider img{flex:0 0 100%;scroll-snap-align:center}
+#teStage{display:grid;place-items:center;border-radius:14px;overflow:hidden;background:#dfe9e7}#teStage canvas{max-width:100%;max-height:46vh;touch-action:none;display:block}#teTools input[type=range]{width:100%;min-height:34px;padding:0;accent-color:var(--accent)}
 .sheet-bg{position:fixed;inset:0;background:rgba(10,20,20,.55);z-index:55;display:flex;align-items:flex-end;justify-content:center}
 .sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;margin:0;border-radius:22px 22px 0 0!important}
 .swatch{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:700}
@@ -146,7 +152,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 /* ---------- Basics ---------- */
 const STAFF = ['Samra Khan', 'Aamir Abbas', 'Ahmer Irshad'];
-const PAY = ['Cash', 'Easypaisa', 'Bank'];
+const PAY = ['Cash', 'Easypaisa', 'JazzCash', 'Bank'];
 // Payments added to a glasses order after it was saved (e.g. an advance that was forgotten): [{amt, pay, at, by}]
 const orderPays = o => Array.isArray(o && o.payments) ? o.payments : [];
 const orderPaid = o => num(o.advance) + orderPays(o).reduce((a, p) => a + num(p.amt), 0) + num(o.balance_collected);
@@ -273,7 +279,7 @@ const Net = {
 
 // Changes the phone can make by itself; they are saved here first and sent later.
 // Server actions that change records: after them the phone fetches fresh records.
-const SERVER_CHANGES = { readCard: 1, importRows: 1, cleanupCustomers: 1, cardQueue: 1 };
+const SERVER_CHANGES = { readCard: 1, importRows: 1, cleanupCustomers: 1, cardQueue: 1, webAddToRecords: 1 };
 const LOCAL = { insert: 1, upsert: 1, update: 1, remove: 1, adjustStock: 1, deleteRecords: 1, putImage: 1, removeImage: 1 };
 const OfflineDB = {
   name: 'sheets', imgs: {}, mem: {}, stale: false, outbox: [], problems: [], lastPull: '', dirty: new Set(), ready: null,
@@ -299,7 +305,7 @@ const OfflineDB = {
   },
   rows(t) { return this.mem[t] || (this.mem[t] = []); },
   stockAdd(tb, id, d) {
-    const t = tb === 'lens_stock' || tb === 'frames' ? tb : 'medicines', m = this.rows(t).find(r => r.id === id);
+    const t = tb === 'lens_stock' || tb === 'frames' || tb === 'shop_items' ? tb : 'medicines', m = this.rows(t).find(r => r.id === id);
     if (!m) return null;
     m.stock = String(num(m.stock) + num(d));
     if (t !== 'medicines') m.sold = String(Math.max(0, num(m.sold) - num(d)));
@@ -335,7 +341,8 @@ const OfflineDB = {
   },
   async change(fn, args, extra) {
     await this.init();
-    const op = { id: uid(), fn, args: JSON.parse(JSON.stringify(args)), at: nowIso(), by: staff, ...(extra || {}) };
+    let raw = JSON.stringify(args); if (fn !== 'putImage') for (const t in this.swapped || {}) raw = raw.split(JSON.stringify(t)).join(JSON.stringify(this.swapped[t]));
+    const op = { id: uid(), fn, args: JSON.parse(raw), at: nowIso(), by: staff, ...(extra || {}) };
     const out = this.apply(op);
     this.outbox.push(op);
     await this.save();
@@ -454,16 +461,16 @@ const Sync = {
   }
 };
 async function swapImageId(tmp, real) {
-  const D = OfflineDB, tag = JSON.stringify(tmp).slice(1, -1);
+  const D = OfflineDB, tag = JSON.stringify(tmp).slice(1, -1); (D.swapped = D.swapped || {})[tmp] = real;
   D.outbox = D.outbox.map(o => JSON.parse(JSON.stringify(o).split('@' + tag).join(real).split(tag).join(real)));
-  for (const t in D.mem) D.mem[t].forEach(r => { for (const k in r) if (r[k] === tmp) { r[k] = real; D.dirty.add(t); } });
+  for (const t in D.mem) D.mem[t].forEach(r => { for (const k in r) { if (r[k] === tmp) { r[k] = real; D.dirty.add(t); } else if (Array.isArray(r[k]) && r[k].includes(tmp)) { r[k] = r[k].map(x => x === tmp ? real : x); D.dirty.add(t); } } });
   if (D.imgs[tmp]) D.imgs[real] = D.imgs[tmp];
   const b = await Kv.get('img:' + tmp);
   if (b) await Kv.set('imgc:' + real, 'data:image/jpeg;base64,' + b);
   await Kv.del('img:' + tmp);
 }
 function describeOp(op) {
-  const a = op.args || [], names = { patients: 'customer', checkups: 'checkup', medicines: 'medicine', medicine_sales: 'medicine sale', item_sales: 'item sale', optical_orders: 'glasses order' };
+  const a = op.args || [], names = { patients: 'customer', checkups: 'checkup', medicines: 'medicine', medicine_sales: 'medicine sale', item_sales: 'item sale', optical_orders: 'glasses order', web_orders: 'online order', bookings: 'online booking', shop_items: 'shop item', shop_settings: 'shop settings' };
   const who = a[1] && (a[1].name || a[1].patient_name) ? ' (' + (a[1].name || a[1].patient_name) + ')' : '';
   if (op.fn === 'insert' || op.fn === 'upsert') return 'New ' + (names[a[0]] || a[0]) + who;
   if (op.fn === 'update') return 'Change to ' + (names[a[0]] || a[0]);
@@ -477,7 +484,7 @@ function refreshIfIdle() {
   const a = document.activeElement;
   if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
   if (document.querySelector('.sheet-bg')) return;
-  if (!/^#\/(home|orders|medicines|reports|customers|patient\/|today|order-detail\/|items)/.test(location.hash || '#/home')) return;
+  if (!/^#\/(home|orders|medicines|reports|customers|patient\/|today|order-detail\/|items|web$|web\/)/.test(location.hash || '#/home')) return;
   render();
 }
 
@@ -1241,12 +1248,15 @@ async function vHome() {
       <a class="big alt" href="#/order/new">+ Glasses order</a>
       <a class="big alt" href="#/items">Other items sale</a>
     </div>
+    <div id="webBox"></div>
     <div id="docWarn"></div>
     <div class="stats3">
       <a class="card stat-card tap" href="#/today/checkups"><span class="ico">${ICON.eye}</span><div class="grow"><div class="stat">${tc.length}</div><div class="stat-l">Checkups today</div></div><span class="chev">›</span></a>
       <a class="card stat-card tap" href="#/today/money"><span class="ico">${ICON.cash}</span><div class="grow"><div class="stat">${money(collected)}</div><div class="stat-l">Collected today</div></div><span class="chev">›</span></a>
       <a class="card stat-card tap" href="#/orders/ready"><span class="ico">${ICON.glasses}</span><div class="grow"><div class="stat">${ready}</div><div class="stat-l">Glasses ready for pickup</div></div><span class="chev">›</span></a>
     </div>`);
+  Promise.all([DB.list('web_orders'), DB.list('bookings')]).then(([w, b]) => { if (!$('#webBox')) return; const n = webNeeds(w), m = webNeeds(b);
+    $('#webBox').innerHTML = `<a class="card tap" href="#/web/${!n && m ? 'bookings' : 'orders'}" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit${n + m ? ';border-left:4px solid var(--accent)' : ''}"><div class="grow"><b>Online orders</b><div class="muted">${n + m ? [n && n + ' order' + (n === 1 ? '' : 's'), m && m + ' booking' + (m === 1 ? '' : 's')].filter(Boolean).join(' and ') + ' waiting' : 'Nothing waiting'}</div></div><span class="chev">›</span></a>`; }).catch(() => {});
   DB.list('documents').then(ds => { const due = ds.filter(d => d.expiry && daysTo(d.expiry) <= 30); if (due.length && $('#docWarn')) $('#docWarn').innerHTML = `<a class="card tap" href="#/docs" style="display:block;border-left:4px solid var(--danger);text-decoration:none;color:inherit"><b style="color:var(--danger)">Document renewal</b><div class="muted">${due.map(d => esc(d.title) + (daysTo(d.expiry) < 0 ? ' (expired)' : ' (' + daysTo(d.expiry) + ' days left)')).join(', ')}</div></a>`; }).catch(() => {});
   const q = $('#q'); q.focus();
   q.oninput = () => {
@@ -1758,14 +1768,141 @@ async function drawFrames(frames, title) {
   text('Visit us to try these frames · ' + CLINIC_NAME, W / 2, H - 42, 28, 700, C.deep, 'center');
   return cv;
 }
+/* ---------- Pictures of an item: up to 4, the first one is the main picture ---------- */
+const MAX_PICS = 4, picIds = r => [r && r.photo_path, ...(Array.isArray(r && r.photos) ? r.photos : [])].filter(Boolean);
+function photoSlots(sel, rec, onChange) {
+  let pics = picIds(rec).map(id => ({ id })); const old = picIds(rec), box = $(sel);
+  const url = async p => p.url || (p.url = await DB.imageUrl(p.id));
+  const draw = () => {
+    box.innerHTML = pics.map((p, i) => `<div class="slot"><img alt="Picture ${i + 1}" data-n="${i}">${i ? `<button type="button" class="slot-b" data-main="${i}">Make main</button>` : '<span class="slot-b on">Main</span>'}<button type="button" class="slot-x" data-rm="${i}" aria-label="Remove picture ${i + 1}">×</button></div>`).join('')
+      + (pics.length < MAX_PICS ? `<label class="slot add"><b>+</b>Add picture<small>${pics.length} of ${MAX_PICS}</small><input type="file" accept="image/*" multiple hidden></label>` : '');
+    box.querySelectorAll('img[data-n]').forEach(im => url(pics[im.dataset.n]).then(u => { if (u) im.src = u; }).catch(() => {}));
+    box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { pics.splice(+b.dataset.rm, 1); draw(); });
+    box.querySelectorAll('[data-main]').forEach(b => b.onclick = () => { pics.unshift(...pics.splice(+b.dataset.main, 1)); draw(); });
+    const inp = box.querySelector('input'); if (inp) inp.onchange = async e => {
+      const fs = [...e.target.files], room = MAX_PICS - pics.length;
+      for (const f of fs.slice(0, room)) { try { const blob = await compress(f, 1100, 0.8); pics.push({ blob, url: URL.createObjectURL(blob) }); } catch (x) { toast(x.message); } }
+      if (fs.length > room) toast('Only ' + MAX_PICS + ' pictures for each item');
+      draw();
+    };
+    onChange && onChange(api);
+  };
+  const api = {
+    count: () => pics.length, mainBlob: () => pics[0] && pics[0].blob, mainUrl: () => pics[0] ? url(pics[0]) : Promise.resolve(''),
+    async save() { for (const p of pics) if (!p.id) p.id = await DB.putImage(p.blob); const ids = pics.map(p => p.id); return { photo_path: ids[0] || '', photos: ids.slice(1) }; },
+    async clean() { const keep = pics.map(p => p.id); for (const id of old) if (!keep.includes(id)) await DB.removeImage(id).catch(() => {}); }   // after the record is saved
+  };
+  draw(); return api;
+}
+/* ---------- Try-on picture: the frame alone, straight, with nothing behind it ---------- */
+function tryonBox(sel, rec, slots) {
+  const box = $(sel); let blob = null, removed = false, shown = '';
+  const draw = async () => {
+    const has = blob || (rec && rec.tryon_path && !removed);
+    box.innerHTML = `<div class="row" style="align-items:center">${has ? '<img id="tbPrev" alt="Try-on picture" style="width:130px;height:66px;object-fit:contain;border-radius:10px;background:#dfe9e7">' : ''}<div class="grow"><b>Try-on picture</b><div class="muted">${has ? 'Ready. Customers can try this on their photo.' : 'None yet, so customers can\'t try this one on.'}</div></div></div>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn" id="tbMain">${has ? 'Make again from main picture' : 'Make from main picture'}</button><label class="btn">Use another photo<input type="file" id="tbFile" accept="image/*" hidden></label>${has ? '<button type="button" class="btn" id="tbDel">Remove</button>' : ''}</div>
+      <p class="muted" style="margin:6px 0 0">Best photo: straight from the front, arms folded back, on plain white paper.</p>`;
+    const edit = async u => { const b = await tryonEditor(u); if (b) { blob = b; removed = false; shown = URL.createObjectURL(b); draw(); } };
+    $('#tbMain').onclick = async () => { const u = await slots.mainUrl(); if (!u) return toast('Add a picture first'); edit(u); };
+    $('#tbFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { edit(URL.createObjectURL(await compress(f, 1400, 0.92))); } catch (x) { toast(x.message); } };
+    if ($('#tbDel')) $('#tbDel').onclick = () => { blob = null; removed = true; draw(); };
+    if (has) { const u = shown || await DB.imageUrl(rec.tryon_path).catch(() => ''); if (u && $('#tbPrev')) $('#tbPrev').src = u; }
+  };
+  draw();
+  return { async save() { return blob ? { tryon_path: await DB.putImage(blob) } : removed ? { tryon_path: '' } : {}; }, async clean() { if ((blob || removed) && rec && rec.tryon_path) await DB.removeImage(rec.tryon_path).catch(() => {}); } };
+}
+// Opens the picture editor. Gives back a see-through PNG, or null if closed.
+function tryonEditor(src) {
+  return new Promise(resolve => {
+    const d = document.createElement('div'); d.className = 'sheet-bg';
+    d.innerHTML = `<div class="card sheet"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="teT" style="margin:0"></h2><button class="btn" type="button" id="teX">Close</button></div><p class="muted" id="teH" style="margin:6px 0 8px"></p>
+      <div id="teStage"><canvas id="teC"></canvas></div><div id="teTools"></div></div>`;
+    document.body.append(d);
+    const q = s => d.querySelector(s), cv = q('#teC'), g = cv.getContext('2d', { willReadFrequently: true }), img = new Image();
+    const close = v => { d.remove(); resolve(v); };
+    q('#teX').onclick = () => close(null);
+    img.onerror = () => { toast('Could not open that picture'); close(null); };
+    const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * cv.width, y: (e.clientY - r.top) / r.height * cv.height }; };
+    let deg = 0, crop = { x: .06, y: .12, w: .88, h: .76 };
+    /* Step 1: straighten and cut close */
+    const step1 = () => {
+      q('#teT').textContent = '1. Straighten and crop'; q('#teH').textContent = 'Turn it until the frame is level, then drag the corners close around the frame.';
+      q('#teTools').innerHTML = `<label>Turn</label><input type="range" id="teR" min="-25" max="25" step="0.5" value="${deg}"><div class="row" style="margin-top:10px"><button class="btn" type="button" id="teQ">Turn 90°</button><button class="btn primary" type="button" id="teN">Next</button></div>`;
+      const s = Math.min(1, 1000 / Math.max(img.width, img.height));
+      const draw = () => {
+        const side = Math.abs(quarter) % 2, W = Math.round((side ? img.height : img.width) * s), H = Math.round((side ? img.width : img.height) * s);
+        cv.width = W; cv.height = H; paint(g, W, H, s);
+        const c = { x: crop.x * W, y: crop.y * H, w: crop.w * W, h: crop.h * H };
+        g.fillStyle = 'rgba(8,20,18,.55)'; g.beginPath(); g.rect(0, 0, W, H); g.rect(c.x, c.y, c.w, c.h); g.fill('evenodd');
+        g.strokeStyle = '#14b8a6'; g.lineWidth = Math.max(3, W / 250); g.strokeRect(c.x, c.y, c.w, c.h);
+        g.setLineDash([10, 10]); g.beginPath(); g.moveTo(c.x, c.y + c.h / 2); g.lineTo(c.x + c.w, c.y + c.h / 2); g.stroke(); g.setLineDash([]);
+        g.fillStyle = '#14b8a6'; [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([a, b]) => { g.beginPath(); g.arc(c.x + a * c.w, c.y + b * c.h, W / 38, 0, 7); g.fill(); });
+      };
+      let drag = null;
+      cv.onpointerdown = e => { const p = pt(e), x = p.x / cv.width, y = p.y / cv.height, near = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => ({ a, b, r: Math.hypot((crop.x + a * crop.w - x) * cv.width, (crop.y + b * crop.h - y) * cv.height) })).sort((m, n) => m.r - n.r)[0]; drag = near.r < cv.width / 7 ? near : { move: 1, x, y, c: { ...crop } }; cv.setPointerCapture(e.pointerId); };
+      cv.onpointermove = e => { if (!drag) return; const p = pt(e), x = Math.min(1, Math.max(0, p.x / cv.width)), y = Math.min(1, Math.max(0, p.y / cv.height));
+        if (drag.move) { crop.x = Math.min(1 - crop.w, Math.max(0, drag.c.x + x - drag.x)); crop.y = Math.min(1 - crop.h, Math.max(0, drag.c.y + y - drag.y)); }
+        else { const r = crop.x + crop.w, b = crop.y + crop.h; if (drag.a) crop.w = Math.max(.12, x - crop.x); else { crop.x = Math.min(x, r - .12); crop.w = r - crop.x; } if (drag.b) crop.h = Math.max(.08, y - crop.y); else { crop.y = Math.min(y, b - .08); crop.h = b - crop.y; } }
+        draw(); };
+      cv.onpointerup = cv.onpointercancel = () => { drag = null; };
+      q('#teR').oninput = e => { deg = +e.target.value; draw(); };
+      q('#teQ').onclick = () => { quarter = (quarter + 1) % 4; draw(); };
+      q('#teN').onclick = step2; draw();
+    };
+    let quarter = 0;
+    const paint = (c, W, H, s) => { c.save(); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.translate(W / 2, H / 2); c.rotate((quarter * 90 + deg) * Math.PI / 180); c.drawImage(img, -img.width * s / 2, -img.height * s / 2, img.width * s, img.height * s); c.restore(); };
+    /* Step 2: clear what is behind the frame */
+    const step2 = () => {
+      const side = quarter % 2, IW = side ? img.height : img.width, IH = side ? img.width : img.height, s = Math.min(2, 900 / (crop.w * IW)), W = Math.round(crop.w * IW * s), H = Math.round(crop.h * IH * s);
+      const o = document.createElement('canvas'); o.width = W; o.height = H; const og = o.getContext('2d'); og.translate(-crop.x * IW * s, -crop.y * IH * s); paint(og, IW * s, IH * s, s);
+      const px = og.getImageData(0, 0, W, H), P = px.data, N = W * H; let A = new Uint8ClampedArray(N).fill(255), undo = [], str = 34, mode = 'tap', face = false;
+      const keep = () => { undo.push(A.slice()); if (undo.length > 15) undo.shift(); };
+      // colour difference: a shadow (only darker) counts half, another colour counts fully
+      const dist = (i, r) => { const a = P[i * 4] - r[0], b = P[i * 4 + 1] - r[1], c = P[i * 4 + 2] - r[2], l = (a + b + c) / 3; return Math.hypot(a - l, b - l, c - l) * 1.5 + Math.abs(l) * .55; };
+      const flood = (seeds, ref, tol) => {
+        const seen = new Uint8Array(N), st = seeds.slice();
+        while (st.length) { const i = st.pop(); if (seen[i]) continue; seen[i] = 1; const t = dist(i, ref); if (t > tol) { if (t < tol * 1.5) A[i] = Math.min(A[i], 255 * (t - tol) / (tol * .5)); continue; } A[i] = 0; const x = i % W; if (x) st.push(i - 1); if (x < W - 1) st.push(i + 1); if (i >= W) st.push(i - W); if (i < N - W) st.push(i + W); }
+      };
+      const edge = []; for (let x = 0; x < W; x++) edge.push(x, (H - 1) * W + x); for (let y = 0; y < H; y++) edge.push(y * W, y * W + W - 1);
+      const med = k => { const v = edge.map(i => P[i * 4 + k]).sort((a, b) => a - b); return v[v.length >> 1]; }, bg = [med(0), med(1), med(2)];
+      const auto = () => { A = new Uint8ClampedArray(N).fill(255); flood(edge.filter(i => dist(i, bg) <= str * 1.5), bg, str); };
+      const cut = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const im = new ImageData(new Uint8ClampedArray(P), W, H); for (let i = 0; i < N; i++) im.data[i * 4 + 3] = A[i]; c.getContext('2d').putImageData(im, 0, 0); return c; };
+      const trim = c => { let x0 = W, y0 = H, x1 = -1, y1 = -1; for (let i = 0; i < N; i++) if (A[i] > 60) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 < x0) return null; const t = document.createElement('canvas'); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1; t.getContext('2d').drawImage(c, -x0, -y0); return t; };
+      const show = () => {
+        const c = cut();
+        if (face) { const t = trim(c); cv.width = 600; cv.height = 640; g.fillStyle = '#b9cfd6'; g.fillRect(0, 0, 600, 640); g.fillStyle = '#c89270'; g.fillRect(245, 470, 110, 170); g.fillStyle = '#dba780'; g.beginPath(); g.ellipse(300, 310, 165, 225, 0, 0, 7); g.fill();
+          g.fillStyle = '#2b1a12'; g.beginPath(); g.ellipse(300, 165, 172, 105, 0, Math.PI, 0); g.fill(); [232, 368].forEach(x => { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, 295, 27, 14, 0, 0, 7); g.fill(); g.fillStyle = '#3a2314'; g.beginPath(); g.arc(x, 295, 11, 0, 7); g.fill(); });
+          g.strokeStyle = '#9a5f43'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.arc(300, 400, 48, .5, 2.64); g.stroke(); if (t) { const w = 312, h = w * t.height / t.width; g.drawImage(t, 300 - w / 2, 300 - h / 2, w, h); } return; }
+        cv.width = W; cv.height = H; const k = 22; for (let y = 0; y < H; y += k) for (let x = 0; x < W; x += k) { g.fillStyle = (x / k + y / k) % 2 ? '#cfe3df' : '#eef6f4'; g.fillRect(x, y, k, k); } g.drawImage(c, 0, 0);
+      };
+      q('#teT').textContent = '2. Clear the background';
+      q('#teTools').innerHTML = `<div class="chips" id="teM" style="margin:10px 0 0">${[['tap', 'Tap to clear'], ['rub', 'Rub out'], ['back', 'Bring back'], ['face', 'See on a face']].map(([k, l]) => `<button type="button" class="btn${k === 'tap' ? ' primary' : ''}" data-k="${k}">${l}</button>`).join('')}</div>
+        <label>Clearing strength</label><input type="range" id="teS" min="8" max="110" value="${str}"><div class="row" style="margin-top:10px"><button class="btn" type="button" id="teB">Back</button><button class="btn" type="button" id="teU">Undo</button><button class="btn primary" type="button" id="teOk">Use this picture</button></div>`;
+      const HINT = { tap: 'The squares show what is see-through. Tap inside each lens to clear it, and tap any leftover background. For sunglasses, leave the lenses.', rub: 'Rub over anything that should not be there.', back: 'Rub where a part of the frame went missing.', face: 'A sample face, to check the picture.' };
+      const setMode = k => { mode = k; face = k === 'face'; q('#teH').textContent = HINT[k]; d.querySelectorAll('#teM [data-k]').forEach(b => b.classList.toggle('primary', b.dataset.k === k)); show(); };
+      q('#teM').onclick = e => { const b = e.target.closest('[data-k]'); if (b) setMode(b.dataset.k); };
+      q('#teS').onchange = e => { str = +e.target.value; keep(); auto(); if (face) setMode('tap'); else show(); };
+      q('#teU').onclick = () => { if (undo.length) { A = undo.pop(); show(); } };
+      q('#teB').onclick = step1;
+      let rubbing = false;
+      const rub = e => { const p = pt(e), r = W / 45; for (let y = Math.max(0, p.y - r | 0); y < Math.min(H, p.y + r); y++) for (let x = Math.max(0, p.x - r | 0); x < Math.min(W, p.x + r); x++) if (Math.hypot(x - p.x, y - p.y) < r) A[y * W + x] = mode === 'rub' ? 0 : 255; show(); };
+      cv.onpointerdown = e => { if (face) return; keep(); if (mode === 'tap') { const p = pt(e), i = Math.min(H - 1, p.y | 0) * W + Math.min(W - 1, p.x | 0); flood([i], [P[i * 4], P[i * 4 + 1], P[i * 4 + 2]], str); show(); } else { rubbing = true; cv.setPointerCapture(e.pointerId); rub(e); } };
+      cv.onpointermove = e => { if (rubbing) rub(e); }; cv.onpointerup = cv.onpointercancel = () => { rubbing = false; };
+      q('#teOk').onclick = () => { const t = trim(cut()); if (!t) return toast('Nothing is left. Tap Undo.'); const k = Math.min(1, 800 / t.width), c = document.createElement('canvas'); c.width = Math.round(t.width * k); c.height = Math.round(t.height * k); c.getContext('2d').drawImage(t, 0, 0, c.width, c.height); c.toBlob(close, 'image/png'); };
+      auto(); setMode('tap');
+    };
+    img.onload = step1; img.src = src;
+  });
+}
+
 async function vFrames(filter) {
   const frames = (await DB.list('frames')).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
-  let editing = null, photoBlob = null, picks = new Set();
+  let editing = null, slots = null, tryon = null, picks = new Set();
   V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Frame catalog</h1><a class="btn" href="#/lenses">Lens stock</a></div>
     <p class="muted" style="margin-top:-6px">${frames.length} frame${frames.length === 1 ? '' : 's'} · ${frames.reduce((s, f) => s + Math.max(0, num(f.stock)), 0)} in stock. Take a photo and AI fills in the brand, model, shape and other details.</p>
     <div class="card" id="fform"><h2 id="ftitle">Add a frame</h2>
-      <div class="row"><label class="btn">Take or choose photo<input type="file" id="ffile" accept="image/*" hidden></label><button type="button" class="btn primary" id="fai" disabled>Read with AI</button></div>
-      <img id="fprev" class="photo" style="margin-top:10px;display:none;max-height:240px;width:auto" alt="Frame">
+      <label style="margin-top:0">Pictures (up to 4, customers slide through them)</label><div class="slots" id="fpics"></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="fai" disabled>Read main picture with AI</button></div>
       <p class="muted" id="fnote"></p>
       <div class="grid2"><div><label>Brand</label><input id="fbrand" placeholder="e.g. Ray-Ban"></div><div><label>Model</label><input id="fmodel" placeholder="e.g. RB5154"></div></div>
       <label>Shape</label>${chips('fshape', FRAME_SHAPES, '')}
@@ -1775,6 +1912,8 @@ async function vFrames(filter) {
       <div class="grid2"><div><label>Colour</label><input id="fcolor" placeholder="e.g. Matte black"></div><div><label>Size</label><input id="fsize" placeholder="e.g. 52-18-140"></div></div>
       <div class="grid2"><div><label>Sale price (Rs)</label><input id="fprice" inputmode="numeric"></div><div><label>In stock</label><input id="fstock" inputmode="numeric" value="1"></div></div>
       <label>Note for customers</label><input id="fnotes" placeholder="e.g. Light and comfortable for daily wear">
+      <label>Show on website</label>${chips('fonline', ['Yes', 'No'], 'Yes')}<p class="muted" style="margin:6px 0 0">Shown when it has a price and is in stock.</p>
+      <div class="demo" id="ftryBox" style="margin-top:14px"></div>
       <div class="err" id="ferr"></div>
       <div class="row" style="margin-top:10px"><button class="btn primary" id="fsave">Save frame</button><button class="btn" id="fcancel" style="display:none">Cancel edit</button><button class="btn" id="fdel" style="display:none;color:var(--danger)">Delete frame</button></div></div>
     <div style="display:flex;gap:8px;margin-bottom:10px"><input class="search" id="ffind" placeholder="Search brand, model, colour" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="fsel" type="button">Select to share</button></div>
@@ -1785,7 +1924,8 @@ async function vFrames(filter) {
   const fill = f => {
     $('#fbrand').value = f.brand || ''; $('#fmodel').value = f.model || ''; $('#fcolor').value = f.color || ''; $('#fsize').value = f.size || '';
     $('#fprice').value = num(f.price) || ''; $('#fstock').value = f.stock ?? 1; $('#fnotes').value = f.notes || '';
-    [['fshape', f.shape], ['frim', f.rim], ['fmat', f.material], ['ffor', f.gender]].forEach(([gid, v]) => document.querySelectorAll(`[data-group="${gid}"] .chip`).forEach(c => c.classList.toggle('on', c.dataset.v === v)));
+    setPics(f);
+    [['fonline', f.online === 'no' || f.online === false ? 'No' : 'Yes'], ['fshape', f.shape], ['frim', f.rim], ['fmat', f.material], ['ffor', f.gender]].forEach(([gid, v]) => document.querySelectorAll(`[data-group="${gid}"] .chip`).forEach(c => c.classList.toggle('on', c.dataset.v === v)));
   };
   const list = () => {
     const s = val('ffind').toLowerCase();
@@ -1793,7 +1933,7 @@ async function vFrames(filter) {
     $('#flist').innerHTML = shown.map(f => `<div class="fcard${picks.has(f.id) ? ' picked' : ''}" data-fid="${f.id}">
       <div class="fimg" style="background:linear-gradient(145deg,${frameBg(f)[0]},${frameBg(f)[1]})">${f.photo_path ? `<img data-img="${esc(f.photo_path)}" alt="">` : `<span>${glasses3D('square', 90)}</span>`}${f.gender ? `<span class="fribbon" style="background:${TAG_COL.gender[1]}">${esc(f.gender)}</span>` : ''}${sel ? `<span class="fpick">${picks.has(f.id) ? '✓' : ''}</span>` : ''}</div>
       <div style="padding:8px 10px 10px"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(frameName(f))}</b><div style="margin:2px 0 6px">${frameTags(f, ['shape', 'rim', 'color'])}</div>
-      <div class="row" style="justify-content:space-between;align-items:center">${num(f.price) ? `<span class="fprice">${money(f.price)}</span>` : '<span></span>'}${num(f.stock) <= 0 ? '<span class="badge due">Out</span>' : `<span class="fstock">${esc(f.stock)} in stock</span>`}</div></div></div>`).join('')
+      <div class="row" style="justify-content:space-between;align-items:center">${num(f.price) ? `<span class="fprice">${money(f.price)}</span>` : '<span></span>'}${num(f.stock) <= 0 ? '<span class="badge due">Out</span>' : `<span class="fstock">${esc(f.stock)} in stock</span>`}</div>${f.tryon_path ? '<div class="muted" style="font-size:12px;margin-top:5px">✓ Try-on ready</div>' : ''}</div></div>`).join('')
       || `<div class="card" style="grid-column:1/-1"><p class="muted">${frames.length ? 'No frames match.' : 'No frames yet. Take a photo above to add your first frame.'}</p></div>`;
     fillImages();
     document.querySelectorAll('[data-fid]').forEach(el => el.onclick = () => {
@@ -1802,9 +1942,11 @@ async function vFrames(filter) {
       frameSheet(f);
     });
   };
+  const setPics = f => { slots = photoSlots('#fpics', f, a => { $('#fai').disabled = !a.mainBlob(); }); tryon = tryonBox('#ftryBox', f, slots); };
+  setPics(null);
   const frameSheet = f => {
     const d = document.createElement('div'); d.className = 'sheet-bg';
-    d.innerHTML = `<div class="card sheet">${f.photo_path ? `<img data-img="${esc(f.photo_path)}" alt="" style="width:100%;max-height:340px;object-fit:contain;border-radius:18px;background:linear-gradient(145deg,${frameBg(f)[0]},${frameBg(f)[1]})">` : ''}
+    d.innerHTML = `<div class="card sheet">${f.photo_path ? `<div class="slider">${picIds(f).map(id => `<img data-img="${esc(id)}" alt="" style="max-height:340px;object-fit:contain;background:linear-gradient(145deg,${frameBg(f)[0]},${frameBg(f)[1]})">`).join('')}</div>${picIds(f).length > 1 ? `<p class="muted" style="text-align:center;margin:6px 0 0">${picIds(f).length} pictures: slide sideways</p>` : ''}` : ''}
       <h2 style="margin:12px 0 6px">${esc(frameName(f))}</h2>
       <div>${frameTags(f, ['shape', 'rim', 'material', 'color', 'gender', 'size'])}</div>
       ${f.notes ? `<p style="margin:10px 0">${esc(f.notes)}</p>` : ''}
@@ -1817,7 +1959,6 @@ async function vFrames(filter) {
     d.querySelector('#fsEdit').onclick = () => {
       d.remove(); editing = f; fill(f);
       $('#ftitle').textContent = 'Edit ' + frameName(f); $('#fsave').textContent = 'Save changes'; $('#fcancel').style.display = ''; $('#fdel').style.display = '';
-      if (f.photo_path) DB.imageUrl(f.photo_path).then(u => { if (u) { $('#fprev').src = u; $('#fprev').style.display = 'block'; } });
       window.scrollTo(0, 0);
     };
   };
@@ -1826,14 +1967,10 @@ async function vFrames(filter) {
   $('#fsel').onclick = () => { sel = !sel; picks.clear(); $('#fsel').textContent = sel ? 'Done' : 'Select to share'; $('#fshare').style.display = sel ? '' : 'none'; $('#fcount').textContent = '0 selected'; list(); };
   $('#fall').onclick = () => { shown.slice(0, 8).forEach(f => picks.add(f.id)); $('#fcount').textContent = picks.size + ' selected'; list(); };
   $('#fsend').onclick = () => { const fs = frames.filter(f => picks.has(f.id)); if (!fs.length) return toast('Tap frames to select them'); shareSlip({ kind: 'canvas', draw: () => drawFrames(fs, ff !== 'All' ? ff + ' frames' : 'Frame catalog') }, 'Frame catalog'); };
-  $('#ffile').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    photoBlob = await compress(f, 1200, 0.8); $('#fprev').src = URL.createObjectURL(photoBlob); $('#fprev').style.display = 'block'; $('#fai').disabled = false;
-  };
   $('#fai').onclick = async () => {
     const b = $('#fai'); b.disabled = true; b.textContent = 'Reading…'; $('#fnote').textContent = '';
     try {
-      const r = await DB.call('aiRead', await blobToB64(photoBlob), FRAME_PROMPT);
+      const r = await DB.call('aiRead', await blobToB64(slots.mainBlob()), FRAME_PROMPT);
       const pick = (list, v) => list.find(x => x.toLowerCase() === String(v || '').toLowerCase()) || '';
       const got = { brand: r.brand, model: r.model, color: r.color, size: r.size, notes: r.notes, price: num(String(r.price || '').replace(/,/g, '')) || '',
         shape: pick(FRAME_SHAPES, r.shape), rim: pick(FRAME_RIMS, r.rim), material: pick(FRAME_MATERIALS, r.material), gender: pick(FRAME_FOR, r.gender) };
@@ -1842,22 +1979,22 @@ async function vFrames(filter) {
       [['fshape', 'shape'], ['frim', 'rim'], ['fmat', 'material'], ['ffor', 'gender']].forEach(([gid, k]) => { if (got[k]) { document.querySelectorAll(`[data-group="${gid}"] .chip`).forEach(c => c.classList.toggle('on', c.dataset.v === got[k])); document.querySelector(`[data-group="${gid}"]`).classList.add('ai-filled'); n++; } });
       $('#fnote').textContent = n ? `AI filled ${n} details (yellow). Check them, add the price and stock, then save.` : 'AI could not tell the details. Please type them in.';
     } catch (e) { $('#fnote').innerHTML = `<span class="err">${esc(/limit/i.test(e.message) ? 'Google\'s free AI limit is reached for now. Try again later.' : e.message === 'Failed to fetch' ? 'AI needs internet. Connect and try again.' : e.message)}</span>`; }
-    b.disabled = false; b.textContent = 'Read with AI';
+    b.disabled = false; b.textContent = 'Read main picture with AI';
   };
   $('#fcancel').onclick = () => vFrames(ff);
   $('#fdel').onclick = async () => {
     if (!editing || !(await confirmBox('Delete ' + frameName(editing) + '?', 'The frame and its photo are removed from the catalog. Orders already saved are not changed.'))) return;
-    try { await deleteMany([{ t: 'frames', id: editing.id }], editing.photo_path ? [editing.photo_path] : [], []); DB.drop('frames'); toast('Deleted'); vFrames(ff); } catch (e) { errorBox(e.message); }
+    try { await deleteMany([{ t: 'frames', id: editing.id }], [...picIds(editing), editing.tryon_path].filter(Boolean), []); DB.drop('frames'); toast('Deleted'); vFrames(ff); } catch (e) { errorBox(e.message); }
   };
   $('#fsave').onclick = async () => {
     const data = { brand: val('fbrand'), model: val('fmodel'), shape: chipVal('fshape'), rim: chipVal('frim'), material: chipVal('fmat'), gender: chipVal('ffor'),
-      color: val('fcolor'), size: val('fsize'), price: num(val('fprice')), stock: Math.max(0, Math.round(num(val('fstock')))), notes: val('fnotes') };
-    if (!data.brand && !data.model && !photoBlob && !editing?.photo_path) { $('#ferr').textContent = 'Add a photo, or type the brand or model.'; return; }
+      color: val('fcolor'), size: val('fsize'), price: num(val('fprice')), stock: Math.max(0, Math.round(num(val('fstock')))), notes: val('fnotes'), online: chipVal('fonline') === 'No' ? 'no' : 'yes' };
+    if (!data.brand && !data.model && !slots.count()) { $('#ferr').textContent = 'Add a photo, or type the brand or model.'; return; }
     $('#fsave').disabled = true; $('#ferr').textContent = '';
     try {
-      if (photoBlob) { const id = await DB.putImage(photoBlob); if (editing?.photo_path) await DB.removeImage(editing.photo_path).catch(() => {}); data.photo_path = id; }
+      Object.assign(data, await slots.save(), await tryon.save());
       if (editing) await DB.update('frames', editing.id, data); else await DB.insert('frames', { id: uid(), created_at: nowIso(), sold: 0, photo_path: null, ...data });
-      DB.drop('frames'); toast('Frame saved'); vFrames(ff);
+      await slots.clean(); await tryon.clean(); DB.drop('frames'); toast('Frame saved'); vFrames(ff);
     } catch (e) { $('#ferr').textContent = e.message; $('#fsave').disabled = false; }
   };
   list();
@@ -2676,7 +2813,7 @@ async function vOrderDetail(id) {
     <div class="card"><a href="#/patient/${p.id}"><b>${esc(p.name)}</b></a> <span class="muted">${esc(p.phone)}</span>
       <p style="margin:8px 0">${esc(orderSummary(o))}${o.lens_material ? ' · ' + esc(o.lens_material) : ''}</p>
       <div class="demo" style="margin:6px 0;${hasRx(o.rx) ? 'background:var(--accent-soft);border-color:var(--accent)' : ''}">
-        ${o.item_type !== 'Contact lenses' ? `<div style="margin-bottom:4px"><span class="badge">${esc(kindLabel(o))}</span></div>` : ''}${o.use_for && o.use_for !== USE_FOR[0] ? `<div style="margin-bottom:4px"><span class="badge ready">${o.use_for === 'Reading only' ? 'Reading glasses' : 'Distance glasses'}</span></div>` : ''}<b>${o.use_for === 'Reading only' ? 'Reading number (made in):' : 'Glasses number:'}</b> ${hasRx(o.rx) ? esc(rxSummary(o.rx)) : 'not added yet'}${o.prescribed_by ? ' · Prescribed by ' + esc(o.prescribed_by) : ''}
+        ${o.item_type !== 'Contact lenses' ? `<div style="margin-bottom:4px"><span class="badge">${esc(kindLabel(o))}</span>${o.web_order ? ` <span class="badge">Online ${esc(o.web_order)}</span>` : ''}</div>` : ''}${o.use_for && o.use_for !== USE_FOR[0] ? `<div style="margin-bottom:4px"><span class="badge ready">${o.use_for === 'Reading only' ? 'Reading glasses' : 'Distance glasses'}</span></div>` : ''}<b>${o.use_for === 'Reading only' ? 'Reading number (made in):' : 'Glasses number:'}</b> ${hasRx(o.rx) ? esc(rxSummary(o.rx)) : 'not added yet'}${o.prescribed_by ? ' · Prescribed by ' + esc(o.prescribed_by) : ''}
         ${o.rx_card && hasRx(o.rx_card) ? `<div class="muted" style="margin-top:4px">Full card number: ${esc(rxSummary(o.rx_card))}</div>` : ''}
         <div class="row" style="margin-top:8px">${o.card_path ? '<button class="btn" id="readCardNow" type="button">Read card with AI</button>' : ''}<button class="btn" id="editRx" type="button">${hasRx(o.rx) ? 'Edit' : 'Type it in'}</button></div>
         <div id="rxEdit"></div><p class="muted" id="rxNote" style="margin:6px 0 0"></p></div>
@@ -3114,6 +3251,240 @@ async function vInvestorForm(id) {
   };
 }
 
+/* ---------- Online shop: orders and bookings from the website ---------- */
+const WEB_STATUS = ['New', 'Confirmed', 'Making', 'Ready', 'Sent by courier', 'Delivered', 'Cancelled'];
+const BOOK_STATUS = ['Booked', 'Confirmed', 'Came', 'No-show', 'Cancelled'];
+const PAY_STATUS = ['Waiting for payment', 'Proof sent', 'Paid', 'Payment problem', 'Refunded'];
+const webOpen = o => !['Delivered', 'Cancelled'].includes(o.status);
+const bookOpen = b => !['Came', 'No-show', 'Cancelled'].includes(b.status);
+const webNeeds = list => list.filter(o => (o.order_no ? webOpen(o) : bookOpen(o)) && (o.status === 'New' || o.status === 'Booked' || (o.pay_status === 'Proof sent' && !o.added_to_records))).length;
+const payBadge = s => `<span class="badge${s === 'Paid' ? ' ready' : ''}" style="${s === 'Proof sent' ? 'background:#fff1d6;color:#8a5200' : s === 'Payment problem' ? 'background:#fde4e1;color:var(--danger)' : ''}">${esc(s || '')}</span>`;
+const waTo = (phone, text) => 'https://wa.me/' + String(phone || '').replace(/\D/g, '').replace(/^0/, '92') + '?text=' + encodeURIComponent(text);
+const webItemTxt = i => `${i.name}${i.qty > 1 ? ' × ' + i.qty : ''}${i.lens ? ' + ' + i.lens.quality + ' lenses (' + i.lens.type + (i.lens.use_for && i.lens.use_for !== 'Full number' ? ', ' + i.lens.use_for : '') + ')' : ''}`;
+
+async function vWeb(tab) {
+  tab = tab === 'bookings' ? 'bookings' : 'orders';
+  const [ords, bks] = await Promise.all([DB.list('web_orders').catch(() => []), DB.list('bookings').catch(() => [])]);
+  const list = tab === 'orders' ? ords : bks, open = list.filter(tab === 'orders' ? webOpen : bookOpen), done = list.filter(x => !open.includes(x));
+  const row = x => tab === 'orders'
+    ? `<a class="list-item" href="#/web-order/${x.id}"><div class="grow"><b>${esc(x.order_no)} · ${esc(x.name)}</b><div class="muted">${fmtDate(x.created_at)} · ${(x.items || []).length} item${(x.items || []).length === 1 ? '' : 's'} · ${esc(x.delivery)} · <b>${esc(x.status)}</b></div><div style="margin-top:4px">${payBadge(x.pay_status)}</div></div><b>${money(x.total)}</b></a>`
+    : `<a class="list-item" href="#/web-booking/${x.id}"><div class="grow"><b>${esc(x.booking_no)} · ${esc(x.name)}</b><div class="muted">${fmtDate(x.date)} at ${esc(x.time)} · <b>${esc(x.status)}</b></div><div style="margin-top:4px">${payBadge(x.pay_status)}</div></div><b>${money(x.fee)}</b></a>`;
+  V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Online shop</h1><a class="btn" href="#/shop-settings">Shop settings</a></div>
+    <div class="chips" style="margin-bottom:12px"><a class="chip${tab === 'orders' ? ' on' : ''}" href="#/web/orders">Orders (${ords.filter(webOpen).length})</a><a class="chip${tab === 'bookings' ? ' on' : ''}" href="#/web/bookings">Checkup bookings (${bks.filter(bookOpen).length})</a><a class="chip" href="#/shop-items">Sunglasses & contact lenses</a></div>
+    <div class="card"><h2>${tab === 'orders' ? 'Open orders' : 'Upcoming bookings'}</h2>${open.map(row).join('') || '<p class="muted">Nothing waiting.</p>'}</div>
+    ${done.length ? `<details class="card"><summary><b>Finished (${done.length})</b></summary>${done.slice(0, 60).map(row).join('')}</details>` : ''}`);
+}
+
+async function vWebOrder(id) {
+  const o = await DB.get('web_orders', id);
+  if (!o) return V('<h1>Order not found</h1><a class="btn" href="#/web">Back</a>');
+  const items = JSON.parse(JSON.stringify(o.items || [])), rx = o.rx || {}, done = !!o.added_to_records;
+  const lensItems = items.filter(i => i.lens), typed = ['re_sph', 're_cyl', 'le_sph', 'le_cyl'].some(k => rx[k]);
+  const paidAmt = o.paid_amount === '' || o.paid_amount == null ? num(o.total) : num(o.paid_amount), due = num(o.total) - paidAmt;
+  const back = o.pay_status === 'Paid' && due > 0 ? `\nBalance to pay: *${money(due)}*` : '';
+  const msgs = {
+    confirm: `Assalam o Alaikum ${o.name},\n\nThank you for your order *${o.order_no}* at *${CLINIC_NAME}*.\n${items.map(i => '• ' + webItemTxt(i)).join('\n')}\nTotal: *${money(o.total)}*${back}\n\n${o.pay_status === 'Paid' ? 'Your payment is received. ' : ''}We are preparing your order.`,
+    paid: `Assalam o Alaikum ${o.name},\n\nWe received your payment of *${money(paidAmt)}* for order *${o.order_no}*. Thank you!${back}`,
+    ready: `Assalam o Alaikum ${o.name},\n\nYour order *${o.order_no}* is ready${o.delivery === 'Courier' ? ' and will be sent by courier today.' : ' for collection at *' + CLINIC + '*.'}${back}`,
+    sent: `Assalam o Alaikum ${o.name},\n\nYour order *${o.order_no}* has been sent by courier.${o.courier_no ? '\nTracking number: *' + o.courier_no + '*' : ''}`
+  };
+  V(`<h1>Order ${esc(o.order_no)}</h1><p class="muted" style="margin-top:-6px">From the website · ${fmtDate(o.created_at)} ${new Date(o.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</p>
+    <div class="card"><h2>Customer</h2><p><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></p>
+      <p>${o.delivery === 'Courier' ? '<b>Courier</b> to ' + esc(o.address) + ', ' + esc(o.city) : '<b>Collect from clinic</b>'}</p>${o.notes ? `<p class="demo">Note: ${esc(o.notes)}</p>` : ''}
+      <label>WhatsApp message</label><div class="row">${Object.entries({ confirm: 'Confirm order', paid: 'Payment received', ready: 'Ready', ...(o.delivery === 'Courier' ? { sent: 'Sent by courier' } : {}) }).map(([k, l]) => `<a class="btn" target="_blank" rel="noopener" href="${waTo(o.phone, msgs[k])}">${l}</a>`).join('')}</div></div>
+    <div class="card"><h2>Items</h2>${items.map((i, n) => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(i.name)}${i.qty > 1 ? ' × ' + i.qty : ''}</b><b>${money(num(i.price) * (i.qty || 1))}</b></div>
+      ${i.lens ? `<div class="muted">${esc(i.lens.quality)} lenses · ${esc(i.lens.type)}${done ? ' · ' + esc(i.lens.use_for) : ''}</div>${done ? `<div class="row" style="justify-content:space-between"><span class="muted">Lenses</span><span>${money(num(i.lens.price) * (i.qty || 1))}</span></div>` : `<div class="grid2"><div><label>Lens price (Rs)</label><input inputmode="numeric" data-lp="${n}" value="${num(i.lens.price)}"></div><div><label>Glasses for</label><select data-lu="${n}">${['Full number', 'Reading only', 'Distance only'].map(u => `<option${u === i.lens.use_for ? ' selected' : ''}>${u}</option>`).join('')}</select></div></div><p class="muted" data-ln="${n}" style="margin:6px 0 0"></p>`}` : ''}</div>`).join('')}
+      <table class="rep"><tr><td>Delivery</td><td>${money(o.delivery_fee)}</td></tr><tr><td><b>Total</b></td><td><b id="wtot">${money(o.total)}</b></td></tr></table></div>
+    ${lensItems.length ? `<div class="card"><h2>Glasses number</h2>${done ? `<p>${esc(rxSummary(rx))}</p>` : `<p class="muted" id="rxNote">${typed ? 'Typed by the customer. Check it, above all the + and − signs, before making the lenses.' : o.rx_photo ? 'Not typed. Read it from the photo below.' : 'Not typed.'}</p>${rxTable(rx)}<div class="row" style="margin-top:8px">${o.rx_photo ? '<button class="btn" type="button" id="rxAi">Read photo with AI</button>' : ''}<span id="rxLast"></span></div>`}
+      ${o.rx_photo ? `<img data-img="${esc(o.rx_photo)}" alt="Prescription" style="width:100%;max-height:420px;object-fit:contain;margin-top:8px;border-radius:12px">` : ''}</div>` : ''}
+    <div class="card"><h2>Payment</h2><p>${payBadge(o.pay_status)} · ${esc(o.pay_method || '')}${o.pay_ref ? ' · TID <b>' + esc(o.pay_ref) + '</b>' : ''}</p>
+      ${o.pay_proof ? `<img data-img="${esc(o.pay_proof)}" alt="Payment screenshot" style="width:100%;max-height:480px;object-fit:contain;border-radius:12px">` : '<p class="muted">No screenshot yet.</p>'}
+      ${done ? `<p>Received: <b>${money(paidAmt)}</b></p>` : `<p class="muted">Check the amount and TID in your ${esc(o.pay_method || 'account')} before marking it paid. A screenshot alone is not proof.</p>
+      ${chips('wpay', PAY_STATUS, o.pay_status)}<label>Amount received (Rs)</label><input id="wpaid" inputmode="numeric" value="${paidAmt}"><p class="muted" id="wdue" style="margin:6px 0 0"></p>`}</div>
+    <div class="card"><h2>Order status</h2>${chips('wst', WEB_STATUS, o.status)}
+      ${o.delivery === 'Courier' ? `<label>Courier tracking number</label><input id="cno" value="${esc(o.courier_no || '')}">` : ''}
+      <label>Staff notes</label><textarea id="snote" rows="2">${esc(o.staff_notes || '')}</textarea></div>
+    <div class="err" id="err"></div><button class="btn primary" id="save" style="width:100%;margin-bottom:12px">Save changes</button>
+    <div class="card"><h2>Clinic records</h2>${done ? `<p><b style="color:var(--accent)">Added ✓</b> ${o.patient_id ? `<a href="#/patient/${esc(o.patient_id)}">Open customer</a>` : ''}. It is counted in reports and stock. Follow the glasses from Orders now.</p>`
+      : `<p class="muted">After you check the payment, add the order to the clinic records. The customer is found by mobile number and name (or added), glasses go to Orders, other items become a sale, and frame stock goes down. Lenses are not taken from lens stock.</p><button class="btn primary" id="toRec" type="button">Add to clinic records</button>`}</div>`);
+  fillImages();
+  if (!done) {
+    const USE = { 'Reading only': readingRx, 'Distance only': distanceRx };
+    let prices = [];
+    const madeIn = u => { const r = readKeys(RXKEYS); return USE[u] ? USE[u](r) : r; };
+    const draw = () => {
+      document.querySelectorAll('[data-lp]').forEach(el => { items[el.dataset.lp].lens.price = num(el.value); });
+      document.querySelectorAll('[data-lu]').forEach(el => {
+        const l = items[el.dataset.lu].lens; l.use_for = el.value;
+        const has = ['re_sph', 're_cyl', 'le_sph', 'le_cyl'].some(k => val(k)), r = has ? madeIn(l.use_for) : null, hit = r && lensPriceFor(prices, l.quality, r);
+        document.querySelector(`[data-ln="${el.dataset.lu}"]`).innerHTML = (!has ? 'Starting price. Type the glasses number to see the exact price.' : !r ? '<span class="err">Reading glasses need the ADD value.</span>' : (l.use_for === 'Full number' ? '' : 'Lenses made in: <b>' + esc(rxSummary(r)) + '</b><br>') + (hit ? 'List price for this number: <b>' + money(hit.price) + '</b>' + (num(hit.price) !== l.price ? ` <button class="btn" type="button" data-use="${el.dataset.lu}" data-v="${num(hit.price)}">Use this price</button>` : '') : 'This number is not in the price list. Set the price yourself.'));
+      });
+      document.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { document.querySelector(`[data-lp="${b.dataset.use}"]`).value = b.dataset.v; draw(); });
+      const t = total(), bal = t - num(val('wpaid'));
+      $('#wtot').textContent = money(t);
+      $('#wdue').innerHTML = bal > 0 ? `Balance to collect: <b>${money(bal)}</b>` : bal < 0 ? `Customer paid <b>${money(-bal)}</b> too much: send it back.` : '';
+    };
+    const sub = () => items.reduce((a, i) => a + (num(i.price) + num(i.lens?.price)) * (i.qty || 1), 0), total = () => sub() + num(o.delivery_fee);
+    document.querySelectorAll('[data-lp],[data-lu],#wpaid,table.rx input').forEach(el => el.addEventListener('input', draw));
+    draw();
+    if (lensItems.length) {
+      DB.list('lens_prices').then(r => { prices = r; if ($('#wtot')) draw(); }).catch(() => {});
+      webLastRx(o).then(l => {
+        if (!l || !$('#rxLast')) return;
+        $('#rxLast').innerHTML = `<button class="btn" type="button" id="useLast">Use number from ${esc(fmtDate(l.at))}</button>`;
+        $('#useLast').onclick = () => { RXKEYS.forEach(k => { if ($('#' + k)) $('#' + k).value = l.rx[k] || ''; }); $('#rxNote').textContent = `From the record of ${l.name}, ${fmtDate(l.at)}: ${rxSummary(l.rx)}`; draw(); };
+      }).catch(() => {});
+    }
+    if ($('#rxAi')) $('#rxAi').onclick = async () => {
+      const b = $('#rxAi'); b.disabled = true; b.textContent = 'Reading…';
+      try { const u = await DB.imageUrl(o.rx_photo); const n = fillFromScan(deriveAdd(await DB.call('aiRead', String(u).split(',')[1], SLIP_PROMPT))); $('#rxNote').textContent = n ? 'AI filled the yellow fields. Check each one against the photo.' : 'AI could not read this photo. Please type the number.'; draw(); }
+      catch (e) { $('#rxNote').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+      b.disabled = false; b.textContent = 'Read photo with AI';
+    };
+    const patch = () => ({ items, subtotal: sub(), total: total(), paid_amount: num(val('wpaid')), pay_status: chipVal('wpay'), ...(lensItems.length ? { rx: readKeys(RXKEYS) } : {}) });
+    const save = () => DB.update('web_orders', id, { ...patch(), status: chipVal('wst'), courier_no: val('cno'), staff_notes: val('snote'), updated_by: staff, updated_at: nowIso() });
+    $('#save').onclick = async () => { $('#save').disabled = true; try { await save(); toast('Saved'); vWebOrder(id); } catch (e) { $('#err').textContent = e.message; $('#save').disabled = false; } };
+    $('#toRec').onclick = async () => {
+      if (chipVal('wpay') !== 'Paid') { $('#err').textContent = 'Check the payment and choose "Paid" first.'; $('#err').scrollIntoView({ block: 'center' }); return; }
+      if (!(await confirmBox('Add order ' + o.order_no + ' to the clinic records?', `Total ${money(total())}, received ${money(num(val('wpaid')))}. Stock goes down and it counts in today's money.`, 'Add to records'))) return;
+      $('#toRec').disabled = true;
+      try { await save(); await webSendFirst(); await DB.call('webAddToRecords', id); await webRefresh(); toast('Added to clinic records'); vWebOrder(id); }
+      catch (e) { $('#err').textContent = e.message; $('#err').scrollIntoView({ block: 'center' }); $('#toRec').disabled = false; }
+    };
+  } else $('#save').onclick = async () => { $('#save').disabled = true; try { await DB.update('web_orders', id, { status: chipVal('wst'), courier_no: val('cno'), staff_notes: val('snote'), updated_by: staff, updated_at: nowIso() }); toast('Saved'); vWebOrder(id); } catch (e) { $('#err').textContent = e.message; $('#save').disabled = false; } };
+}
+// Offline app: changes saved on this phone go to the sheet before the server works on the order.
+async function webSendFirst() {
+  if (typeof OfflineDB === 'undefined') return;
+  await Sync.run(); if (OfflineDB.outbox.length) await Sync.run();
+  if (OfflineDB.outbox.length) throw new Error('This needs internet. Your changes are saved; try again when you are online.');
+}
+async function webRefresh() {
+  if (typeof OfflineDB !== 'undefined') { if (Sync.busy) await Sync.busy.catch(() => {}); await Sync.run().catch(() => {}); return; }
+  ['web_orders', 'frames', 'shop_items', 'optical_orders', 'item_sales', 'patients'].forEach(t => DB.drop(t)); }
+const webNames = v => String(v || '').toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter(x => x.length > 2 && !['bibi', 'muhammad'].includes(x));
+// Same customer = same mobile number and a matching name (families often share one number).
+function webPatient(pts, x) {
+  const d = v => String(v || '').replace(/\D/g, '').slice(-10), B = webNames(x.name);
+  return pts.find(p => { const A = webNames(p.name); return d(p.phone) === d(x.phone) && (!A.length || !B.length || A.some(a => B.some(b => a === b || a.startsWith(b) || b.startsWith(a)))); });
+}
+async function webLastRx(o) {
+  const [pts, chk, ords] = await Promise.all(['patients', 'checkups', 'optical_orders'].map(t => DB.list(t)));
+  const p = webPatient(pts, o); if (!p) return null;
+  const pick = l => l.filter(x => x.c.patient_id === p.id && hasRx(x.rx)).sort((a, b) => String(b.c.created_at).localeCompare(String(a.c.created_at)));
+  // The clinic's own checkup comes first; a glasses order is used only when there is no checkup number.
+  const all = [...pick(chk.map(c => ({ c, rx: c.rx }))), ...pick(ords.map(c => ({ c, rx: hasRx(c.rx_card) ? c.rx_card : c.rx })))];
+  return all[0] ? { rx: all[0].rx, at: all[0].c.created_at, name: p.name } : null;
+}
+
+async function vWebBooking(id) {
+  const b = await DB.get('bookings', id);
+  if (!b) return V('<h1>Booking not found</h1><a class="btn" href="#/web/bookings">Back</a>');
+  const when = `${fmtDate(b.date)} at ${b.time}`;
+  V(`<h1>Booking ${esc(b.booking_no)}</h1><p class="muted" style="margin-top:-6px">Eye checkup · ${esc(when)}</p>
+    <div class="card"><h2>Patient</h2><p><b>${esc(b.name)}</b>${b.age ? ' · ' + esc(b.age) + ' years' : ''}${b.gender ? ' · ' + esc(b.gender) : ''} · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></p>${b.reason ? `<p class="demo">${esc(b.reason)}</p>` : ''}
+      <div class="row"><a class="btn" target="_blank" rel="noopener" href="${waTo(b.phone, `Assalam o Alaikum ${b.name},\n\nYour eye checkup at *${CLINIC_NAME}* is confirmed for *${when}*.\nBooking: ${b.booking_no}\n${CLINIC_ADDR}`)}">WhatsApp: Confirm</a>
+      <a class="btn" target="_blank" rel="noopener" href="${waTo(b.phone, `Assalam o Alaikum ${b.name},\n\nA reminder of your eye checkup at *${CLINIC_NAME}* on *${when}*.`)}">WhatsApp: Reminder</a></div></div>
+    <div class="card"><h2>Payment · ${money(b.fee)}</h2><p>${payBadge(b.pay_status)} · ${esc(b.pay_method || '')}${b.pay_ref ? ' · TID <b>' + esc(b.pay_ref) + '</b>' : ''}</p>
+      ${b.pay_proof ? `<img data-img="${esc(b.pay_proof)}" alt="Payment screenshot" style="width:100%;max-height:480px;object-fit:contain;border-radius:12px">` : '<p class="muted">No screenshot yet.</p>'}
+      ${chips('bpay', PAY_STATUS, b.pay_status)}</div>
+    <div class="card"><h2>Status</h2>${chips('bst', BOOK_STATUS, b.status)}<label>Staff notes</label><textarea id="snote" rows="2">${esc(b.staff_notes || '')}</textarea>
+      <div class="err" id="err"></div><div class="row"><button class="btn primary" id="save">Save</button><button class="btn" id="start">Patient came: start checkup</button></div>
+      <p class="muted">"Start checkup" finds the patient by mobile number and name (or adds them) and opens a new checkup. If the fee was paid online, choose ${esc(PAY.includes(b.pay_method) ? b.pay_method : 'Easypaisa')} as the payment there.</p></div>`);
+  fillImages();
+  $('#save').onclick = async () => { $('#save').disabled = true; try { await DB.update('bookings', id, { pay_status: chipVal('bpay'), status: chipVal('bst'), staff_notes: val('snote'), updated_by: staff, updated_at: nowIso() }); toast('Saved'); vWebBooking(id); } catch (e) { $('#err').textContent = e.message; $('#save').disabled = false; } };
+  $('#start').onclick = async () => {
+    $('#start').disabled = true;
+    try {
+    const pts = await DB.list('patients');
+    let p = b.patient_id && pts.find(x => x.id === b.patient_id) || webPatient(pts, b);
+    if (!p) {
+      const max = pts.reduce((m, x) => Math.max(m, parseInt((x.code || '').replace(/\D/g, '')) || 0), 0);
+      p = await DB.insert('patients', { id: uid(), code: 'CEC-' + String(max + 1).padStart(5, '0'), name: b.name, guardian: '', phone: b.phone, age: b.age || '', gender: b.gender || '', address: '', notes: 'Booked online', photo_consent: false, consent_date: null, photo_path: null, created_by: staff, created_at: nowIso() });
+    }
+    await DB.update('bookings', id, { status: 'Came', patient_id: p.id, updated_by: staff, updated_at: nowIso() });
+    go('#/checkup/' + p.id);
+    } catch (e) { $('#err').textContent = e.message; $('#start').disabled = false; }
+  };
+}
+
+/* ---------- Shop settings (what the website shows) ---------- */
+const SHOP_DEF = { whatsapp: EASYPAISA, phone: EASYPAISA, hours: 'Monday to Saturday, 10 am to 8 pm', map_link: '', about: '', pay_accounts: [{ method: 'Easypaisa', title: CLINIC_NAME, number: EASYPAISA }],
+  delivery_fee: 250, free_delivery_over: 0, checkup_fee: 700, book_days: [1, 2, 3, 4, 5, 6], book_from: '10:00', book_to: '20:00', book_slot: 30, book_per_slot: 2, shop_open: true };
+async function vShopSettings() {
+  const [rows, link] = await Promise.all([DB.list('shop_settings').catch(() => []), DB.call('shopApiUrl').catch(() => typeof API !== 'undefined' && API.url ? API.url() : '')]);
+  const cur = rows.find(r => r.id === 'main'), s = { ...SHOP_DEF }; if (cur) Object.keys(SHOP_DEF).forEach(k => { if (cur[k] !== '' && cur[k] != null) s[k] = cur[k]; });
+  let accs = Array.isArray(s.pay_accounts) ? s.pay_accounts.slice() : [];
+  const days = (Array.isArray(s.book_days) ? s.book_days : String(s.book_days).split(/\D+/)).map(Number), DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  V(`<h1>Shop settings</h1><p class="muted" style="margin-top:-6px">What customers see on the website. Saved for every phone.</p>
+    <div class="card"><h2>Website connection</h2><p class="muted">Paste this app link into the website's <b>config.js</b> file on GitHub (once).</p>
+      <input id="alink" readonly value="${esc(link || 'Open this page in the online app to see the link')}"><button class="btn" id="copyL" type="button" style="margin-top:8px">Copy link</button></div>
+    <div class="card"><h2>Shop</h2>${chips('sopen', ['Taking orders', 'Closed for orders'], s.shop_open === false || s.shop_open === 'false' ? 'Closed for orders' : 'Taking orders')}
+      <div class="grid2"><div><label>WhatsApp number for customers</label><input id="swa" value="${esc(s.whatsapp)}"></div><div><label>Phone to call</label><input id="sph" value="${esc(s.phone)}"></div></div>
+      <label>Opening hours</label><input id="shours" value="${esc(s.hours)}"><label>Google Maps link (optional)</label><input id="smap" value="${esc(s.map_link)}" placeholder="https://maps.app.goo.gl/…">
+      <label>About the clinic (optional)</label><textarea id="sabout" rows="2">${esc(s.about)}</textarea></div>
+    <div class="card"><h2>Payment accounts</h2><p class="muted">Customers send money to these and upload the screenshot.</p><div id="accs"></div><button class="btn" id="addAcc" type="button">+ Add account</button></div>
+    <div class="card"><h2>Delivery</h2><div class="grid2"><div><label>Courier charge (Rs)</label><input id="sdf" inputmode="numeric" value="${esc(s.delivery_fee)}"></div><div><label>Free delivery over (Rs, 0 = never)</label><input id="sfree" inputmode="numeric" value="${esc(s.free_delivery_over)}"></div></div></div>
+    <div class="card"><h2>Checkup booking</h2><div class="grid2"><div><label>Checkup fee (Rs)</label><input id="sfee" inputmode="numeric" value="${esc(s.checkup_fee)}"></div><div><label>Patients per time</label><input id="sper" inputmode="numeric" value="${esc(s.book_per_slot)}"></div></div>
+      <label>Open days</label>${chips('sdays', DN, days.map(i => DN[i]), true)}
+      <div class="grid3"><div><label>From</label><input id="sfrom" type="time" value="${esc(s.book_from)}"></div><div><label>To</label><input id="sto" type="time" value="${esc(s.book_to)}"></div><div><label>Every (minutes)</label><input id="sslot" inputmode="numeric" value="${esc(s.book_slot)}"></div></div></div>
+    <div class="err" id="err"></div><button class="big" id="save" style="width:100%">Save shop settings</button>`);
+  const drawAccs = () => {
+    $('#accs').innerHTML = accs.map((a, i) => `<div class="grid3" style="align-items:end;margin-bottom:8px"><div><label>Method</label><select data-ai="${i}" data-k="method">${['Easypaisa', 'JazzCash', 'Bank'].map(m => `<option${a.method === m ? ' selected' : ''}>${m}</option>`).join('')}</select></div>
+      <div><label>Account title${a.method === 'Bank' ? ' and bank' : ''}</label><input data-ai="${i}" data-k="title" value="${esc(a.title || '')}"></div><div><label>${a.method === 'Bank' ? 'Account / IBAN' : 'Number'}</label><div class="row" style="flex-wrap:nowrap"><input data-ai="${i}" data-k="number" value="${esc(a.number || '')}"><button class="btn danger" type="button" data-rm="${i}" aria-label="Remove">×</button></div></div></div>`).join('') || '<p class="muted">Add at least one account.</p>';
+    document.querySelectorAll('[data-ai]').forEach(el => el.oninput = el.onchange = () => { accs[el.dataset.ai][el.dataset.k] = el.value; if (el.dataset.k === 'method') drawAccs(); });
+    document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { accs.splice(+b.dataset.rm, 1); drawAccs(); });
+  };
+  drawAccs();
+  $('#addAcc').onclick = () => { accs.push({ method: 'JazzCash', title: CLINIC_NAME, number: '' }); drawAccs(); };
+  $('#copyL').onclick = () => navigator.clipboard?.writeText(val('alink')).then(() => toast('Link copied')).catch(() => {});
+  $('#save').onclick = async () => {
+    accs = accs.filter(a => String(a.number || '').trim());
+    if (!accs.length) { $('#err').textContent = 'Add at least one payment account with its number.'; return; }
+    const o = { id: 'main', whatsapp: val('swa'), phone: val('sph'), hours: val('shours'), map_link: val('smap'), about: val('sabout'), pay_accounts: accs,
+      delivery_fee: num(val('sdf')), free_delivery_over: num(val('sfree')), checkup_fee: num(val('sfee')), book_per_slot: Math.max(1, num(val('sper'))),
+      book_days: chipVal('sdays').map(dn => DN.indexOf(dn)), book_from: val('sfrom') || '10:00', book_to: val('sto') || '20:00', book_slot: Math.max(10, num(val('sslot'))),
+      shop_open: chipVal('sopen') !== 'Closed for orders', updated_at: nowIso() };
+    $('#save').disabled = true;
+    try { cur ? await DB.update('shop_settings', 'main', o) : await DB.insert('shop_settings', o); toast('Saved. The website shows it within 5 minutes.'); vShopSettings(); }
+    catch (e) { $('#err').textContent = e.message; $('#save').disabled = false; }
+  };
+}
+
+/* ---------- Sunglasses, contact lenses and other items for the website ---------- */
+const SHOP_CATS = ['Sunglasses', 'Contact lenses', 'Accessories'];
+async function vShopItems(editId) {
+  const items = await DB.list('shop_items').catch(() => []);
+  const e = editId && items.find(x => x.id === editId);
+  await DB.imageUrls(items.map(i => i.photo_path).filter(Boolean)).catch(() => {});
+  V(`<div class="row" style="justify-content:space-between;align-items:center"><h1>Sunglasses & contact lenses</h1><a class="btn" href="#/web">Online shop</a></div>
+    <p class="muted" style="margin-top:-6px">Eyeglass frames come from the Frame catalog. Add sunglasses, contact lenses and accessories here.</p>
+    <div class="card"><h2>${e ? 'Edit ' + esc(e.name) : 'Add an item'}</h2>
+      <label>Type</label>${chips('icat', SHOP_CATS, e ? e.category : SHOP_CATS[0])}
+      <div class="grid2"><div><label>Name</label><input id="iname" value="${esc(e?.name || '')}" placeholder="e.g. Aviator sunglasses"></div><div><label>Brand</label><input id="ibrand" value="${esc(e?.brand || '')}"></div></div>
+      <label>Details for customers</label><input id="idet" value="${esc(e?.details || '')}" placeholder="e.g. UV400, polarised · or: monthly, box of 2">
+      <div class="grid2"><div><label>Price (Rs)</label><input id="iprice" inputmode="numeric" value="${esc(e?.price ?? '')}"></div><div><label>In stock</label><input id="istock" inputmode="numeric" value="${esc(e?.stock ?? 1)}"></div></div>
+      <label>Show on website</label>${chips('ion', ['Yes', 'No'], e && (e.online === 'no' || e.online === false) ? 'No' : 'Yes')}
+      <label>Pictures (up to 4, customers slide through them)</label><div class="slots" id="ipics"></div><div class="demo" id="itryBox" style="margin-top:14px"></div>
+      <div class="err" id="err"></div><div class="row"><button class="btn primary" id="isave">${e ? 'Save changes' : 'Add item'}</button>${e ? '<a class="btn" href="#/shop-items">Cancel</a><button class="btn danger" id="idel" type="button">Delete</button>' : ''}</div></div>
+    <div class="card">${items.map(i => `<a class="list-item" href="#/shop-items/${esc(i.id)}">${i.photo_path ? `<img data-img="${esc(i.photo_path)}" alt="" style="width:56px;height:44px;object-fit:contain;border-radius:8px;background:#f3f7f6">` : ''}<div class="grow"><b>${esc(i.name)}</b><div class="muted">${esc(i.category)} · ${num(i.stock)} in stock${i.online === 'no' ? ' · hidden from website' : ''}</div></div><b>${money(i.price)}</b></a>`).join('') || '<p class="muted">No items yet.</p>'}</div>`);
+  fillImages();
+  const slots = photoSlots('#ipics', e || null), tryon = tryonBox('#itryBox', e || null, slots), drawTry = () => { $('#itryBox').style.display = chipVal('icat') === 'Sunglasses' ? '' : 'none'; };
+  document.querySelector('[data-group="icat"]').addEventListener('change', drawTry); drawTry();
+  $('#isave').onclick = async () => {
+    if (!val('iname') || !num(val('iprice'))) { $('#err').textContent = 'Enter the name and price.'; return; }
+    $('#isave').disabled = true;
+    try {
+      const o = { category: chipVal('icat'), name: val('iname'), brand: val('ibrand'), details: val('idet'), price: num(val('iprice')), stock: Math.max(0, Math.round(num(val('istock')))), online: chipVal('ion') === 'No' ? 'no' : 'yes' };
+      Object.assign(o, await slots.save(), await tryon.save());
+      if (e) await DB.update('shop_items', e.id, o); else await DB.insert('shop_items', { id: uid(), photo_path: '', tryon_path: '', created_at: nowIso(), ...o });
+      await slots.clean(); await tryon.clean();
+      DB.drop && DB.drop('shop_items'); toast('Saved'); if (editId) go('#/shop-items'); else vShopItems();
+    } catch (er) { $('#err').textContent = er.message; $('#isave').disabled = false; }
+  };
+  if ($('#idel')) $('#idel').onclick = async () => { if (!(await confirmBox('Delete ' + e.name + '?', 'It is removed from the website.'))) return; await deleteMany([{ t: 'shop_items', id: e.id }], [...picIds(e), e.tryon_path].filter(Boolean), []); DB.drop && DB.drop('shop_items'); toast('Deleted'); go('#/shop-items'); };
+}
+
 /* ---------- Other items sale (no customer details needed) ---------- */
 async function vItemSale() {
   const past = await DB.list('item_sales');
@@ -3238,7 +3609,7 @@ async function vToday(kind, day) {
   rows.forEach(r => { const m = r.pay || 'Cash'; by[m] = (by[m] || 0) + r.amt; });
   V(`<h1>Money collected ${label}</h1>${tabs}${dayChips}
     <div class="card stat-card"><span class="ico">${ICON.cash}</span><div><div class="stat">${money(total)}</div><div class="stat-l">from ${rows.length} payment${rows.length === 1 ? '' : 's'}</div></div></div>
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px">${PAY.map(m => `<div class="card" style="margin:0;padding:12px 10px;text-align:center"><div class="stat-l">${m}</div><div class="stat" style="font-size:17px">${money(by[m] || 0)}</div></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px">${PAY.map(m => `<div class="card" style="margin:0;padding:12px 10px;text-align:center"><div class="stat-l">${m}</div><div class="stat" style="font-size:17px">${money(by[m] || 0)}</div></div>`).join('')}</div>
     <div class="card" style="padding:4px 12px">${rows.map(r => `<a class="list-item" href="${r.href || (r.who ? '#/patient/' + r.who : '#/today/money/' + day)}">
       <div class="grow"><b>${esc(nm(r.who))}</b> <span class="muted">${time(r.at)}</span><div class="muted">${esc(r.what)}</div>${r.by ? `<div class="muted">by ${esc(r.by)}</div>` : ''}</div>
       <div style="text-align:right;white-space:nowrap"><b>${money(r.amt)}</b><div class="muted">${esc(r.pay || 'Cash')}</div></div></a>`).join('') || `<p class="muted">No payments ${label}.</p>`}</div>`);
@@ -3468,6 +3839,7 @@ async function vSettings() {
     <div class="card"><h2>Signed in</h2><p>Using the app as <b>${esc(staff)}</b>.</p><button class="btn" id="out">Sign out</button></div>
     <div class="card"><h2>Colour scheme</h2><p class="muted">Changes the app and the picture slips on this phone.</p>
       <div class="row">${[['teal', 'Teal', '#14b8a6', '#0a4a45'], ['blue', 'Royal blue', '#3b82f6', '#172f7a'], ['plum', 'Plum', '#a855f7', '#4a1477']].map(([k, l, c1, c2]) => `<button type="button" class="swatch${(store.get('cec_scheme') || 'teal') === k ? ' on' : ''}" data-sch="${k}"><i style="background:linear-gradient(150deg,${c1},${c2})"></i>${l}</button>`).join('')}</div></div>
+    <div class="card"><h2>Online shop</h2><p class="muted">Website orders, checkup bookings, payment accounts, delivery charge and opening hours.</p><div class="row"><a class="btn primary" href="#/shop-settings">Shop settings</a><a class="btn" href="#/web">Online orders</a><a class="btn" href="#/shop-items">Sunglasses & lenses</a></div></div>
     <div class="card"><h2>Import old records</h2><p class="muted">Bring patients and visits from an old Google Sheet into the app, with AI matching the columns.</p><a class="btn primary" href="#/import">Import from old sheet</a></div>
     <div class="card"><h2>Where records are saved</h2>
       <p class="muted">Every record is saved in your Google Sheet, one tab per section. Photos are saved in the Google Drive folder <b>City Eyecare Center - photos</b>. Google keeps a version history of the sheet, so old copies can be restored from File → Version history.</p>
@@ -3523,7 +3895,7 @@ async function vLogin() {
 }
 
 /* ---------- Router ---------- */
-const ROUTES = { prices: vLensPrices, frames: vFrames, docs: vDocs, lenses: vLenses, home: vHome, staff: vSettings, 'patient-form': vPatientForm, patient: vPatient, checkup: vCheckup, sale: vSale, medicines: vMedicines, order: vOrder, orders: vOrders, 'order-detail': vOrderDetail, reports: vReports, investors: vInvestors, investor: vInvestor, settings: vSettings, import: vImport, today: vToday, customers: vCustomers, items: vItemSale };
+const ROUTES = { prices: vLensPrices, frames: vFrames, docs: vDocs, lenses: vLenses, home: vHome, staff: vSettings, 'patient-form': vPatientForm, patient: vPatient, checkup: vCheckup, sale: vSale, medicines: vMedicines, order: vOrder, orders: vOrders, 'order-detail': vOrderDetail, reports: vReports, investors: vInvestors, investor: vInvestor, settings: vSettings, import: vImport, today: vToday, customers: vCustomers, items: vItemSale, web: vWeb, 'web-order': vWebOrder, 'web-booking': vWebBooking, 'shop-settings': vShopSettings, 'shop-items': vShopItems };
 const navStack = [];
 function goBack() { const prev = navStack[navStack.length - 2]; go(prev || '#/home'); }
 async function render() {
